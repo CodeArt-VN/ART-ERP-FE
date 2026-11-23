@@ -340,6 +340,70 @@ APIList.CRM_Contact.approve = {
 	},
 };
 
+APIList.CRM_HallBooking.getAvailability = {
+	method: 'GET',
+	url: function () {
+		return 'CRM/HallBooking/Availability';
+	},
+};
+APIList.CRM_HallBooking.getCalendar = {
+	method: 'GET',
+	url: function () {
+		return 'CRM/HallBooking/Calendar';
+	},
+};
+APIList.CRM_HallBooking.getByOpportunity = {
+	method: 'GET',
+	url: function () {
+		return 'CRM/HallBooking/ByOpportunity';
+	},
+};
+
+APIList.CRM_OpportunityContact = {
+	getList: {
+		method: 'GET',
+		url: function () {
+			return 'CRM/OpportunityContact';
+		},
+	},
+	save: {
+		method: 'POST',
+		url: function () {
+			return 'CRM/OpportunityContact';
+		},
+	},
+	delete: {
+		method: 'DELETE',
+		url: function (id?: number) {
+			return id ? 'CRM/OpportunityContact?Id=' + id : 'CRM/OpportunityContact';
+		},
+	},
+};
+APIList.CRM_HallBooking.book = {
+	method: 'POST',
+	url: function () {
+		return 'CRM/HallBooking/Book';
+	},
+};
+APIList.CRM_HallBooking.confirm = {
+	method: 'POST',
+	url: function () {
+		return 'CRM/HallBooking/Confirm';
+	},
+};
+APIList.CRM_HallBooking.cancelBooking = {
+	method: 'POST',
+	url: function () {
+		return 'CRM/HallBooking/Cancel';
+	},
+};
+APIList.CRM_HallBooking.extendHold = {
+	method: 'POST',
+	url: function () {
+		return 'CRM/HallBooking/ExtendHold';
+	},
+};
+
 APIList.CRM_Contact.disapprove = {
 	method: 'POST',
 	url: function () {

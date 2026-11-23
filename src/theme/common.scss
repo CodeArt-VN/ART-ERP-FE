@@ -1297,7 +1297,6 @@ ion-modal.form-1column {
 	--width: 100%;
 	--max-width: 100%;
 	--border-radius: 16px 16px 0 0;
-	--box-shadow: 0 -8px 28px rgba(var(--ion-color-primary-rgb), 0.25);
 	--background: linear-gradient(180deg, var(--main-background-top), var(--main-background-bottom));
 	align-items: flex-end;
 	justify-content: center;
@@ -1312,7 +1311,6 @@ ion-modal.form-1column {
 		--width: min(560px, calc(100vw - 32px));
 		--max-width: 560px;
 		--border-radius: 16px;
-		--box-shadow: 0 8px 28px rgba(var(--ion-color-primary-rgb), 0.25);
 		align-items: center;
 
 		&::part(content) {
@@ -1366,7 +1364,6 @@ ion-modal.so3-invoice-modal {
 		--width: 760px;
 		--height: min(520px, 90vh);
 		--border-radius: 16px;
-		--box-shadow: 0 8px 28px rgba(var(--ion-color-primary-rgb), 0.25);
 		align-items: center;
 
 		&::part(content) {
@@ -1511,7 +1508,6 @@ ion-modal.so3-invoice-modal {
 	/* Wider form popups: same look as form-1column (theme colours only), only the size differs. */
 	ion-modal.form-full-width {
 		--border-radius: 16px;
-		--box-shadow: 0 8px 28px rgba(var(--ion-color-primary-rgb), 0.25);
 		align-items: center;
 
 		&::part(content) {
