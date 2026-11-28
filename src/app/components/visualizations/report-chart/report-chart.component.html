@@ -9,7 +9,7 @@
 	[style.--widget-accent]="viewMode == 'dashboard' ? widgetAccentVar : null"
 	[style.--widget-accent-rgb]="viewMode == 'dashboard' ? widgetAccentRgbVar : null"
 	[style.--widget-accent-contrast]="viewMode == 'dashboard' ? widgetAccentContrastVar : null"
-	[style.--widget-accent-bg]="viewMode == 'dashboard' ? widgetAccentBgUrl : null"
+	[attr.data-pattern]="viewMode == 'dashboard' && widgetAccentToken ? widgetAccentPattern || null : null"
 >
 	<!-- chart title — shared chrome for every dashboard Type; colors follow Widget color -->
 	<ion-item lines="none" class="dashboard-widget-title" *ngIf="viewMode == 'dashboard'">
