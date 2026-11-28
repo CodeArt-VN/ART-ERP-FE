@@ -101,4 +101,14 @@ describe('ToolbarComponent search', () => {
 		expect(opened).toBeTrue();
 		expect(component.page.pageConfig.isShowSearch).toBeFalse();
 	});
+
+	it('opens the toolbar more popover and keeps a scrollable host class', () => {
+		component.toolBarPopover = { event: null };
+		component.presentToolBarPopover({ type: 'click' } as Event);
+		expect(component.isToolBarPopoverOpen).toBeTrue();
+		expect(component.toolBarPopover.event).toBeTruthy();
+		fixture.detectChanges();
+		const html = (fixture.nativeElement as HTMLElement).innerHTML;
+		expect(html).toContain('toolbar-more-popover');
+	});
 });

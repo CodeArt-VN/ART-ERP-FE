@@ -1,122 +1,171 @@
-<div *ngIf="report" class="chart-holder" [class]="viewMode" [ngClass]="{ glass: viewMode != 'mini' }">
-	<!-- chart title -->
-	<ion-item lines="none" *ngIf="viewMode == 'dashboard'">
-		<ion-icon [name]="report.Icon || 'stats-chart'" [color]="report.Color || 'primary'" slot="start"></ion-icon>
-		<ion-label color="primary" (click)="isToolPopoverOpen = false; onOpenReport()" class="clickable ion-text-nowrap">
-			<h2>{{ report.Name }}</h2>
+<div
+	*ngIf="report"
+	class="chart-holder"
+	[class]="viewMode"
+	[class.glass]="viewMode == 'full' || viewMode == 'dashboard'"
+	[class.accent-glass]="viewMode == 'dashboard' && !!widgetAccentToken"
+	[class.widget-type-card]="viewMode == 'dashboard' && expressionType == 'Card'"
+	[class.widget-type-summary]="viewMode == 'dashboard' && expressionType == 'Summary card'"
+	[style.--widget-accent]="viewMode == 'dashboard' ? widgetAccentVar : null"
+	[style.--widget-accent-rgb]="viewMode == 'dashboard' ? widgetAccentRgbVar : null"
+	[style.--widget-accent-contrast]="viewMode == 'dashboard' ? widgetAccentContrastVar : null"
+	[style.--widget-accent-bg]="viewMode == 'dashboard' ? widgetAccentBgUrl : null"
+>
+	<!-- chart title — shared chrome for every dashboard Type; colors follow Widget color -->
+	<ion-item lines="none" class="dashboard-widget-title" *ngIf="viewMode == 'dashboard'">
+		<ion-icon [name]="report.Icon || 'stats-chart'" [color]="widgetChromeIconColor" slot="start"></ion-icon>
+		<ion-label [color]="widgetChromeTitleColor" (click)="isToolPopoverOpen = false; onOpenReport()" class="clickable dashboard-title-label">
+			<h2 class="dashboard-title">
+				<span class="dashboard-title-name">{{ report.Name }}</span>
+				<span class="dashboard-title-dimension" *ngIf="dashboardChartDimension">
+					{{ dashboardChartDimension | translate }}
+					<span class="dashboard-title-method" *ngIf="dashboardChartDimensionMethod">{{ dashboardChartDimensionMethod | translate }}</span>
+				</span>
+			</h2>
 			<p>
 				<small>
 					{{ report.Remark }}
 				</small>
 			</p>
-			<!-- <p>
-        <small>
-          {{ rpt.formatTimeConfig(report.DataConfig?.TimeFrame.From) }}
-          <span *ngIf="!compareObjects(report.DataConfig?.TimeFrame.From, report.DataConfig?.TimeFrame.To)">
-            →
-            {{ rpt.formatTimeConfig(report.DataConfig?.TimeFrame.To) }}
-          </span>
-
-          <span *ngIf="dataFetchDate" [class]="'updatedtime updatedtime-label' + report.Id">
-            {{ 'Updated' | translate }}:
-            {{ dataFetchDate | dateFriendly | async }}
-          </span>
-        </small>
-      </p> -->
 		</ion-label>
 
-		<!-- <ion-button
-      title="{{ 'Open report' | translate }}"
-      fill="clear"
-      slot="end"
-      (click)="onOpenReport()"
-      *ngIf="_gridItem?.cols > 1"
-      class="gridster-item-content ion-hide-sm-down"
-    >
-      <ion-icon color="dark" slot="icon-only" name="open-outline"></ion-icon>
-    </ion-button> -->
-
-		<!-- <ion-button
-      title="{{ 'Reload' | translate }}"
-      fill="clear"
-      slot="end"
-      (click)="onReloadData()"
-      *ngIf="_gridItem?.cols > 1"
-      class="gridster-item-content ion-hide-sm-down"
-    >
-      <ion-icon color="dark" slot="icon-only" name="reload-outline"></ion-icon>
-    </ion-button> -->
-
 		<ion-button title="{{ 'More...' | translate }}" (click)="presentToolPopover($event)" fill="clear" slot="end" class="gridster-item-content more-btn">
-			<ion-icon color="dark" slot="icon-only" name="ellipsis-vertical"></ion-icon>
+			<ion-icon [color]="widgetChromeMoreColor" slot="icon-only" name="ellipsis-vertical"></ion-icon>
 		</ion-button>
-
-		<ion-popover #toolPopover class="w300" [isOpen]="isToolPopoverOpen" (didDismiss)="isToolPopoverOpen = false; showSummaryCardsPopover = false" [backdropDismiss]="true">
-			<ng-template>
-				<ion-content scroll-y="false">
-					<ion-list>
-						<ion-item [button]="true" [detail]="false" (click)="isToolPopoverOpen = false; onOpenReport()">
-							<ion-icon color="dark" slot="icon-only" name="open-outline" slot="start"></ion-icon>
-							<ion-text color="dark">{{ 'Open report' | translate }}</ion-text>
-						</ion-item>
-						<ion-item [button]="true" [detail]="false" (click)="isToolPopoverOpen = false; onReloadData()">
-							<ion-icon color="dark" slot="icon-only" name="reload-outline" slot="start"></ion-icon>
-							<ion-text color="dark">{{ 'Reload' | translate }}</ion-text>
-						</ion-item>
-						<!-- delete -->
-						<ion-item lines="none" [button]="true" [detail]="false" (click)="isToolPopoverOpen = false; onDeleteClick($event)">
-							<ion-icon color="danger" slot="icon-only" name="trash" slot="start"></ion-icon>
-							<ion-text color="danger">{{ 'Delete' | translate }}</ion-text>
-						</ion-item>
-
-						<!-- widget type -->
-						<ion-list-header>
-							<ion-label>{{ 'Type' | translate }}</ion-label>
-						</ion-list-header>
-
-						<ng-container *ngFor="let t of ['Chart', 'Summary card']">
-							<ion-item [button]="true" [detail]="false" (click)="onTypeChanged(t)" *ngIf="expressionType != 'Chart' || report.DataConfig.MeasureBy.length">
-								<ion-label>{{ t | translate }}</ion-label>
-								<ion-icon name="checkmark-circle-outline" slot="end" color="success" *ngIf="_gridItem?.Config?.Type == t"></ion-icon>
-							</ion-item>
-						</ng-container>
-
-						<!-- chart dimension -->
-						<ion-list-header *ngIf="_gridItem?.Config?.Type == 'Chart'">
-							<ion-label>{{ 'Chart dimension' | translate }}</ion-label>
-						</ion-list-header>
-						<ng-container *ngIf="_gridItem?.Config?.Type == 'Chart'">
-							<ion-item [button]="true" [detail]="false" (click)="onViewDimensionChange(m.Title || m.Property)" *ngFor="let m of report.DataConfig.MeasureBy">
-								<ion-label>{{ m.Title || m.Property | translate }}</ion-label>
-								<ion-icon
-									name="checkmark-circle-outline"
-									slot="end"
-									color="success"
-									*ngIf="_gridItem?.Config?.ChartDimension == (m.Title || m.Property)"
-								></ion-icon>
-							</ion-item>
-						</ng-container>
-
-						<!-- summary card -->
-						<ion-list-header *ngIf="_gridItem?.Config?.Type == 'Summary card'">
-							<ion-label>{{ 'Summary cards' | translate }}</ion-label>
-						</ion-list-header>
-						<ng-container *ngIf="_gridItem?.Config?.Type == 'Summary card'">
-							<ion-item [button]="true" [detail]="false" (click)="onSummaryCardsChanged(m)" *ngFor="let m of report.DataConfig.MeasureBy">
-								<ion-label>{{ m.Title || m.Property | translate }}</ion-label>
-								<ion-icon
-									name="checkmark-circle-outline"
-									slot="end"
-									color="success"
-									*ngIf="_gridItem?.Config?.SummaryCards && _gridItem?.Config?.SummaryCards?.indexOf(m.Title || m.Property) > -1"
-								></ion-icon>
-							</ion-item>
-						</ng-container>
-					</ion-list>
-				</ion-content>
-			</ng-template>
-		</ion-popover>
 	</ion-item>
+
+	<!-- Shared dashboard tools popover -->
+	<ion-popover #toolPopover class="w300" [isOpen]="isToolPopoverOpen" (didDismiss)="isToolPopoverOpen = false; showSummaryCardsPopover = false" [backdropDismiss]="true">
+		<ng-template>
+			<ion-content scroll-y="true">
+				<ion-list>
+					<ion-item [button]="true" [detail]="false" (click)="isToolPopoverOpen = false; onOpenReport()">
+						<ion-icon color="dark" slot="icon-only" name="open-outline" slot="start"></ion-icon>
+						<ion-text color="dark">{{ 'Open report' | translate }}</ion-text>
+					</ion-item>
+					<ion-item [button]="true" [detail]="false" (click)="isToolPopoverOpen = false; onReloadData()">
+						<ion-icon color="dark" slot="icon-only" name="reload-outline" slot="start"></ion-icon>
+						<ion-text color="dark">{{ 'Reload' | translate }}</ion-text>
+					</ion-item>
+					<!-- delete -->
+					<ion-item lines="none" [button]="true" [detail]="false" (click)="isToolPopoverOpen = false; onDeleteClick($event)">
+						<ion-icon color="danger" slot="icon-only" name="trash" slot="start"></ion-icon>
+						<ion-text color="danger">{{ 'Delete' | translate }}</ion-text>
+					</ion-item>
+
+					<!-- widget type -->
+					<ion-list-header>
+						<ion-label>{{ 'Type' | translate }}</ion-label>
+					</ion-list-header>
+
+					<ng-container *ngFor="let t of widgetTypeOptions">
+						<ion-item [button]="true" [detail]="false" (click)="onTypeChanged(t)" *ngIf="expressionType != 'Chart' || report.DataConfig.MeasureBy.length">
+							<ion-label>{{ t | translate }}</ion-label>
+							<ion-icon name="checkmark-circle-outline" slot="end" color="success" *ngIf="_gridItem?.Config?.Type == t"></ion-icon>
+						</ion-item>
+					</ng-container>
+
+					<!-- chart / card metric dimension -->
+					<ion-list-header *ngIf="_gridItem?.Config?.Type == 'Chart' || _gridItem?.Config?.Type == 'Card'">
+						<ion-label>{{ 'Chart dimension' | translate }}</ion-label>
+					</ion-list-header>
+					<ng-container *ngIf="_gridItem?.Config?.Type == 'Chart' || _gridItem?.Config?.Type == 'Card'">
+						<ion-item [button]="true" [detail]="false" (click)="onViewDimensionChange(m.Title || m.Property)" *ngFor="let m of report.DataConfig.MeasureBy">
+							<ion-label>
+								{{ m.Title || m.Property | translate }}
+								<span class="dashboard-title-method popover-method" *ngIf="m.Method">{{ m.Method | translate }}</span>
+							</ion-label>
+							<ion-icon
+								name="checkmark-circle-outline"
+								slot="end"
+								color="success"
+								*ngIf="_gridItem?.Config?.ChartDimension == (m.Title || m.Property)"
+							></ion-icon>
+						</ion-item>
+					</ng-container>
+
+					<!-- Card options: Delta + Visual -->
+					<ion-list-header *ngIf="_gridItem?.Config?.Type == 'Card'">
+						<ion-label>{{ 'Card options' | translate }}</ion-label>
+					</ion-list-header>
+					<ng-container *ngIf="_gridItem?.Config?.Type == 'Card'">
+						<ion-item [button]="true" [detail]="false" (click)="onCardOptionToggle('ShowDelta')">
+							<ion-label>{{ 'Show delta' | translate }}</ion-label>
+							<ion-icon name="checkmark-circle-outline" slot="end" color="success" *ngIf="_gridItem?.Config?.ShowDelta"></ion-icon>
+						</ion-item>
+						<ion-item [button]="true" [detail]="false" (click)="onCardOptionToggle('Visual')">
+							<ion-label>{{ 'Show visual' | translate }}</ion-label>
+							<ion-icon name="checkmark-circle-outline" slot="end" color="success" *ngIf="_gridItem?.Config?.Visual"></ion-icon>
+						</ion-item>
+					</ng-container>
+
+					<!-- Global vs own TF — only when dashboard global TF is on -->
+					<ion-list-header *ngIf="useGlobalTimeFrame">
+						<ion-label>{{ 'Time frame' | translate }}</ion-label>
+					</ion-list-header>
+					<ion-item *ngIf="useGlobalTimeFrame" [button]="true" [detail]="false" (click)="onSetUseOwnTimeFrame(false)">
+						<ion-label>{{ 'Use global time frame' | translate }}</ion-label>
+						<ion-icon name="checkmark-circle-outline" slot="end" color="success" *ngIf="usesDashboardTimeFrame"></ion-icon>
+					</ion-item>
+					<ion-item *ngIf="useGlobalTimeFrame" [button]="true" [detail]="false" (click)="onSetUseOwnTimeFrame(true)">
+						<ion-label>{{ 'Use own time frame' | translate }}</ion-label>
+						<ion-icon name="checkmark-circle-outline" slot="end" color="success" *ngIf="_gridItem?.Config?.UseOwnTimeFrame"></ion-icon>
+					</ion-item>
+
+					<!-- Widget color + layer pattern (QR wallet bg-layers) -->
+					<ion-list-header>
+						<ion-label>{{ 'Widget color' | translate }}</ion-label>
+					</ion-list-header>
+					<div class="accent-picker-wrap">
+						<app-color-picker [color]="widgetAccentToken" [allowNone]="true" (selected)="onAccentColorPicked($event)"></app-color-picker>
+					</div>
+					<ng-container *ngIf="widgetAccentToken">
+						<ion-list-header>
+							<ion-label>{{ 'Widget pattern' | translate }}</ion-label>
+						</ion-list-header>
+						<div class="pattern-picker-wrap">
+							<button
+								type="button"
+								class="pattern-swatch"
+								*ngFor="let p of widgetPatternOptions"
+								[class.selected]="widgetAccentPattern === p.Code"
+								[class.pattern-swatch-none]="!p.Code"
+								[attr.aria-label]="p.Name | translate"
+								[style.background-image]="
+									p.Code
+										? 'url(' + p.Url + '), linear-gradient(90deg, rgba(var(--ion-color-light-rgb), 1) -100%, var(--ion-color-' + widgetAccentToken + ') 100%)'
+										: 'linear-gradient(90deg, rgba(var(--ion-color-light-rgb), 1) -100%, var(--ion-color-' + widgetAccentToken + ') 100%)'
+								"
+								(click)="onAccentPatternPicked(p.Code)"
+							>
+								<ion-icon
+									*ngIf="!p.Code"
+									name="ban-outline"
+									[style.color]="'var(--ion-color-' + widgetAccentToken + '-contrast)'"
+								></ion-icon>
+							</button>
+						</div>
+					</ng-container>
+
+					<!-- summary card -->
+					<ion-list-header *ngIf="_gridItem?.Config?.Type == 'Summary card'">
+						<ion-label>{{ 'Summary cards' | translate }}</ion-label>
+					</ion-list-header>
+					<ng-container *ngIf="_gridItem?.Config?.Type == 'Summary card'">
+						<ion-item [button]="true" [detail]="false" (click)="onSummaryCardsChanged(m)" *ngFor="let m of report.DataConfig.MeasureBy">
+							<ion-label>{{ m.Title || m.Property | translate }}</ion-label>
+							<ion-icon
+								name="checkmark-circle-outline"
+								slot="end"
+								color="success"
+								*ngIf="_gridItem?.Config?.SummaryCards && _gridItem?.Config?.SummaryCards?.indexOf(m.Title || m.Property) > -1"
+							></ion-icon>
+						</ion-item>
+					</ng-container>
+				</ion-list>
+			</ion-content>
+		</ng-template>
+	</ion-popover>
 
 	<!-- chart title -->
 	<ion-button class="toggle-mini-btn" title="{{ 'Resize' | translate }}" size="small" fill="clear" slot="end" *ngIf="viewMode != 'dashboard'" (click)="toggleMiniChart()">
@@ -140,8 +189,12 @@
 		></app-card-multi-row>
 	</div>
 
-	<!-- statistic in dashboard mode -->
-	<div class="statistic-row dashboard" *ngIf="viewMode == 'dashboard' && _gridItem?.Config?.Type == 'Summary card' && _gridItem?.Config?.SummaryCards as ls">
+	<!-- statistic in dashboard mode — grid fills widget; multi = columns -->
+	<div
+		class="statistic-row dashboard"
+		*ngIf="viewMode == 'dashboard' && _gridItem?.Config?.Type == 'Summary card' && _gridItem?.Config?.SummaryCards as ls"
+		[attr.data-count]="ls.length"
+	>
 		<ng-container *ngFor="let s of ls">
 			<ng-container *ngFor="let m of report.DataConfig.MeasureBy">
 				<app-card-multi-row
@@ -155,7 +208,65 @@
 		</ng-container>
 	</div>
 
-	<!-- chart -->
+	<!-- Card body only (title/icon shared above); solo = value centered when delta+visual off -->
+	<div
+		class="widget-card"
+		[class.widget-card-solo]="!cardShowDelta && !cardShowVisual"
+		*ngIf="viewMode == 'dashboard' && expressionType == 'Card' && !isLoading && rptLoaded"
+	>
+		<div class="widget-card-value" *ngIf="cardMeasure as m">{{ m.Value | numberFriendly }}</div>
+		<div class="widget-card-value widget-card-value-empty" *ngIf="!cardMeasure">—</div>
+
+		<div class="widget-card-delta" *ngIf="cardShowDelta && cardMeasure?.ComparitionValue">
+			<ion-icon [name]="cardDeltaPercent > 0 ? 'trending-up' : cardDeltaPercent < 0 ? 'trending-down' : 'remove'"></ion-icon>
+			<span>
+				{{ cardDeltaPercent > 0 ? '+' : '' }}{{ cardDeltaPercent | number: '1.0-1' }}%
+				{{ 'vs previous' | translate }}
+			</span>
+		</div>
+
+		<!-- Visual = report chart (ChartConfig / ChartScript) in dashboard mode -->
+		<div class="widget-card-visual" *ngIf="cardShowVisual && (rawData.length || report.DataConfig.Schema.Id == null)">
+			<app-e-chart
+				class="app-chart widget-card-chart"
+				[viewMode]="'dashboard'"
+				[chartType]="chartType"
+				[chartScript]="chartScript"
+				[chartOption]="chartOption"
+				[dimensions]="dimensions"
+				[viewDimension]="viewDimension"
+				[compareBy]="compareBy"
+				[measureBy]="measureBy"
+				[dataIntervalProperty]="dataIntervalProperty"
+				[dataIntervalType]="dataIntervalType"
+				[data]="rawData"
+				[comparitionData]="comparitionData"
+				(chartClick)="onChartClick($event)"
+				(dataChange)="onDataChange($event)"
+			></app-e-chart>
+		</div>
+	</div>
+
+	<!-- dashboard data table -->
+	<div class="widget-data-table" *ngIf="viewMode == 'dashboard' && _gridItem?.Config?.Type == 'Data table' && !isLoading && rptLoaded">
+		<div class="widget-data-table-empty" *ngIf="!rawData?.length">{{ 'No data' | translate }}</div>
+		<div class="widget-data-table-scroll" *ngIf="rawData?.length">
+			<table>
+				<thead>
+					<tr>
+						<th *ngFor="let col of dataTableColumns">{{ col | translate }}</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr *ngFor="let row of rawData">
+						<td *ngFor="let col of dataTableColumns">{{ row[col] }}</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+	<!-- chart — report ChartConfig / ChartScript via app-e-chart -->
 	<app-e-chart
 		class="app-chart"
 		*ngIf="!isLoading && (viewMode != 'dashboard' || (viewMode == 'dashboard' && _gridItem?.Config?.Type == 'Chart')) && rptLoaded && (rawData.length || report.DataConfig.Schema.Id == null)"
@@ -175,9 +286,9 @@
 		(dataChange)="onDataChange($event)"
 	></app-e-chart>
 
-	<!-- timeframe picker in full mode-->
-	<form *ngIf="form && !isLoading" [formGroup]="form" (submit)="onChangeTimeRange($event)">
-		<ion-label color="primary" class="ion-text-nowrap ion-no-margin flex-nowrap" *ngIf="viewMode != 'mini'">
+	<!-- timeframe picker — chrome color follows Widget color contrast (same as title) -->
+	<form class="widget-timeframe" *ngIf="form && !isLoading && showWidgetTimeFrame" [formGroup]="form" (submit)="onChangeTimeRange($event)">
+		<ion-label [color]="widgetChromeTitleColor" class="ion-text-nowrap ion-no-margin flex-nowrap" *ngIf="viewMode != 'mini'">
 			<app-input-control
 				[field]="{
 					id: 'From',

@@ -102,13 +102,49 @@
 		}
 
 		&.dashboard {
+			flex: 1 1 auto;
+			min-height: 0;
+			align-self: stretch;
+			width: 100%;
+			box-sizing: border-box;
 			display: flex;
 			flex-wrap: wrap;
-			justify-content: center;
+			/* gap × 2 = 16px between 3 cols; basis keeps 3-up inside padding (no clip mép). */
+			gap: 8px;
+			margin: 0;
+			padding: 4px 16px 8px;
+			align-content: stretch;
+			align-items: stretch;
+			overflow-x: hidden;
+			overflow-y: auto;
 			text-align: center;
 
 			app-card-multi-row {
-				max-width: 250px;
+				flex: 1 1 calc((100% - 16px) / 3);
+				min-width: 0;
+				max-width: 100%;
+				min-height: 76px;
+				height: auto;
+				padding: 12px;
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				align-items: center;
+				text-align: center;
+				border-radius: 8px;
+				box-sizing: border-box;
+			}
+
+			/* Single metric: always full bleed + fill leftover height */
+			&[data-count='1'] app-card-multi-row {
+				flex: 1 1 100%;
+				min-width: 100%;
+				min-height: 100%;
+			}
+
+			/* 2 metrics: equal halves, keep both mép */
+			&[data-count='2'] app-card-multi-row {
+				flex: 1 1 calc((100% - 8px) / 2);
 			}
 		}
 	}
@@ -138,5 +174,426 @@
 	.blink {
 		color: var(--ion-color-danger);
 		font-weight: bold;
+	}
+
+	.dashboard-widget-title {
+		--background: transparent;
+		--background-hover: transparent;
+		--background-activated: transparent;
+		--background-focused: transparent;
+		background: transparent;
+	}
+
+	/*
+	 * Shared for ALL dashboard Types when Widget color is set:
+	 * icon + title (+ remark / more) use widget contrast — not per-Type.
+	 */
+	&.accent-glass {
+		--widget-chrome-color: var(--widget-accent-contrast, #fff);
+
+		.dashboard-widget-title {
+			--color: var(--widget-chrome-color);
+			--ion-text-color: var(--widget-chrome-color);
+
+			ion-icon[slot='start'],
+			.dashboard-title-label,
+			.dashboard-title-name,
+			.more-btn ion-icon {
+				color: var(--widget-chrome-color) !important;
+			}
+
+			.dashboard-title-label p,
+			.dashboard-title-label small {
+				color: var(--widget-chrome-color);
+				opacity: 0.85;
+			}
+		}
+
+		.dashboard-title-dimension {
+			border-left-color: rgba(255, 255, 255, 0.55);
+			background: rgba(255, 255, 255, 0.16);
+			color: var(--widget-chrome-color);
+		}
+
+		.dashboard-title-method {
+			background: rgba(255, 255, 255, 0.22);
+			color: var(--widget-chrome-color);
+		}
+
+		/* Timeframe / updated label — same contrast as title */
+		.widget-timeframe {
+			--color: var(--widget-chrome-color);
+			--ion-text-color: var(--widget-chrome-color);
+			--ion-color-primary: var(--widget-chrome-color);
+			--ion-color-primary-rgb: var(--widget-accent-contrast-rgb, 255, 255, 255);
+			--ion-color-primary-contrast: var(--widget-accent, #000);
+			color: var(--widget-chrome-color);
+
+			ion-label,
+			ion-button,
+			.text-display,
+			.updatedtime,
+			small,
+			p {
+				color: var(--widget-chrome-color) !important;
+			}
+
+			ion-button {
+				--color: var(--widget-chrome-color);
+				--border-color: rgba(255, 255, 255, 0.45);
+				--background: rgba(255, 255, 255, 0.14);
+				--background-activated: rgba(255, 255, 255, 0.22);
+			}
+		}
+
+		/* Summary card tiles — frosted glass + contrast text (not dark-on-accent) */
+		.statistic-row.dashboard app-card-multi-row {
+			--summary-card-color: var(--widget-chrome-color);
+			border-top-color: rgba(255, 255, 255, 0.5) !important;
+			background: linear-gradient(
+				0deg,
+				rgba(255, 255, 255, 0.1) 0%,
+				rgba(255, 255, 255, 0.26) 100%
+			) !important;
+			box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+			color: var(--widget-chrome-color);
+
+			&.selected {
+				border-top-color: rgba(255, 255, 255, 0.85) !important;
+				background: linear-gradient(
+					0deg,
+					rgba(255, 255, 255, 0.12) 0%,
+					rgba(255, 255, 255, 0.3) 100%
+				) !important;
+			}
+
+			&:hover {
+				border-top-color: rgba(255, 255, 255, 0.95) !important;
+				background: linear-gradient(
+					0deg,
+					rgba(255, 255, 255, 0.16) 0%,
+					rgba(255, 255, 255, 0.34) 100%
+				) !important;
+			}
+		}
+	}
+
+	.dashboard-title-label {
+		overflow: hidden;
+	}
+
+	.dashboard-title {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+		margin: 0;
+		line-height: 1.3;
+	}
+
+	.dashboard-title-name {
+		min-width: 0;
+	}
+
+	/* Whole box wraps to its own line when name + dimension don't fit */
+	.dashboard-title-dimension {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		white-space: nowrap;
+		padding: 1px 6px 1px 6px;
+		border-left: 3px solid rgba(var(--ion-color-primary-rgb, 56, 128, 255), 0.55);
+		border-radius: 0 4px 4px 0;
+		background: rgba(var(--ion-color-primary-rgb, 56, 128, 255), 0.08);
+		color: var(--ion-color-primary);
+		font-size: calc(12 / 16 * 1rem);
+		font-weight: normal;
+		line-height: 1;
+	}
+
+	.dashboard-title-method {
+		display: inline-block;
+		margin-left: 2px;
+		padding: 1px 5px;
+		border-radius: 8px;
+		background: rgba(var(--ion-color-primary-rgb, 56, 128, 255), 0.18);
+		color: var(--ion-color-primary);
+		font-size: calc(10 / 16 * 1rem);
+		font-weight: 600;
+		line-height: 1.2;
+		text-transform: lowercase;
+	}
+
+	.popover-method {
+		margin-left: 6px;
+		vertical-align: middle;
+	}
+
+	/* Dashboard: same corner as QR wallet ion-card (iOS = 8px). */
+	&.dashboard {
+		border-radius: 8px;
+		overflow: hidden;
+	}
+
+	/* No Accent — soft white glass (lower cards in sample). */
+	&.dashboard.glass:not(.accent-glass) {
+		background: rgba(255, 255, 255, 0.42);
+		border: 1px solid rgba(255, 255, 255, 0.62);
+		box-shadow:
+			0 8px 32px rgba(0, 0, 0, 0.08),
+			inset 0 1px 0 rgba(255, 255, 255, 0.7);
+		-webkit-backdrop-filter: saturate(180%) blur(22px);
+		backdrop-filter: saturate(180%) blur(22px);
+	}
+
+	/* Widget color — gradient on card; vân on ::after flush to corner (ignores content padding). */
+	&.dashboard.accent-glass {
+		background: linear-gradient(
+			90deg,
+			rgba(var(--ion-color-light-rgb, 0, 0, 0), 1) -100%,
+			rgba(var(--widget-accent-rgb), 1) 100%
+		);
+		border: 1px solid rgba(255, 255, 255, 0.35);
+		box-shadow:
+			0 10px 28px rgba(0, 0, 0, 0.12),
+			0 2px 8px rgba(var(--widget-accent-rgb), 0.12),
+			inset 0 1px 0 rgba(255, 255, 255, 0.45);
+
+		&::after {
+			content: '';
+			position: absolute;
+			right: 0;
+			bottom: 0;
+			width: min(58%, 260px);
+			height: min(72%, 220px);
+			background-image: var(--widget-accent-bg, none);
+			background-repeat: no-repeat;
+			background-position: right bottom;
+			background-size: contain;
+			pointer-events: none;
+			z-index: 0;
+		}
+
+		> * {
+			position: relative;
+			z-index: 1;
+		}
+	}
+
+	/* Card / Summary — fill grid cell; title + TF chrome, body flexes */
+	&.dashboard.widget-type-card,
+	&.dashboard.widget-type-summary {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		min-height: 0;
+		height: 100%;
+
+		.dashboard-widget-title {
+			position: relative;
+			z-index: 2;
+			flex: 0 0 auto;
+		}
+
+		> .widget-timeframe {
+			position: relative;
+			z-index: 2;
+			flex: 0 0 auto;
+			margin-top: auto;
+		}
+	}
+
+	&.dashboard.widget-type-summary {
+		/* Prefer grow over space-between so metric grid can fill leftover height. */
+		justify-content: flex-start;
+
+		.statistic-row.dashboard {
+			position: relative;
+			z-index: 1;
+			flex: 1 1 auto;
+			width: 100%;
+		}
+
+		> .widget-timeframe {
+			margin-top: auto;
+		}
+	}
+
+	.widget-card {
+		flex: 1 1 auto;
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		padding: 0 12px 12px;
+		color: var(--ion-text-color, #1a1a1a);
+	}
+
+	/*
+	 * Delta + Visual off → KPI alone.
+	 * Center on the full widget (absolute inset), title overlays on top so it is not subtracted.
+	 */
+	.widget-card.widget-card-solo {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		justify-content: center;
+		align-items: center;
+		text-align: center;
+		gap: 0;
+		padding: 12px;
+		pointer-events: none;
+	}
+
+	&.accent-glass .widget-card,
+	&.accent-glass .widget-card-value {
+		color: var(--widget-chrome-color, var(--widget-accent-contrast, #fff));
+	}
+
+	.widget-card-value {
+		font-size: clamp(2.75rem, 5.5vw, 3.75rem);
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		line-height: 1.05;
+		letter-spacing: -0.03em;
+		margin-top: 4px;
+	}
+
+	.widget-card-solo .widget-card-value {
+		margin-top: 0;
+		pointer-events: auto;
+	}
+
+	.widget-card-value-empty {
+		opacity: 0.5;
+	}
+
+	.widget-card-delta {
+		align-self: flex-start;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 6px 12px;
+		border-radius: 999px;
+		font-size: calc(13 / 16 * 1rem);
+		font-weight: 500;
+		background: rgba(255, 255, 255, 0.22);
+		border: 1px solid rgba(255, 255, 255, 0.35);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+		ion-icon {
+			font-size: 16px;
+		}
+	}
+
+	&:not(.accent-glass) .widget-card-delta {
+		background: rgba(var(--ion-color-medium-rgb, 146, 148, 156), 0.12);
+		border-color: rgba(var(--ion-color-medium-rgb, 146, 148, 156), 0.25);
+	}
+
+	.widget-card-visual {
+		margin-top: auto;
+		flex: 1 1 auto;
+		min-height: 88px;
+		display: flex;
+		flex-direction: column;
+		padding-top: 4px;
+	}
+
+	.widget-card-chart {
+		flex: 1 1 auto;
+		min-height: 88px;
+		height: 100%;
+	}
+
+	.widget-data-table {
+		flex: 1 1 auto;
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
+		margin: 0 8px 8px;
+		overflow: hidden;
+	}
+
+	.widget-data-table-empty {
+		flex: 1 1 auto;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 16px;
+		color: var(--ion-color-medium);
+		font-size: calc(13 / 16 * 1rem);
+	}
+
+	.widget-data-table-scroll {
+		flex: 1 1 auto;
+		min-height: 0;
+		overflow: auto;
+	}
+
+	.widget-data-table table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: calc(12 / 16 * 1rem);
+	}
+
+	.widget-data-table th,
+	.widget-data-table td {
+		padding: 6px 8px;
+		text-align: left;
+		border-bottom: 1px solid var(--menu-right-border-color, rgba(0, 0, 0, 0.08));
+		white-space: nowrap;
+	}
+
+	.widget-data-table th {
+		position: sticky;
+		top: 0;
+		background: rgba(var(--table-header-background-rgb, 248, 249, 251), 0.95);
+		font-weight: 600;
+		z-index: 1;
+	}
+}
+
+.accent-picker-wrap {
+	padding: 4px 8px 8px;
+}
+
+.pattern-picker-wrap {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding: 4px 12px 14px;
+}
+
+.pattern-swatch {
+	width: 52px;
+	height: 36px;
+	padding: 0;
+	border: none;
+	border-radius: 8px;
+	cursor: pointer;
+	background-repeat: no-repeat, no-repeat;
+	background-position: right bottom, 0 0;
+	background-size: contain, 100% 100%;
+	box-shadow:
+		0 0 0 1px rgba(0, 0, 0, 0.16),
+		inset 0 1px 0 rgba(255, 255, 255, 0.35);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+
+	&.selected {
+		box-shadow:
+			0 0 0 1px rgba(0, 0, 0, 0.16),
+			0 0 0 3px var(--ion-background-color, #fff),
+			0 0 0 5px var(--ion-color-primary, #3880ff),
+			inset 0 1px 0 rgba(255, 255, 255, 0.35);
+	}
+
+	&.pattern-swatch-none {
+		background-size: 100% 100%;
+		ion-icon {
+			font-size: 18px;
+			pointer-events: none;
+		}
 	}
 }

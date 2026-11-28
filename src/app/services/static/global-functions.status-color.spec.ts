@@ -35,7 +35,7 @@ describe('lib status color / list map', () => {
 	});
 
 	it('applyStatusColorsToPieOptionFromList paints itemStyle.color by name', () => {
-		const option = {
+		const option: any = {
 			series: [
 				{
 					type: 'pie',

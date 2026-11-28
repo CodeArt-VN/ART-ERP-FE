@@ -28,7 +28,7 @@ export class FormControlComponent implements OnInit {
 		if (f.form) this.form = f.form;
 		if (f.type) this.type = f.type;
 		if (f.id) this.id = f.id;
-		if (f.label) this.label = f.label;
+		if (f.label !== undefined && f.label !== null) this.label = f.label;
 		if (f.showInput !== undefined && f.showInput !== null) this.showInput = !!f.showInput;
 		this._field = f;
 	}
@@ -63,7 +63,8 @@ export class FormControlComponent implements OnInit {
 	constructor() {}
 
 	ngOnInit() {
-		if (!this.label && this.label != '') this.label = this.id;
+		// Empty string label is intentional (hide). Only fall back when label was never set.
+		if (this.label === undefined || this.label === null) this.label = this.id;
 	}
 
 	@Output() change = new EventEmitter();

@@ -663,7 +663,7 @@ export var GlobalData: any = {
 			{ code: 'Minute', name: 'Minutes' },
 			{ code: 'Hour', name: 'Hours' },
 			{ code: 'Day', name: 'Days' },
-			{ code: 'Week', name: 'Weekss' },
+			{ code: 'Week', name: 'Weeks' },
 			{ code: 'Month', name: 'Months' },
 			{ code: 'Year', name: 'Years' },
 		],

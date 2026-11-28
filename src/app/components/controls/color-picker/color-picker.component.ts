@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 
 @Component({
 	selector: 'app-color-picker',
@@ -6,9 +6,11 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 	styleUrls: ['./color-picker.component.scss'],
 	standalone: false,
 })
-export class ColorPickerComponent implements OnInit {
+export class ColorPickerComponent implements OnInit, OnChanges {
 	@Input() color: string;
-	
+	/** When true, first swatch clears color (Code ''). Used by Accent picker. */
+	@Input() allowNone = false;
+
 	items = [
 		{ Code: 'primary', Name: 'Primary' },
 		{ Code: 'secondary', Name: 'Secondary' },
@@ -30,9 +32,24 @@ export class ColorPickerComponent implements OnInit {
 		{ Code: 'light', Name: 'Light' },
 	];
 
+	/** Stable reference for *ngFor — rebuilt only when allowNone changes. */
+	palette: { Code: string; Name: string }[] = this.items;
+
 	constructor() {}
 
-	ngOnInit() {}
+	ngOnInit() {
+		this.rebuildPalette();
+	}
+
+	ngOnChanges(changes: SimpleChanges) {
+		if (changes['allowNone']) {
+			this.rebuildPalette();
+		}
+	}
+
+	private rebuildPalette() {
+		this.palette = this.allowNone ? [{ Code: '', Name: 'No color' }, ...this.items] : this.items;
+	}
 
 	@Output() selected = new EventEmitter();
 	onSelected(event) {

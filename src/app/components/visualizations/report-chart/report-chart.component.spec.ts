@@ -163,4 +163,296 @@ describe('ReportChartComponent', () => {
 		tick(300);
 		expect(rpt.getReportData).toHaveBeenCalledWith(7);
 	}));
+
+	it('dashboardChartDimension returns viewDimension for Chart widgets', () => {
+		component.viewDimension = 'Count';
+		component.gridItem = { Config: { Type: 'Chart', ChartDimension: 'Count' } };
+		expect(component.dashboardChartDimension).toBe('Count');
+	});
+
+	it('dashboardChartDimension falls back to Config.ChartDimension', () => {
+		component.viewDimension = undefined;
+		component.gridItem = { Config: { Type: 'Chart', ChartDimension: 'Revenue' } };
+		expect(component.dashboardChartDimension).toBe('Revenue');
+	});
+
+	it('dashboardChartDimension is empty for Summary card widgets', () => {
+		component.viewDimension = 'Count';
+		component.gridItem = { Config: { Type: 'Summary card', ChartDimension: 'Count' } };
+		expect(component.dashboardChartDimension).toBe('');
+	});
+
+	it('dashboardChartDimension is set for Card widgets', () => {
+		component.viewDimension = 'Revenue';
+		component.gridItem = { Config: { Type: 'Card', ChartDimension: 'Revenue' } };
+		expect(component.dashboardChartDimension).toBe('Revenue');
+	});
+
+	it('normalizeWidgetConfig migrates KPI tile / Skin and keeps Accent.Color', () => {
+		const cfg: any = { Type: 'KPI tile', ChartDimension: 'Revenue', Skin: 'metric-gradient', Visual: 'sparkline', ShowDelta: true, Accent: { Color: 'purple' } };
+		component.normalizeWidgetConfig(cfg);
+		expect(cfg.Type).toBe('Chart');
+		expect(cfg.Skin).toBeUndefined();
+		expect(cfg.Visual).toBeUndefined();
+		expect(cfg.ShowDelta).toBeUndefined();
+		expect(cfg.Accent.Color).toBe('purple');
+	});
+
+	it('normalizeWidgetConfig keeps ShowDelta / Visual for Card type', () => {
+		const cfg: any = { Type: 'Card', Visual: 'sparkline', ShowDelta: true, Accent: { Color: 'success' } };
+		component.normalizeWidgetConfig(cfg);
+		expect(cfg.Type).toBe('Card');
+		expect(cfg.Visual).toBe(true);
+		expect(cfg.ShowDelta).toBe(true);
+		expect(cfg.Accent.Color).toBe('success');
+	});
+
+	it('onTypeChanged to Card defaults ShowDelta and Visual', () => {
+		component.measureBy = ['Count'];
+		component.viewDimension = 'Count';
+		component.gridItem = { Config: { Type: 'Chart', ChartDimension: 'Count' } };
+		spyOn(component.widgetConfigChange, 'emit');
+
+		component.onTypeChanged('Card');
+
+		expect(component._gridItem.Config.Type).toBe('Card');
+		expect(component._gridItem.Config.ShowDelta).toBe(true);
+		expect(component._gridItem.Config.Visual).toBe(true);
+		expect(component.widgetConfigChange.emit).toHaveBeenCalled();
+	});
+
+	it('onCardOptionToggle flips ShowDelta and Visual', () => {
+		component.gridItem = { Config: { Type: 'Card', ShowDelta: true, Visual: true } };
+		spyOn(component.widgetConfigChange, 'emit');
+
+		component.onCardOptionToggle('ShowDelta');
+		expect(component._gridItem.Config.ShowDelta).toBe(false);
+
+		component.onCardOptionToggle('Visual');
+		expect(component._gridItem.Config.Visual).toBe(false);
+		expect(component.widgetConfigChange.emit).toHaveBeenCalledTimes(2);
+	});
+
+	it('cardShowVisual follows Config.Visual on Card type', () => {
+		component.gridItem = { Config: { Type: 'Card', Visual: true } };
+		expect(component.cardShowVisual).toBe(true);
+		component._gridItem.Config.Visual = false;
+		expect(component.cardShowVisual).toBe(false);
+		component._gridItem.Config.Type = 'Chart';
+		expect(component.cardShowVisual).toBe(false);
+	});
+
+	it('Card solo layout when delta and visual are off', () => {
+		component.gridItem = { Config: { Type: 'Card', ShowDelta: false, Visual: false } };
+		expect(component.cardShowDelta).toBe(false);
+		expect(component.cardShowVisual).toBe(false);
+	});
+
+	it('gridItem setter normalizes legacy KPI tile and keeps ChartDimension', () => {
+		component.viewDimension = 'Revenue';
+		component.gridItem = { Config: { Type: 'KPI tile', ChartDimension: 'Revenue', Skin: 'classic' } };
+		expect(component._gridItem.Config.Type).toBe('Chart');
+		expect(component._gridItem.Config.Skin).toBeUndefined();
+		expect(component.dashboardChartDimension).toBe('Revenue');
+	});
+
+	it('dashboardChartDimensionMethod returns MeasureBy.Method for active dimension', () => {
+		const report = sampleReport();
+		report.DataConfig.MeasureBy = [{ Property: 'Count', Title: 'Count', Method: 'sum' } as any];
+		component.report = report;
+		component.viewDimension = 'Count';
+		component.gridItem = { Config: { Type: 'Chart', ChartDimension: 'Count' } };
+		expect(component.dashboardChartDimensionMethod).toBe('sum');
+	});
+
+	it('onAccentColorPicked toggles Accent background token only', () => {
+		component.gridItem = { Config: { Type: 'Chart', ChartDimension: 'Count' } };
+		spyOn(component.widgetConfigChange, 'emit');
+
+		component.onAccentColorPicked({ Code: 'success', Name: 'Success' });
+		expect(component._gridItem.Config.Accent.Color).toBe('success');
+		expect(component.widgetAccentToken).toBe('success');
+		expect(component.widgetAccentRgbVar).toContain('success');
+		expect(component.widgetAccentVar).toContain('success');
+		expect(component.widgetAccentContrastVar).toContain('success-contrast');
+		expect(component.widgetChromeIconColor).toBeUndefined();
+		expect(component.widgetChromeTitleColor).toBeUndefined();
+
+		component.onAccentColorPicked({ Code: 'success', Name: 'Success' });
+		expect(component._gridItem.Config.Accent).toBeUndefined();
+		expect(component.widgetAccentToken).toBe('');
+		expect(component.widgetAccentVar).toBeNull();
+		expect(component.widgetAccentContrastVar).toBeNull();
+		expect(component.widgetChromeIconColor).toBe('primary');
+		expect(component.widgetChromeTitleColor).toBe('primary');
+	});
+
+	it('onAccentColorPicked clears Accent when No color selected', () => {
+		component.gridItem = { Config: { Type: 'Chart', ChartDimension: 'Count', Accent: { Color: 'purple' } } };
+		spyOn(component.widgetConfigChange, 'emit');
+
+		component.onAccentColorPicked({ Code: '', Name: 'No color' });
+		expect(component._gridItem.Config.Accent).toBeUndefined();
+		expect(component.widgetAccentToken).toBe('');
+		expect(component.widgetConfigChange.emit).toHaveBeenCalled();
+	});
+
+	it('onAccentPatternPicked sets Accent.Pattern and bg url', () => {
+		component.gridItem = { Config: { Type: 'Chart', ChartDimension: 'Count', Accent: { Color: 'success', Pattern: 'default' } } };
+		spyOn(component.widgetConfigChange, 'emit');
+
+		component.onAccentPatternPicked('waves');
+		expect(component._gridItem.Config.Accent.Pattern).toBe('waves');
+		expect(component.widgetAccentPattern).toBe('waves');
+		expect(component.widgetAccentBgUrl).toContain('bg-layers-waves.svg');
+		expect(component.widgetConfigChange.emit).toHaveBeenCalled();
+	});
+
+	it('onAccentPatternPicked clear removes Pattern', () => {
+		component.gridItem = { Config: { Type: 'Chart', ChartDimension: 'Count', Accent: { Color: 'success', Pattern: 'waves' } } };
+		spyOn(component.widgetConfigChange, 'emit');
+
+		component.onAccentPatternPicked('');
+		expect(component._gridItem.Config.Accent.Color).toBe('success');
+		expect(component._gridItem.Config.Accent.Pattern).toBeUndefined();
+		expect(component.widgetAccentPattern).toBe('');
+		expect(component.widgetAccentBgUrl).toBe('none');
+	});
+
+	it('onTypeChanged to Chart ensures ChartDimension when missing', () => {
+		component.measureBy = ['Count'];
+		component.viewDimension = 'Count';
+		component.gridItem = { Config: { Type: 'Summary card', SummaryCards: [] } };
+		delete component._gridItem.Config.ChartDimension;
+		spyOn(component, 'onViewDimensionChange').and.callThrough();
+
+		component.onTypeChanged('Chart');
+
+		expect(component.onViewDimensionChange).toHaveBeenCalledWith('Count');
+	});
+
+	it('showWidgetTimeFrame hides picker when global TF is on and widget is not own', () => {
+		component.viewMode = 'dashboard';
+		component.gridItem = { Config: { Type: 'Chart', UseOwnTimeFrame: false } };
+		component.useGlobalTimeFrame = true;
+		expect(component.showWidgetTimeFrame).toBe(false);
+		expect(component.shouldApplyGlobalTimeFrame).toBe(true);
+
+		component._gridItem.Config.UseOwnTimeFrame = true;
+		expect(component.showWidgetTimeFrame).toBe(true);
+		expect(component.shouldApplyGlobalTimeFrame).toBe(false);
+	});
+
+	it('showWidgetTimeFrame stays visible when global TF is off', () => {
+		component.viewMode = 'dashboard';
+		component.gridItem = { Config: { Type: 'Chart' } };
+		component.useGlobalTimeFrame = false;
+		expect(component.showWidgetTimeFrame).toBe(true);
+		expect(component.shouldApplyGlobalTimeFrame).toBe(false);
+	});
+
+	it('resolveEffectiveTimeFrame prefers dashboard TF when applying global', () => {
+		component.viewMode = 'dashboard';
+		component.gridItem = { Config: { Type: 'Chart', UseOwnTimeFrame: false } };
+		component.useGlobalTimeFrame = true;
+		component._dashboardTimeFrame = {
+			From: { Type: 'Relative', Period: 'Month', Amount: 1, IsPastDate: true },
+			To: { Type: 'Relative', Period: 'Day', Amount: 0, IsPastDate: true },
+		};
+		const tf = component.resolveEffectiveTimeFrame();
+		expect(tf.From.Period).toBe('Month');
+	});
+
+	it('onSetUseOwnTimeFrame switches own/global and reloads when loaded', () => {
+		component.viewMode = 'dashboard';
+		component.gridItem = { Config: { Type: 'Chart', UseOwnTimeFrame: false } };
+		component.rptLoaded = true;
+		component.report = sampleReport();
+		component.useGlobalTimeFrame = true;
+		component._dashboardTimeFrame = {
+			From: { Type: 'Relative', Period: 'Day', Amount: 7, IsPastDate: true },
+			To: { Type: 'Relative', Period: 'Day', Amount: 0, IsPastDate: true },
+		};
+		spyOn(component.widgetConfigChange, 'emit');
+		spyOn(component, 'onReloadData');
+
+		component.onSetUseOwnTimeFrame(true);
+		expect(component._gridItem.Config.UseOwnTimeFrame).toBe(true);
+		expect(component.usesDashboardTimeFrame).toBe(false);
+
+		component.onSetUseOwnTimeFrame(false);
+		expect(component._gridItem.Config.UseOwnTimeFrame).toBe(false);
+		expect(component.usesDashboardTimeFrame).toBe(true);
+		expect(component.widgetConfigChange.emit).toHaveBeenCalledTimes(2);
+		expect(component.onReloadData).toHaveBeenCalledTimes(2);
+	});
+
+	it('normalizeWidgetConfig coerces UseOwnTimeFrame to boolean', () => {
+		const cfg: any = { Type: 'Chart', UseOwnTimeFrame: 1 };
+		component.normalizeWidgetConfig(cfg);
+		expect(cfg.UseOwnTimeFrame).toBe(false);
+		cfg.UseOwnTimeFrame = true;
+		component.normalizeWidgetConfig(cfg);
+		expect(cfg.UseOwnTimeFrame).toBe(true);
+	});
+
+	it('applyEffectiveTimeFrameToReport writes global From/To onto report DataConfig', () => {
+		component.viewMode = 'dashboard';
+		component.gridItem = { Config: { Type: 'Chart', UseOwnTimeFrame: false } };
+		component.useGlobalTimeFrame = true;
+		component._dashboardTimeFrame = {
+			From: { Type: 'Relative', Period: 'Week', Amount: 1, IsPastDate: true },
+			To: { Type: 'Relative', Period: 'Day', Amount: 0, IsPastDate: true },
+		};
+		component.report = sampleReport();
+		component.report.DataConfig.TimeFrame = {
+			From: { Type: 'Relative', Period: 'Day', Amount: 0, IsPastDate: true },
+			To: { Type: 'Relative', Period: 'Day', Amount: 0, IsPastDate: true },
+		} as any;
+
+		component.applyEffectiveTimeFrameToReport();
+
+		expect(component.report.DataConfig.TimeFrame.From.Period).toBe('Week');
+		expect(component.report.DataConfig.TimeFrame.From.Amount).toBe(1);
+	});
+
+	it('dataTableColumns is CompareBy then MeasureBy titles', () => {
+		const report = sampleReport();
+		report.DataConfig.CompareBy = [{ Property: 'Status', Title: 'Status' } as any];
+		report.DataConfig.MeasureBy = [
+			{ Property: 'Count', Title: 'Count' } as any,
+			{ Property: 'Amt', Title: 'Revenue' } as any,
+		];
+		component.report = report;
+		(component as any).refreshDataTableColumns();
+		expect(component.dataTableColumns).toEqual(['Status', 'Count', 'Revenue']);
+	});
+
+	it('updateDataset aggregates cards by MeasureBy.Method', () => {
+		const report = sampleReport();
+		report.DataConfig.MeasureBy = [
+			{ Property: 'Amt', Title: 'Amt', Method: 'sum' } as any,
+			{ Property: 'Amt', Title: 'AmtMax', Method: 'max' } as any,
+			{ Property: 'Amt', Title: 'AmtAvg', Method: 'average' } as any,
+		];
+		component.report = report;
+
+		component.updateDataset({
+			dataFetchDate: new Date(),
+			data: [
+				{ Amt: 10, AmtMax: 10, AmtAvg: 10 },
+				{ Amt: 30, AmtMax: 30, AmtAvg: 30 },
+			],
+			comparitionData: [
+				{ Amt: 5, AmtMax: 5, AmtAvg: 5 },
+				{ Amt: 15, AmtMax: 15, AmtAvg: 15 },
+			],
+		});
+
+		expect(report.DataConfig.MeasureBy[0].Value).toBe(40);
+		expect(report.DataConfig.MeasureBy[1].Value).toBe(30);
+		expect(report.DataConfig.MeasureBy[2].Value).toBe(20);
+		expect(report.DataConfig.MeasureBy[1].ComparitionValue).toBe(15);
+		expect(report.DataConfig.MeasureBy[2].ComparitionValue).toBe(10);
+	});
 });

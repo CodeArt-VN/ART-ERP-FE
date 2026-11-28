@@ -25,7 +25,8 @@
               "jsrsasign",
               "localforage",
               "fast-deep-equal",
-              "intro.js/intro.js"
+              "intro.js/intro.js",
+              "lunar-javascript"
             ],
             "assets": [
               {

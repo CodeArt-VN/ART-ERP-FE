@@ -109,6 +109,43 @@ ion-app.guest-customer-mode {
 		}
 	}
 
+	/* Phone landscape / short viewport: shrink menu header so content stays usable */
+	@media screen and (max-height: 500px) {
+		.app-logo-wrapper {
+			padding: 8px 0;
+
+			.app-logo {
+				width: 160px !important;
+				height: 40px !important;
+			}
+
+			.app-title {
+				margin: 8px 0 4px 0;
+			}
+
+			.c-control .c-input,
+			::ng-deep .c-control .c-input {
+				margin: 2px 4px;
+			}
+		}
+
+		.menu-items {
+			.menu-group {
+				padding-top: 8px;
+
+				.menu-item {
+					&.menu-module {
+						margin-top: 8px;
+					}
+				}
+			}
+
+			&.less-menu {
+				margin: 16px 0;
+			}
+		}
+	}
+
 	.menu-items {
 		.menu-group {
 			padding-top: 20px;

@@ -165,7 +165,11 @@
 		<!-- Submit -->
 		<ion-button
 			title="{{ 'Submit' | translate }}"
-			*ngIf="page.selectedItems?.length && page.pageConfig.canSubmit && page.pageConfig.ShowSubmit && page.pageConfig.ShowSubmit && !page.query.IsDisabled"
+			*ngIf="
+				((page.selectedItems?.length && !page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id && !page.item?.IsDisabled)) &&
+				page.pageConfig.canSubmit &&
+				page.pageConfig.ShowSubmit
+			"
 			(click)="page.submitForApproval()"
 		>
 			<ion-icon color="success" slot="icon-only" name="send-outline"></ion-icon>
@@ -315,7 +319,7 @@
 			<!-- popover -->
 			<ion-popover
 				[ngClass]="{ 'ion-hide-md-down': page.pageConfig.isSubActive }"
-				class="ion-hide-md-up"
+				class="ion-hide-md-up toolbar-more-popover"
 				size="auto"
 				#toolBarPopover
 				[isOpen]="isToolBarPopoverOpen"
@@ -324,7 +328,8 @@
 				[backdropDismiss]="true"
 			>
 				<ng-template>
-					<ion-content scroll-y="false">
+					<!-- scrollY: landscape phone — long action list must scroll, not clip. -->
+					<ion-content [scrollY]="true">
 						<ion-list lines="none">
 							<ng-content select="[rightScreenPop]"></ng-content>
 							<!-- Add -->

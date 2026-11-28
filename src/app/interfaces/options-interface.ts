@@ -12,10 +12,24 @@ export interface Widget {
 
 //Widget config interface
 export interface WidgetConfig {
-	Type?: 'Chart' | 'Summary card';
-	'Data table';
+	/** Widget kind — Chart | Summary card | Data table | Card. Chart geometry stays on the report. */
+	Type?: 'Chart' | 'Summary card' | 'Data table' | 'Card';
 	ChartDimension?: string;
 	SummaryCards?: string[];
+	/** Card only: show % delta vs comparison period. */
+	ShowDelta?: boolean;
+	/** Card only: show report chart (app-e-chart / ChartConfig) under the KPI value. */
+	Visual?: boolean;
+	/**
+	 * Widget background: Ionic color Code + optional pattern (QR wallet bg-layers).
+	 * Pattern: default | profile | member-card | voucher | insurance | waves
+	 */
+	Accent?: { Color?: string; Pattern?: string };
+	/**
+	 * When dashboard UseGlobalTimeFrame is on, this widget keeps its own TimeFrame control
+	 * and ignores the dashboard-wide TimeFrame for queries.
+	 */
+	UseOwnTimeFrame?: boolean;
 	Layout?: any;
 }
 
