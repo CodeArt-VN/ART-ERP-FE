@@ -504,9 +504,9 @@ export var lib = {
 		return value ? value.trim() : '';
 	},
 
-	/** Primary chart text (legend / title) — follows light/dark via --ion-color-dark. */
+	/** Primary chart text (legend / title / tip) — follows light/dark via --ion-text-color. */
 	chartTextColor(): string {
-		return lib.getCssVariableValue('--ion-color-dark') || lib.getCssVariableValue('--ion-text-color') || '';
+		return lib.getCssVariableValue('--ion-text-color') || lib.getCssVariableValue('--ion-color-dark') || '';
 	},
 
 	/** Supporting axis labels — muted so they don't outshine series (both themes). */
@@ -519,16 +519,10 @@ export var lib = {
 		return lib.getCssVariableValue('--menu-right-border-color') || lib.getCssVariableValue('--ion-color-step-200') || '';
 	},
 
-	/**
-	 * Apply alpha to a CSS color (#rgb / #rrggbb / rgb / rgba). Returns '' if unparseable.
-	 * Used for chart chrome on colored widget backgrounds.
-	 */
-	colorWithAlpha(cssColor: string, alpha: number): string {
-		if (cssColor == null || cssColor === '') return '';
+	/** Parse #rgb / #rrggbb / rgb / rgba → [r,g,b] or null. */
+	parseCssRgb(cssColor: string): [number, number, number] | null {
+		if (cssColor == null || cssColor === '') return null;
 		const raw = String(cssColor).trim();
-		const a = Math.max(0, Math.min(1, Number(alpha)));
-		if (Number.isNaN(a)) return raw;
-
 		const hex = raw.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
 		if (hex) {
 			let h = hex[1];
@@ -539,22 +533,192 @@ export var lib = {
 					.join('');
 			}
 			const n = parseInt(h, 16);
-			const r = (n >> 16) & 255;
-			const g = (n >> 8) & 255;
-			const b = n & 255;
-			return `rgba(${r}, ${g}, ${b}, ${a})`;
+			return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 		}
-
 		const rgb = raw.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*[\d.]+)?\s*\)$/i);
 		if (rgb) {
-			return `rgba(${rgb[1]}, ${rgb[2]}, ${rgb[3]}, ${a})`;
+			return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
 		}
-		return '';
+		return null;
+	},
+
+	/**
+	 * Mix two CSS colors. `amount` = weight of `b` (0 = all a, 1 = all b). Returns `rgb(...)` or ''.
+	 */
+	mixCssColors(a: string, b: string, amount: number): string {
+		const ca = lib.parseCssRgb(a);
+		const cb = lib.parseCssRgb(b);
+		if (!ca || !cb) return '';
+		const t = Math.max(0, Math.min(1, Number(amount)));
+		if (Number.isNaN(t)) return '';
+		const r = Math.round(ca[0] + (cb[0] - ca[0]) * t);
+		const g = Math.round(ca[1] + (cb[1] - ca[1]) * t);
+		const bl = Math.round(ca[2] + (cb[2] - ca[2]) * t);
+		return `rgb(${r}, ${g}, ${bl})`;
+	},
+
+	/**
+	 * Apply alpha to a CSS color (#rgb / #rrggbb / rgb / rgba). Returns '' if unparseable.
+	 * Used for chart chrome on colored widget backgrounds.
+	 */
+	colorWithAlpha(cssColor: string, alpha: number): string {
+		if (cssColor == null || cssColor === '') return '';
+		const raw = String(cssColor).trim();
+		const a = Math.max(0, Math.min(1, Number(alpha)));
+		if (Number.isNaN(a)) return raw;
+
+		const rgb = lib.parseCssRgb(raw);
+		if (!rgb) return '';
+		return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${a})`;
+	},
+
+	/**
+	 * Relative luminance 0..1 for #rgb / #rrggbb / rgb / rgba. Returns null if unparseable.
+	 * Used for non-contrast tip text on theme surface glass.
+	 */
+	cssColorLuminance(cssColor: string): number | null {
+		if (cssColor == null || cssColor === '') return null;
+		const raw = String(cssColor).trim();
+		let r = 0;
+		let g = 0;
+		let b = 0;
+		const hex = raw.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+		if (hex) {
+			let h = hex[1];
+			if (h.length === 3) {
+				h = h
+					.split('')
+					.map((c) => c + c)
+					.join('');
+			}
+			const n = parseInt(h, 16);
+			r = (n >> 16) & 255;
+			g = (n >> 8) & 255;
+			b = n & 255;
+		} else {
+			const rgb = raw.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*[\d.]+)?\s*\)$/i);
+			if (!rgb) return null;
+			r = Number(rgb[1]);
+			g = Number(rgb[2]);
+			b = Number(rgb[3]);
+		}
+		const lin = (c: number) => {
+			const s = Math.max(0, Math.min(255, c)) / 255;
+			return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+		};
+		return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+	},
+
+	/**
+	 * Light glass tint mixed with a touch of --ion-color-primary (mostly white).
+	 * Returns rgb() or fallback white.
+	 */
+	chartTooltipGlassTint(primaryAmount: number = 0.22): string {
+		const primary = lib.getCssVariableValue('--ion-color-primary') || '#3880ff';
+		return lib.mixCssColors('#ffffff', primary, primaryAmount) || '#ffffff';
+	},
+
+	/**
+	 * Glass-edge rim for ECharts tooltip (light catch on top + soft depth).
+	 * Soft white + primary tint — not theme split-line color.
+	 */
+	chartTooltipGlassEdgeCss(): string {
+		const hi = lib.colorWithAlpha(lib.chartTooltipGlassTint(0.2), 0.3) || 'rgba(255,255,255,0.28)';
+		return (
+			'width:auto; max-width: 280px; white-space:pre-wrap; ' +
+			'backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px); ' +
+			'border-radius: 12px; ' +
+			`box-shadow: inset 0 1px 0 ${hi}, inset 0 -1px 0 rgba(0,0,0,0.10), ` +
+			'0 8px 28px rgba(0,0,0,0.18);'
+		);
+	},
+
+	/** Soft glass rim: light + a hint of primary (~half glare intensity). */
+	chartTooltipGlassBorderColor(): string {
+		return (
+			lib.colorWithAlpha(lib.chartTooltipGlassTint(0.22), 0.28) || 'rgba(255, 255, 255, 0.21)'
+		);
+	},
+
+	/**
+	 * Frosted-glass ECharts tooltip chrome. Prefer over solid / transparent tip bg
+	 * (never reuse chartColors.background when it is transparent).
+	 *
+	 * Widget Accent + Use contrast colors: keep tip highly translucent (tint from
+	 * contrast text @ ~0.18) so the card color shows through blur — then contrast
+	 * text matches. Opaque theme-white tip breaks that look.
+	 *
+	 * No contrast: theme surface glass + theme text. Border = glass edge highlight.
+	 * ChartScript: Object.assign(option.tooltip || {}, li.chartTooltipGlass(this.chartColors))
+	 */
+	chartTooltipGlass(colors?: { text?: string; axis?: string; split?: string; background?: string } | null): {
+		backgroundColor: string;
+		borderColor: string;
+		borderWidth: number;
+		extraCssText: string;
+		textStyle: { color: string };
+	} {
+		const tipBase =
+			lib.getCssVariableValue('--main-background-top') ||
+			lib.getCssVariableValue('--ion-background-color') ||
+			'#ffffff';
+		const contrastText = colors?.text && String(colors.text).trim() ? String(colors.text).trim() : '';
+		const border = lib.chartTooltipGlassBorderColor();
+		const edgeCss = lib.chartTooltipGlassEdgeCss();
+		// Contrast chrome on a colored widget → frosted glass that lets accent bleed through.
+		if (contrastText) {
+			const tipBg =
+				lib.colorWithAlpha(contrastText, 0.18) || 'rgba(255, 255, 255, 0.18)';
+			return {
+				backgroundColor: tipBg,
+				borderColor: border,
+				borderWidth: 1,
+				extraCssText: edgeCss,
+				textStyle: { color: contrastText },
+			};
+		}
+
+		const tipBg = lib.colorWithAlpha(tipBase, 0.72) || tipBase;
+		// Tip text = theme text (same as chart labels).
+		const text = lib.chartTextColor() || '';
+		return {
+			backgroundColor: tipBg,
+			borderColor: border,
+			borderWidth: 1,
+			extraCssText: edgeCss,
+			textStyle: { color: text },
+		};
+	},
+
+	/**
+	 * Merge frosted-glass tooltip onto an ECharts option (skips when tooltip.show === false).
+	 * Host calls this after ChartScript / chrome so every report tip is glass by default.
+	 */
+	applyChartTooltipGlass(
+		option: any,
+		colors?: { text?: string; axis?: string; split?: string; background?: string } | null
+	): any {
+		if (!option || option.tooltip === false) {
+			return option;
+		}
+		const tip = option.tooltip;
+		if (tip && typeof tip === 'object' && tip.show === false) {
+			return option;
+		}
+		const glass = lib.chartTooltipGlass(colors);
+		const prev = tip && typeof tip === 'object' ? tip : {};
+		option.tooltip = {
+			...prev,
+			...glass,
+			textStyle: { ...(prev.textStyle || {}), ...glass.textStyle },
+			extraCssText: glass.extraCssText,
+		};
+		return option;
 	},
 
 	/**
 	 * Repaint ECharts chrome (text / axis / grid / bg) for light-dark or widget-accent contrast.
-	 * Does not rewrite series item colors.
+	 * Does not rewrite series item colors. Tooltip glass is applied separately via applyChartTooltipGlass.
 	 */
 	applyChartChromeColors(
 		option: any,

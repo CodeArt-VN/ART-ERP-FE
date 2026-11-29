@@ -138,6 +138,9 @@ export class EChartComponent implements OnInit, OnDestroy {
 			finalChartOption = lib.applyChartChromeColors(finalChartOption, this.chartColors);
 		}
 
+		// Default frosted-glass tooltip for all reports (overrides solid/transparent tip from ChartScript).
+		finalChartOption = lib.applyChartTooltipGlass(finalChartOption, this.chartColors);
+
 		setTimeout(() => {
 			this.chart?.setOption(finalChartOption, true);
 		}, 0);
