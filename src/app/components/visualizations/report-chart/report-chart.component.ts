@@ -5,6 +5,7 @@ import { BIReport, ReportDataConfig } from 'src/app/interfaces/options-interface
 import { EnvService } from 'src/app/services/core/env.service';
 import { ReportService } from 'src/app/services/custom/report.service';
 import { EVENT_TYPE } from 'src/app/services/static/event-type';
+import { lib } from 'src/app/services/static/global-functions';
 import { aggregateMeasureSeries } from './report-chart-aggregate.util';
 
 @Component({
@@ -490,20 +491,73 @@ export class ReportChartComponent implements OnInit {
 	}
 
 	/**
+	 * Types without a chart tile default contrast ON when Widget color is set.
+	 * Chart / Card default OFF so ChartScript keeps theme colors unless user opts in.
+	 */
+	private defaultUseContrastColorsForType(type?: string): boolean {
+		const t = type || this.expressionType;
+		return t === 'Summary card' || t === 'Data table';
+	}
+
+	/**
+	 * Widget Accent + Use contrast colors (resolved).
+	 * null/undefined flag → default by Type (Summary/Data table true; Chart/Card false).
+	 */
+	get useContrastColors(): boolean {
+		if (!this.widgetAccentToken || this.viewMode !== 'dashboard') {
+			return false;
+		}
+		const flag = this._gridItem?.Config?.UseContrastColors;
+		if (flag === true) return true;
+		if (flag === false) return false;
+		return this.defaultUseContrastColorsForType();
+	}
+
+	/**
 	 * Shared dashboard chrome colors for every Type.
-	 * With Widget color → leave undefined so CSS uses --widget-accent-contrast.
-	 * Without → report icon color / primary title.
+	 * With contrast ON → leave undefined so CSS uses --widget-accent-contrast.
+	 * Otherwise → report icon color / primary title.
 	 */
 	get widgetChromeIconColor(): string | undefined {
-		return this.widgetAccentToken ? undefined : this.report?.Color || 'primary';
+		return this.useContrastColors ? undefined : this.report?.Color || 'primary';
 	}
 
 	get widgetChromeTitleColor(): string | undefined {
-		return this.widgetAccentToken ? undefined : 'primary';
+		return this.useContrastColors ? undefined : 'primary';
 	}
 
 	get widgetChromeMoreColor(): string | undefined {
-		return this.widgetAccentToken ? undefined : 'dark';
+		return this.useContrastColors ? undefined : 'dark';
+	}
+
+	/** Stable ref for [chartColors] — avoid new {} each CD (would re-trigger e-chart ngOnChanges). */
+	private _dashboardChartColorsCache: {
+		key: string;
+		value: { text: string; axis: string; split: string; background: string } | null;
+	} = { key: '', value: null };
+
+	/**
+	 * Dashboard chart chrome when Widget color + Use contrast colors.
+	 * Null = keep global theme tokens from lib.chart*Color().
+	 */
+	get dashboardChartColors(): { text: string; axis: string; split: string; background: string } | null {
+		const token = this.useContrastColors ? this.widgetAccentToken : '';
+		const contrast = token ? lib.getCssVariableValue(`--ion-color-${token}-contrast`) : '';
+		const key = `${token}|${contrast}|${this.useContrastColors ? 1 : 0}`;
+		if (this._dashboardChartColorsCache.key === key) {
+			return this._dashboardChartColorsCache.value;
+		}
+		const value =
+			token && contrast
+				? {
+						text: contrast,
+						axis: lib.colorWithAlpha(contrast, 0.82) || contrast,
+						split: lib.colorWithAlpha(contrast, 0.28) || contrast,
+						background: 'transparent',
+					}
+				: null;
+		this._dashboardChartColorsCache = { key, value };
+		return value;
 	}
 
 	/** Cached columns for dashboard Data table (avoid new[] every CD). */
@@ -652,6 +706,11 @@ export class ReportChartComponent implements OnInit {
 
 		this._gridItem.Config.Type = e;
 
+		// Seed contrast default when still unset and Widget color is on
+		if (this.widgetAccentToken && this._gridItem.Config.UseContrastColors == null) {
+			this._gridItem.Config.UseContrastColors = this.defaultUseContrastColorsForType(e);
+		}
+
 		if (e === 'Card') {
 			if (this._gridItem.Config.ShowDelta == null) {
 				this._gridItem.Config.ShowDelta = true;
@@ -686,6 +745,18 @@ export class ReportChartComponent implements OnInit {
 		this.widgetConfigChange.emit(this._gridItem);
 	}
 
+	/** Toggle contrast chrome + chartColors when Widget color is set. */
+	onToggleUseContrastColors() {
+		if (!this._gridItem.Config) {
+			this._gridItem.Config = {};
+		}
+		if (!this.widgetAccentToken) {
+			return;
+		}
+		this._gridItem.Config.UseContrastColors = !this.useContrastColors;
+		this.widgetConfigChange.emit(this._gridItem);
+	}
+
 	/** Popover: pick global vs own TimeFrame for this widget. */
 	onSetUseOwnTimeFrame(own: boolean) {
 		if (!this._gridItem.Config) {
@@ -702,7 +773,7 @@ export class ReportChartComponent implements OnInit {
 		}
 	}
 
-	/** Widget color from app-color-picker — background tint; chrome icon/title use contrast. */
+	/** Widget color from app-color-picker — background tint; contrast chrome is optional (default by Type). */
 	onAccentColorPicked(color: { Code?: string; Name?: string }) {
 		if (!this._gridItem.Config) {
 			this._gridItem.Config = {};
@@ -717,6 +788,9 @@ export class ReportChartComponent implements OnInit {
 				next.Pattern = pattern;
 			}
 			this._gridItem.Config.Accent = next;
+			if (this._gridItem.Config.UseContrastColors == null) {
+				this._gridItem.Config.UseContrastColors = this.defaultUseContrastColorsForType();
+			}
 		}
 		this.widgetConfigChange.emit(this._gridItem);
 	}

@@ -4,11 +4,12 @@
 	[class]="viewMode"
 	[class.glass]="viewMode == 'full' || viewMode == 'dashboard'"
 	[class.accent-glass]="viewMode == 'dashboard' && !!widgetAccentToken"
+	[class.accent-contrast]="viewMode == 'dashboard' && useContrastColors"
 	[class.widget-type-card]="viewMode == 'dashboard' && expressionType == 'Card'"
 	[class.widget-type-summary]="viewMode == 'dashboard' && expressionType == 'Summary card'"
 	[style.--widget-accent]="viewMode == 'dashboard' ? widgetAccentVar : null"
 	[style.--widget-accent-rgb]="viewMode == 'dashboard' ? widgetAccentRgbVar : null"
-	[style.--widget-accent-contrast]="viewMode == 'dashboard' ? widgetAccentContrastVar : null"
+	[style.--widget-accent-contrast]="viewMode == 'dashboard' && useContrastColors ? widgetAccentContrastVar : null"
 	[attr.data-pattern]="viewMode == 'dashboard' && widgetAccentToken ? widgetAccentPattern || null : null"
 >
 	<!-- chart title — shared chrome for every dashboard Type; colors follow Widget color -->
@@ -22,10 +23,8 @@
 					<span class="dashboard-title-method" *ngIf="dashboardChartDimensionMethod">{{ dashboardChartDimensionMethod | translate }}</span>
 				</span>
 			</h2>
-			<p>
-				<small>
-					{{ report.Remark }}
-				</small>
+			<p class="dashboard-title-remark" *ngIf="report.Remark">
+				<small>{{ report.Remark }}</small>
 			</p>
 		</ion-label>
 
@@ -119,6 +118,10 @@
 					<div class="accent-picker-wrap">
 						<app-color-picker [color]="widgetAccentToken" [allowNone]="true" (selected)="onAccentColorPicked($event)"></app-color-picker>
 					</div>
+					<ion-item *ngIf="widgetAccentToken" [button]="true" [detail]="false" (click)="onToggleUseContrastColors()">
+						<ion-label>{{ 'Use contrast colors' | translate }}</ion-label>
+						<ion-icon name="checkmark-circle-outline" slot="end" color="success" *ngIf="useContrastColors"></ion-icon>
+					</ion-item>
 					<ng-container *ngIf="widgetAccentToken">
 						<ion-list-header>
 							<ion-label>{{ 'Widget pattern' | translate }}</ion-label>
@@ -133,8 +136,8 @@
 								[attr.aria-label]="p.Name | translate"
 								[style.background-image]="
 									p.Code
-										? 'url(' + p.Url + '), linear-gradient(90deg, rgba(var(--ion-color-light-rgb), 1) -100%, var(--ion-color-' + widgetAccentToken + ') 100%)'
-										: 'linear-gradient(90deg, rgba(var(--ion-color-light-rgb), 1) -100%, var(--ion-color-' + widgetAccentToken + ') 100%)'
+										? 'url(' + p.Url + '), linear-gradient(90deg, rgba(var(--widget-accent-fade-rgb, var(--ion-color-light-rgb)), 1) -100%, var(--ion-color-' + widgetAccentToken + ') 100%)'
+										: 'linear-gradient(90deg, rgba(var(--widget-accent-fade-rgb, var(--ion-color-light-rgb)), 1) -100%, var(--ion-color-' + widgetAccentToken + ') 100%)'
 								"
 								(click)="onAccentPatternPicked(p.Code)"
 							>
@@ -208,21 +211,22 @@
 		</ng-container>
 	</div>
 
-	<!-- Card body only (title/icon shared above); solo = value centered when delta+visual off -->
+	<!-- Card body; solo = center metric when no visual (delta may sit beside value) -->
 	<div
 		class="widget-card"
-		[class.widget-card-solo]="!cardShowDelta && !cardShowVisual"
+		[class.widget-card-solo]="!cardShowVisual"
 		*ngIf="viewMode == 'dashboard' && expressionType == 'Card' && !isLoading && rptLoaded"
 	>
-		<div class="widget-card-value" *ngIf="cardMeasure as m">{{ m.Value | numberFriendly }}</div>
-		<div class="widget-card-value widget-card-value-empty" *ngIf="!cardMeasure">—</div>
-
-		<div class="widget-card-delta" *ngIf="cardShowDelta && cardMeasure?.ComparitionValue">
-			<ion-icon [name]="cardDeltaPercent > 0 ? 'trending-up' : cardDeltaPercent < 0 ? 'trending-down' : 'remove'"></ion-icon>
-			<span>
-				{{ cardDeltaPercent > 0 ? '+' : '' }}{{ cardDeltaPercent | number: '1.0-1' }}%
-				{{ 'vs previous' | translate }}
-			</span>
+		<div class="widget-card-metric">
+			<div class="widget-card-value" *ngIf="cardMeasure as m">{{ m.Value | numberFriendly }}</div>
+			<div class="widget-card-value widget-card-value-empty" *ngIf="!cardMeasure">—</div>
+			<div class="widget-card-delta" *ngIf="cardShowDelta && cardMeasure?.ComparitionValue">
+				<ion-icon [name]="cardDeltaPercent > 0 ? 'trending-up' : cardDeltaPercent < 0 ? 'trending-down' : 'remove'"></ion-icon>
+				<span>
+					{{ cardDeltaPercent > 0 ? '+' : '' }}{{ cardDeltaPercent | number: '1.0-1' }}%
+					{{ 'vs previous' | translate }}
+				</span>
+			</div>
 		</div>
 
 		<!-- Visual = report chart (ChartConfig / ChartScript) in dashboard mode -->
@@ -241,6 +245,7 @@
 				[dataIntervalType]="dataIntervalType"
 				[data]="rawData"
 				[comparitionData]="comparitionData"
+				[chartColors]="dashboardChartColors"
 				(chartClick)="onChartClick($event)"
 				(dataChange)="onDataChange($event)"
 			></app-e-chart>
@@ -282,6 +287,7 @@
 		[dataIntervalType]="dataIntervalType"
 		[data]="rawData"
 		[comparitionData]="comparitionData"
+		[chartColors]="dashboardChartColors"
 		(chartClick)="onChartClick($event)"
 		(dataChange)="onDataChange($event)"
 	></app-e-chart>

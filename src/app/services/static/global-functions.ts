@@ -519,6 +519,121 @@ export var lib = {
 		return lib.getCssVariableValue('--menu-right-border-color') || lib.getCssVariableValue('--ion-color-step-200') || '';
 	},
 
+	/**
+	 * Apply alpha to a CSS color (#rgb / #rrggbb / rgb / rgba). Returns '' if unparseable.
+	 * Used for chart chrome on colored widget backgrounds.
+	 */
+	colorWithAlpha(cssColor: string, alpha: number): string {
+		if (cssColor == null || cssColor === '') return '';
+		const raw = String(cssColor).trim();
+		const a = Math.max(0, Math.min(1, Number(alpha)));
+		if (Number.isNaN(a)) return raw;
+
+		const hex = raw.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+		if (hex) {
+			let h = hex[1];
+			if (h.length === 3) {
+				h = h
+					.split('')
+					.map((c) => c + c)
+					.join('');
+			}
+			const n = parseInt(h, 16);
+			const r = (n >> 16) & 255;
+			const g = (n >> 8) & 255;
+			const b = n & 255;
+			return `rgba(${r}, ${g}, ${b}, ${a})`;
+		}
+
+		const rgb = raw.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*[\d.]+)?\s*\)$/i);
+		if (rgb) {
+			return `rgba(${rgb[1]}, ${rgb[2]}, ${rgb[3]}, ${a})`;
+		}
+		return '';
+	},
+
+	/**
+	 * Repaint ECharts chrome (text / axis / grid / bg) for light-dark or widget-accent contrast.
+	 * Does not rewrite series item colors.
+	 */
+	applyChartChromeColors(
+		option: any,
+		colors: { text?: string; axis?: string; split?: string; background?: string } | null
+	): any {
+		if (!option || !colors) {
+			return option;
+		}
+		const text = colors.text;
+		const axis = colors.axis || text;
+		const split = colors.split || axis;
+
+		if (colors.background !== undefined) {
+			option.backgroundColor = colors.background;
+		}
+		if (text) {
+			option.textStyle = { ...(option.textStyle || {}), color: text };
+		}
+		if (option.title && text) {
+			const titles = Array.isArray(option.title) ? option.title : [option.title];
+			titles.forEach((t) => {
+				if (!t || typeof t !== 'object') return;
+				t.textStyle = { ...(t.textStyle || {}), color: text };
+			});
+		}
+		if (option.graphic && text) {
+			const graphics = Array.isArray(option.graphic) ? option.graphic : [option.graphic];
+			const paintGraphic = (g: any) => {
+				if (!g || typeof g !== 'object') return;
+				if (g.style && (g.type === 'text' || g.style.text != null)) {
+					g.style = { ...g.style, fill: text };
+				}
+				if (Array.isArray(g.children)) {
+					g.children.forEach(paintGraphic);
+				}
+			};
+			graphics.forEach(paintGraphic);
+		}
+		if (option.legend && axis) {
+			option.legend.textStyle = { ...(option.legend.textStyle || {}), color: axis };
+		}
+		if (option.toolbox?.iconStyle && axis) {
+			option.toolbox.iconStyle = { ...option.toolbox.iconStyle, borderColor: axis };
+		}
+
+		const paintAxis = (axisOpt: any) => {
+			if (!axisOpt) return;
+			const list = Array.isArray(axisOpt) ? axisOpt : [axisOpt];
+			list.forEach((ax) => {
+				if (!ax || typeof ax !== 'object') return;
+				if (axis) {
+					ax.axisLabel = { ...(ax.axisLabel || {}), color: axis };
+				}
+				if (split && ax.splitLine !== false) {
+					ax.splitLine = {
+						...(ax.splitLine || {}),
+						show: ax.splitLine?.show !== false,
+						lineStyle: { ...(ax.splitLine?.lineStyle || {}), color: split },
+					};
+				}
+			});
+		};
+		paintAxis(option.xAxis);
+		paintAxis(option.yAxis);
+
+		const paintSeriesLabel = (s: any) => {
+			if (!s || typeof s !== 'object' || !text) return;
+			if (s.label) {
+				s.label = { ...s.label, color: text };
+			}
+		};
+		if (Array.isArray(option.series)) {
+			option.series.forEach(paintSeriesLabel);
+		} else {
+			paintSeriesLabel(option.series);
+		}
+		return option;
+	},
+
 	/** Ionic color token (success/danger/…) → CSS color from --ion-color-{token}. Pass-through hex/rgb. */
 	resolveIonColorCss(colorToken: string): string {
 		if (colorToken == null || colorToken === '') return '';

@@ -6,6 +6,7 @@ import { of, Subject } from 'rxjs';
 import { BIReport } from 'src/app/interfaces/options-interface';
 import { EnvService } from 'src/app/services/core/env.service';
 import { ReportService } from 'src/app/services/custom/report.service';
+import { lib } from 'src/app/services/static/global-functions';
 
 import { ReportChartComponent } from './report-chart.component';
 
@@ -242,9 +243,12 @@ describe('ReportChartComponent', () => {
 		expect(component.cardShowVisual).toBe(false);
 	});
 
-	it('Card solo layout when delta and visual are off', () => {
+	it('Card centers metric when visual is off (solo even with delta)', () => {
 		component.gridItem = { Config: { Type: 'Card', ShowDelta: false, Visual: false } };
-		expect(component.cardShowDelta).toBe(false);
+		expect(component.cardShowVisual).toBe(false);
+
+		component.gridItem = { Config: { Type: 'Card', ShowDelta: true, Visual: false } };
+		expect(component.cardShowDelta).toBe(true);
 		expect(component.cardShowVisual).toBe(false);
 	});
 
@@ -295,6 +299,71 @@ describe('ReportChartComponent', () => {
 		expect(component._gridItem.Config.Accent).toBeUndefined();
 		expect(component.widgetAccentToken).toBe('');
 		expect(component.widgetConfigChange.emit).toHaveBeenCalled();
+	});
+
+	it('useContrastColors defaults true for Summary/Data table, false for Chart/Card', () => {
+		component.viewMode = 'dashboard';
+		component.gridItem = { Config: { Type: 'Summary card', Accent: { Color: 'danger' } } };
+		expect(component.useContrastColors).toBe(true);
+
+		component.gridItem = { Config: { Type: 'Data table', Accent: { Color: 'danger' } } };
+		expect(component.useContrastColors).toBe(true);
+
+		component.gridItem = { Config: { Type: 'Chart', Accent: { Color: 'danger' } } };
+		expect(component.useContrastColors).toBe(false);
+
+		component.gridItem = { Config: { Type: 'Card', Accent: { Color: 'danger' }, Visual: true } };
+		expect(component.useContrastColors).toBe(false);
+	});
+
+	it('dashboardChartColors uses accent contrast when Use contrast colors is on', () => {
+		component.viewMode = 'dashboard';
+		component.gridItem = { Config: { Type: 'Chart', Accent: { Color: 'danger' }, UseContrastColors: true } };
+		spyOn(lib as any, 'getCssVariableValue').and.callFake((name: string) => {
+			if (name === '--ion-color-danger-contrast') return '#ffffff';
+			return '';
+		});
+		spyOn(lib, 'colorWithAlpha').and.callThrough();
+
+		const colors = component.dashboardChartColors;
+		expect(colors).toBeTruthy();
+		expect(colors.text).toBe('#ffffff');
+		expect(colors.background).toBe('transparent');
+		expect(lib.colorWithAlpha).toHaveBeenCalled();
+		expect(component.dashboardChartColors).toBe(colors);
+	});
+
+	it('dashboardChartColors is null for Chart when contrast default off', () => {
+		component.viewMode = 'dashboard';
+		component.gridItem = { Config: { Type: 'Chart', Accent: { Color: 'danger' } } };
+		expect(component.dashboardChartColors).toBeNull();
+	});
+
+	it('dashboardChartColors is null without Widget color', () => {
+		component.viewMode = 'dashboard';
+		component.gridItem = { Config: { Type: 'Chart' } };
+		expect(component.dashboardChartColors).toBeNull();
+	});
+
+	it('onAccentColorPicked seeds UseContrastColors by Type', () => {
+		component.viewMode = 'dashboard';
+		component.gridItem = { Config: { Type: 'Summary card' } };
+		spyOn(component.widgetConfigChange, 'emit');
+		component.onAccentColorPicked({ Code: 'success' });
+		expect(component._gridItem.Config.UseContrastColors).toBe(true);
+
+		component.gridItem = { Config: { Type: 'Chart' } };
+		component.onAccentColorPicked({ Code: 'warning' });
+		expect(component._gridItem.Config.UseContrastColors).toBe(false);
+	});
+
+	it('onToggleUseContrastColors flips flag', () => {
+		component.viewMode = 'dashboard';
+		component.gridItem = { Config: { Type: 'Chart', Accent: { Color: 'danger' }, UseContrastColors: false } };
+		spyOn(component.widgetConfigChange, 'emit');
+		component.onToggleUseContrastColors();
+		expect(component._gridItem.Config.UseContrastColors).toBe(true);
+		expect(component.useContrastColors).toBe(true);
 	});
 
 	it('onAccentPatternPicked sets Accent.Pattern and bg url', () => {
