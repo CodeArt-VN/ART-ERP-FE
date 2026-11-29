@@ -1,6 +1,6 @@
 <ion-app class="default-palette" [class.guest-customer-mode]="isGuestCustomer">
 	<div id="ng-select-holder" style="position: absolute; z-index: 30005"></div>
-	<ion-split-pane contentId="main-content">
+	<ion-split-pane contentId="main-content" (ionSplitPaneVisible)="uiEvents.onSplitPaneVisible($event)">
 		<ion-menu
 			contentId="main-content"
 			type="overlay"
@@ -42,7 +42,7 @@
 					</div>
 				</div>
 			</ion-header>
-			<ion-content appScrollbarTheme [fullscreen]="true">
+			<ion-content #appMenuContent appScrollbarTheme [fullscreen]="true">
 				<!-- https://github.com/ionic-team/ionic-v3/issues/737#issuecomment-519105142 -->
 
 				<div

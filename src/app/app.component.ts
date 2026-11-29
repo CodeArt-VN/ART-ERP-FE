@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router, NavigationEnd } from '@angular/router';
 import { ToastController } from '@ionic/angular';
@@ -19,7 +19,7 @@ import { UserProfileService } from './services/auth/user-profile.service';
 import { AuthenticationService } from './services/auth/authentication.service';
 import { recheckCurrentRoutePermission } from './guards/app.guard';
 import { UserCardPage } from './pages/SYS/user-card/user-card.page';
-import { setOverlayMenuEnabled } from './services/core/menu-overlay.util';
+import { recalculateIonContentDimensions, setOverlayMenuEnabled } from './services/core/menu-overlay.util';
 
 register();
 
@@ -267,10 +267,20 @@ export class AppComponent implements OnInit {
 		toogleMenu: async () => {
 			this.ui.showAppMenu = !this.ui.showAppMenu;
 			await setOverlayMenuEnabled(this.menu, 'appMenu', this.ui.showAppMenu);
+			if (this.ui.showAppMenu) {
+				this.scheduleAppMenuContentRecalc();
+			}
 		},
 
 		toggleCompactMenu: () => {
 			this.userProfileService.toogleCompactMenu();
+			this.scheduleAppMenuContentRecalc();
+		},
+
+		onSplitPaneVisible: (ev: CustomEvent<{ visible: boolean }>) => {
+			if (ev?.detail?.visible) {
+				this.scheduleAppMenuContentRecalc();
+			}
 		},
 
 		// Footer events
@@ -281,6 +291,7 @@ export class AppComponent implements OnInit {
 
 	@ViewChild('search') search: any;
 	@ViewChild('userCPPopover') userCPPopover;
+	@ViewChild('appMenuContent', { read: ElementRef }) appMenuContent: ElementRef<HTMLElement>;
 	@ViewChild(IonRouterOutlet, { static: true }) routerOutlet: IonRouterOutlet;
 
 	constructor(
@@ -376,7 +387,11 @@ export class AppComponent implements OnInit {
 					break;
 				case EVENT_TYPE.APP.SHOW_MENU:
 					this.ui.showAppMenu = data.Value;
-					void setOverlayMenuEnabled(this.menu, 'appMenu', !!data.Value);
+					void setOverlayMenuEnabled(this.menu, 'appMenu', !!data.Value).then(() => {
+						if (data.Value) {
+							this.scheduleAppMenuContentRecalc();
+						}
+					});
 					break;
 				case EVENT_TYPE.APP.SHOW_HELP:
 					this.ui.pageConfigPageName = data.Value;
@@ -450,7 +465,18 @@ export class AppComponent implements OnInit {
 			this.loadNotifications();
 			this.updateStatusbar();
 			this.focusMenuOnPageEnter(this.ui.lastForm, true);
+			if (this.ui.showAppMenu) {
+				this.scheduleAppMenuContentRecalc();
+			}
 		}
+	}
+
+	/** After menu leaves display:none, Ionic fullscreen offsets need a fresh measure. */
+	private scheduleAppMenuContentRecalc(): void {
+		// Wait for [hidden]/split-pane layout; Ionic only auto-recalcs on window resize.
+		setTimeout(() => {
+			void recalculateIonContentDimensions(this.appMenuContent?.nativeElement as any);
+		});
 	}
 
 	loadPinnedMenu() {

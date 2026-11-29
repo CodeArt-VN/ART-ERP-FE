@@ -1,4 +1,4 @@
-import { setOverlayMenuEnabled } from './menu-overlay.util';
+import { recalculateIonContentDimensions, setOverlayMenuEnabled } from './menu-overlay.util';
 
 describe('setOverlayMenuEnabled', () => {
 	it('closes then disables when enabled is false', async () => {
@@ -29,5 +29,23 @@ describe('setOverlayMenuEnabled', () => {
 
 		expect(menu.close).not.toHaveBeenCalled();
 		expect(menu.enable).toHaveBeenCalledOnceWith(true, 'appHelpDetail');
+	});
+});
+
+describe('recalculateIonContentDimensions', () => {
+	it('calls recalculateDimensions when available', async () => {
+		const content = {
+			recalculateDimensions: jasmine.createSpy('recalculateDimensions').and.resolveTo(undefined),
+		};
+
+		await recalculateIonContentDimensions(content);
+
+		expect(content.recalculateDimensions).toHaveBeenCalledTimes(1);
+	});
+
+	it('no-ops when content is missing or has no method', async () => {
+		await expectAsync(recalculateIonContentDimensions(null)).toBeResolved();
+		await expectAsync(recalculateIonContentDimensions(undefined)).toBeResolved();
+		await expectAsync(recalculateIonContentDimensions({} as any)).toBeResolved();
 	});
 });

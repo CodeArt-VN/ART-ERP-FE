@@ -351,9 +351,9 @@
 	&.dashboard {
 		border-radius: 8px;
 		overflow: hidden;
-		/* Dark-first defaults: clear glass (see page/grid). Light overrides via :host-context. */
-		--widget-glass-bg: rgba(255, 255, 255, 0.035);
-		--widget-glass-border: rgba(255, 255, 255, 0.11);
+		/* Dark-first defaults: clear glass + tiny primary tint (theme-aware, not hardcoded hue). */
+		--widget-glass-bg: rgba(var(--ion-color-primary-rgb), 0.04);
+		--widget-glass-border: rgba(var(--ion-color-primary-rgb), 0.12);
 		--widget-glass-shadow: 0 2px 16px rgba(0, 0, 0, 0.22);
 		--widget-glass-blur: blur(10px);
 		/* Accent: dim→full of same hue (no gray wash in dark) */
@@ -772,9 +772,9 @@
 }
 
 @mixin dashboard-dark-widget-bg {
-	/* Clear — low white + short blur (long blur = milky haze on dark). */
-	--widget-glass-bg: rgba(255, 255, 255, 0.03);
-	--widget-glass-border: rgba(255, 255, 255, 0.1);
+	/* Clear — tiny primary wash (not white) so dark glass isn't milky gray; hue follows theme primary. */
+	--widget-glass-bg: rgba(var(--ion-color-primary-rgb), 0.04);
+	--widget-glass-border: rgba(var(--ion-color-primary-rgb), 0.12);
 	--widget-glass-shadow: 0 2px 14px rgba(0, 0, 0, 0.2);
 	--widget-glass-blur: blur(8px);
 	/* Same-hue accent, richer than light’s gray fade */

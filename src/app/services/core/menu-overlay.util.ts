@@ -12,3 +12,16 @@ export async function setOverlayMenuEnabled(
 	}
 	await menu.enable(enabled, menuId);
 }
+
+/**
+ * Re-measure ion-content fullscreen offsets after the menu becomes layout-visible.
+ * Ionic only auto-recalculates on window resize; first paint often runs while the menu is still display:none.
+ */
+export async function recalculateIonContentDimensions(
+	content: { recalculateDimensions?: () => Promise<void> } | null | undefined
+): Promise<void> {
+	if (typeof content?.recalculateDimensions !== 'function') {
+		return;
+	}
+	await content.recalculateDimensions();
+}
