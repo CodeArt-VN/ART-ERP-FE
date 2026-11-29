@@ -123,58 +123,61 @@
 	// #endregion
 
 	// #region custom colors
-	--menu-right-border-color: #3c414a;
-	--menu-background-item-active: rgba(var(--ion-color-primary-rgb, 0, 0, 0), 0.1);
-	--menu-background-top: #30353c;
-	--menu-background-bottom: #30353c;
+	// Dark surfaces ~10% deeper / higher contrast vs previous gray (#2a2e34 / #30353c)
+	--menu-right-border-color: #2e333a;
+	--menu-background-top: #181c20;
+	--menu-background-bottom: #181c20;
 
-	--main-background-top: #2a2e34;
-	--main-background-bottom: #2a2e34;
+	--main-background-top: #121518;
+	--main-background-bottom: #121518;
+	// Active: dark base + tiny primary (follows theme primary; not a bright white/primary wash)
+	--menu-background-item-active: color-mix(in srgb, rgb(var(--ion-color-primary-rgb)) 10%, var(--main-background-bottom));
 
-	--table-header-background-rgb: 60, 65, 74;
-	--table-row-background-rgb: 48, 53, 60;
+	// Deeper + slight primary tint so glass/table feels clear, not milky gray
+	--table-header-background-rgb: 27, 33, 41;
+	--table-row-background-rgb: 23, 29, 36;
 	--table-header-background: rgb(var(--table-header-background-rgb));
 	--table-row-background: rgb(var(--table-row-background-rgb));
-	--table-row-selected-background: rgba(var(--ion-color-primary-rgb, 0, 0, 0), 0.07);
-	--table-row-hover-background: rgba(var(--ion-color-primary-rgb, 0, 0, 0), 0.05);
+	--table-row-selected-background: rgba(var(--ion-color-primary-rgb, 0, 0, 0), 0.1);
+	--table-row-hover-background: rgba(var(--ion-color-primary-rgb, 0, 0, 0), 0.07);
 	// Match table row (not main bg) so sticky doesn't look like a darker patch in dark theme.
-	--table-cell-sticky-background: #30353c;
+	--table-cell-sticky-background: rgb(23, 29, 36);
 
 	--feature-background-top: var(--menu-background-bottom);
 	--feature-background-bottom: var(--menu-background-bottom);
 
 	--ion-background-color: var(--main-background-bottom);
-	--ion-background-color-rgb: 35, 40, 81;
+	--ion-background-color-rgb: 18, 21, 24;
 
 	--ion-toolbar-background: var(--main-background-top);
 
-    --ion-item-background: var(--menu-background-bottom);
+	--ion-item-background: var(--menu-background-bottom);
 	// --ion-item-background-activated: transparent;
 
 	--ion-card-background: var(--main-background-top);
 
-	--ion-text-color: #eeeeee;
-	--ion-text-color-rgb: 238, 238, 238;
+	--ion-text-color: #f5f5f5;
+	--ion-text-color-rgb: 245, 245, 245;
 
-	--ion-color-step-50: #34383d;
-	--ion-color-step-100: #3e4147;
-	--ion-color-step-150: #474b50;
-	--ion-color-step-200: #515459;
-	--ion-color-step-250: #5b5e63;
-	--ion-color-step-300: #65686c;
-	--ion-color-step-350: #6f7175;
-	--ion-color-step-400: #787b7e;
-	--ion-color-step-450: #828488;
-	--ion-color-step-500: #8c8e91;
-	--ion-color-step-550: #96989a;
-	--ion-color-step-600: #a0a1a4;
-	--ion-color-step-650: #a9abad;
-	--ion-color-step-700: #b3b4b6;
-	--ion-color-step-750: #bdbec0;
-	--ion-color-step-800: #c7c8c9;
-	--ion-color-step-850: #d1d1d2;
-	--ion-color-step-900: #dadbdb;
-	--ion-color-step-950: #e4e4e5;
+	--ion-color-step-50: #2a2e33;
+	--ion-color-step-100: #34383d;
+	--ion-color-step-150: #3e4247;
+	--ion-color-step-200: #484c51;
+	--ion-color-step-250: #52565b;
+	--ion-color-step-300: #5c6064;
+	--ion-color-step-350: #666a6e;
+	--ion-color-step-400: #707478;
+	--ion-color-step-450: #7a7e82;
+	--ion-color-step-500: #84888b;
+	--ion-color-step-550: #8e9295;
+	--ion-color-step-600: #989c9e;
+	--ion-color-step-650: #a2a6a8;
+	--ion-color-step-700: #acb0b2;
+	--ion-color-step-750: #b6babb;
+	--ion-color-step-800: #c0c4c5;
+	--ion-color-step-850: #cacecd;
+	--ion-color-step-900: #d4d8d8;
+	--ion-color-step-950: #dee2e2;
 
 	ion-item {
 		--border-color: var(--menu-right-border-color);
