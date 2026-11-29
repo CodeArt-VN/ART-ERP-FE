@@ -1,15 +1,22 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
+import { ItemReorderEventDetail } from '@ionic/angular';
 import { Subject, Subscription, catchError, concat, distinctUntilChanged, of, switchMap, tap } from 'rxjs';
 import { BIReport, ReportDataConfig } from 'src/app/interfaces/options-interface';
 import { EnvService } from 'src/app/services/core/env.service';
 import { DynamicScriptLoaderService } from 'src/app/services/custom/custom.service';
 import { ReportService } from 'src/app/services/custom/report.service';
 import { lib } from 'src/app/services/static/global-functions';
+import { EVENT_TYPE } from 'src/app/services/static/event-type';
 import { thirdPartyLibs } from 'src/app/services/static/thirdPartyLibs';
 import { SYS_SchemaProvider } from 'src/app/services/static/services.service';
 
 declare var ace: any;
+
+/** Ace builds CDN (appcenter only ships a subset of theme-*.js). */
+const ACE_BUILDS_CDN = 'https://cdn.jsdelivr.net/npm/ace-builds@1.35.1/src-min';
+const ACE_THEME_LIGHT = 'ace/theme/chrome';
+const ACE_THEME_DARK = 'ace/theme/tomorrow_night';
 
 @Component({
 	selector: 'app-report-config',
@@ -62,7 +69,8 @@ export class ReportConfigComponent implements OnInit {
 		public env: EnvService,
 		public schemaService: SYS_SchemaProvider,
 		public formBuilder: FormBuilder,
-		public dynamicScriptLoaderService: DynamicScriptLoaderService
+		public dynamicScriptLoaderService: DynamicScriptLoaderService,
+		private cdr: ChangeDetectorRef
 	) {
 		this.pickerControl = this.formBuilder.group({
 			Type: ['Relative'],
@@ -91,23 +99,64 @@ export class ReportConfigComponent implements OnInit {
 			{ Code: 'min', Name: 'Min of {0}', icon: '' },
 			{ Code: 'average', Name: 'Average {0}', icon: '' },
 		];
+
+		this.subscriptions.push(
+			this.env.getEvents().subscribe((data) => {
+				if (data?.Code === EVENT_TYPE.APP.CHANGE_THEME) {
+					// Wait for html.dark / html.light class to settle (same delay as e-chart).
+					setTimeout(() => this.applyAceTheme(), 100);
+				}
+			})
+		);
 	}
 
 	ngAfterViewInit() {
 		// The DOM is fully loaded here
 		// You can access DOM elements and run your code
 		this.loadAceEditor();
+		document.addEventListener('fullscreenchange', this.onFullscreenChange);
+		document.addEventListener('webkitfullscreenchange', this.onFullscreenChange);
+	}
+
+	/** Tracks which wrap is fullscreen so the expand/contract icon updates. */
+	aceFullscreenEl: HTMLElement | null = null;
+
+	private onFullscreenChange = () => {
+		this.aceFullscreenEl = (document.fullscreenElement || (document as any).webkitFullscreenElement || null) as HTMLElement | null;
+		this.chartConfigEditor?.resize?.();
+		this.chartScriptEditor?.resize?.();
+		this.cdr.detectChanges();
+	};
+
+	isElementFullscreen(el: HTMLElement | null | undefined): boolean {
+		return !!el && this.aceFullscreenEl === el;
+	}
+
+	toggleAceFullscreen(wrapEl: HTMLElement, editor?: any): void {
+		if (!wrapEl) return;
+		const active = (document.fullscreenElement || (document as any).webkitFullscreenElement) as HTMLElement | null;
+		if (active === wrapEl) {
+			const doc: any = document;
+			(doc.exitFullscreen || doc.webkitExitFullscreen)?.call(document);
+			return;
+		}
+		const req = (wrapEl as any).requestFullscreen || (wrapEl as any).webkitRequestFullscreen;
+		req?.call(wrapEl);
+		setTimeout(() => editor?.resize?.(), 50);
 	}
 
 	//destroy before leave
 	ngOnDestroy() {
 		this.dismissPopover();
 
-		this.chartConfigEditor?.destroy();
-		this.chartConfigEditor?.container.remove();
+		document.removeEventListener('fullscreenchange', this.onFullscreenChange);
+		document.removeEventListener('webkitfullscreenchange', this.onFullscreenChange);
 
-		this.chartScriptEditor?.destroy();
-		this.chartScriptEditor?.container.remove();
+		this.chartConfigEditor?.destroy?.();
+		this.chartConfigEditor?.container?.remove?.();
+
+		this.chartScriptEditor?.destroy?.();
+		this.chartScriptEditor?.container?.remove?.();
 
 		//Unsubscribe all
 		this.subscriptions.forEach((subscription) => subscription.unsubscribe());
@@ -123,9 +172,16 @@ export class ReportConfigComponent implements OnInit {
 				this._report = lib.cloneObject(temp);
 
 				this._timePeriodList = lib.cloneObject(this.rpt.commonOptions.timeConfigPeriod);
-
+				const periodAgoKeys: Record<string, string> = {
+					Minute: 'Minutes ago',
+					Hour: 'Hours ago',
+					Day: 'Days ago',
+					Week: 'Weeks ago',
+					Month: 'Months ago',
+					Year: 'Years ago',
+				};
 				this._timePeriodList.forEach((p) => {
-					p.name = p.name.toLowerCase() + ' ago';
+					p.name = periodAgoKeys[p.code] || `${p.name} ago`;
 				});
 			}
 		}
@@ -352,6 +408,7 @@ export class ReportConfigComponent implements OnInit {
 
 	removeForm(e, fg, parentForm): void {
 		e.preventDefault();
+		e.stopPropagation?.();
 		if (parentForm instanceof FormArray) {
 			let index = parentForm.controls?.indexOf(fg);
 			if (index !== -1) {
@@ -363,6 +420,37 @@ export class ReportConfigComponent implements OnInit {
 				parentForm.removeAt(index);
 			}
 		}
+	}
+
+	clearChartInterval(e?: Event): void {
+		e?.preventDefault();
+		e?.stopPropagation();
+		this.form.get('Interval')?.patchValue({
+			Property: null,
+			Type: null,
+			Title: null,
+		});
+	}
+
+	sortingCompareBy = false;
+	sortingMeasureBy = false;
+
+	toggleSort(arrayName: 'CompareBy' | 'MeasureBy'): void {
+		if (arrayName === 'CompareBy') {
+			this.sortingCompareBy = !this.sortingCompareBy;
+		} else {
+			this.sortingMeasureBy = !this.sortingMeasureBy;
+		}
+	}
+
+	doReorder(ev: CustomEvent<ItemReorderEventDetail>, arrayName: 'CompareBy' | 'MeasureBy'): void {
+		const formArray = this.form.get(arrayName) as FormArray;
+		if (!formArray) {
+			ev.detail.complete();
+			return;
+		}
+		// Same pattern as close-order / putaway: complete() reorders FormArray.controls in place.
+		ev.detail.complete(formArray.controls);
 	}
 
 	dismissPopover(apply: boolean = false) {
@@ -420,27 +508,70 @@ export class ReportConfigComponent implements OnInit {
 	chartConfigEditor;
 	chartScriptId = 'chartScriptEditor' + lib.generateUID();
 	chartScriptEditor;
+
+	/** Dark when html has .dark, or system preference when neither .dark nor .light is set. */
+	isDarkTheme(): boolean {
+		const root = document.documentElement;
+		if (root.classList.contains('dark')) return true;
+		if (root.classList.contains('light')) return false;
+		return !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+	}
+
+	resolveAceTheme(): string {
+		return this.isDarkTheme() ? ACE_THEME_DARK : ACE_THEME_LIGHT;
+	}
+
+	/** Point Ace module loader at jsDelivr — appcenter CDN is missing most theme-*.js files. */
+	private configureAcePaths(): void {
+		if (typeof ace === 'undefined') return;
+		ace.config.set('basePath', ACE_BUILDS_CDN);
+		ace.config.set('modePath', ACE_BUILDS_CDN);
+		ace.config.set('themePath', ACE_BUILDS_CDN);
+		ace.config.set('workerPath', ACE_BUILDS_CDN);
+	}
+
+	applyAceTheme(): void {
+		this.configureAcePaths();
+		const theme = this.resolveAceTheme();
+		[this.chartConfigEditor, this.chartScriptEditor].forEach((editor) => {
+			if (editor) editor.setTheme(theme);
+		});
+	}
+
 	initAce() {
+		this.configureAcePaths();
+		const theme = this.resolveAceTheme();
+
 		if (document.querySelector('#' + this.chartConfigId) != null) {
 			this.chartConfigEditor = ace.edit(this.chartConfigId);
 			this.chartConfigEditor.maxLines = Infinity;
 			this.chartConfigEditor.session.setMode('ace/mode/javascript');
-
+			this.chartConfigEditor.setTheme(theme);
+			this.bindAceFullscreenShortcut(this.chartConfigEditor);
 			this.chartConfigEditor.session.on('change', function (delta) {});
 		}
 
 		if (document.querySelector('#' + this.chartScriptId) != null) {
 			this.chartScriptEditor = ace.edit(this.chartScriptId);
 			this.chartScriptEditor.session.setMode('ace/mode/javascript');
+			this.chartScriptEditor.setTheme(theme);
 			this.chartScriptEditor.maxLines = Infinity;
-			this.chartScriptEditor.commands.addCommand({
-				name: 'fullScreen',
-				bindKey: { win: 'Ctrl-Shift-f', mac: 'Command-Shift-f' },
-				exec: function (editor) {
-					editor.container.webkitRequestFullscreen();
-				},
-			});
+			this.bindAceFullscreenShortcut(this.chartScriptEditor);
 			this.chartScriptEditor.session.on('change', function (delta) {});
 		}
+	}
+
+	/** Ctrl/Cmd+Shift+F — same shortcut as before; toggles the wrap that holds the button. */
+	private bindAceFullscreenShortcut(editor: any): void {
+		if (!editor) return;
+		const self = this;
+		editor.commands.addCommand({
+			name: 'fullScreen',
+			bindKey: { win: 'Ctrl-Shift-f', mac: 'Command-Shift-f' },
+			exec: function (ed) {
+				const wrap = ed?.container?.closest?.('.ace-editor-wrap') as HTMLElement;
+				if (wrap) self.toggleAceFullscreen(wrap, ed);
+			},
+		});
 	}
 }

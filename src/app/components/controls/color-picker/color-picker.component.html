@@ -1,15 +1,23 @@
-<!-- <ion-segment scrollable="false" (ionChange)="segmentChanged($event)" [value]="segmentView" mode="md">
-	<ion-segment-button value="s1">
-		<ion-label>{{'App color' | translate}}</ion-label>
-	</ion-segment-button>
-	<ion-segment-button value="s2">
-		<ion-label>{{'Palettes' | translate}}</ion-label>
-	</ion-segment-button>
-</ion-segment> -->
 <!-- App Color -->
 <div class="ion-padding" *ngIf="segmentView == 's1'">
-	<div class="ion-padding ion-text-center">
-		<ion-button shape="round" size="small" [color]="r.Code" *ngFor="let r of items" (click)="onSelected(r)"> </ion-button>
+	<div class="color-swatch-grid ion-text-center">
+		<button
+			type="button"
+			class="color-swatch"
+			*ngFor="let r of palette"
+			[class.no-color]="!r.Code"
+			[class.selected]="(!r.Code && !color) || (!!r.Code && color === r.Code)"
+			[attr.aria-label]="r.Name"
+			[style.background]="r.Code ? 'var(--ion-color-' + r.Code + ')' : 'transparent'"
+			(click)="onSelected(r)"
+		>
+			<ion-icon *ngIf="!r.Code" name="ban-outline" color="medium"></ion-icon>
+			<ion-icon
+				*ngIf="r.Code && color === r.Code"
+				name="checkmark"
+				[style.color]="'var(--ion-color-' + r.Code + '-contrast)'"
+			></ion-icon>
+		</button>
 	</div>
 </div>
 <!-- Palettes -->

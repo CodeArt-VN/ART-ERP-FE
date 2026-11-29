@@ -92,11 +92,17 @@
 		}
 	}
 
+	// data-table.scss .table.responsive.small-width adds padding-inline:16px + gap:16px
+	// for card lists — that insets app-filter vs surrounding c-input fields. Reset here.
 	&.small-width {
 		@include smallWidth;
+		padding-inline: 0;
+		gap: 0;
 	}
 	@media screen and (max-width: calc(1164px + 0px)) {
 		@include smallWidth;
+		padding-inline: 0;
+		gap: 0;
 	}
 }
 // override container cha

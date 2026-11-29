@@ -27,8 +27,8 @@ export let environment = {
 
 	// NEW: Cache keys to clear on version updates
 	cacheKeysToClearOnNewVersion: [
-		// 'tempCache',        // Clear temp caches
-		'Cache*'
+		'Cache_[SYS_Status]*',
+		'Cache_[SYS_Type]*',
 	],
 
 	// NEW: Cache keys to clear on server changes  

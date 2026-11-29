@@ -1,6 +1,6 @@
 {
 	"name": "vn.codeart.erp",
-	"version": "0.22.46",
+	"version": "0.22.51",
 	"description": "ERP",
 	"author": "Hùng Vũ",
 	"homepage": "https://codeart.vn/",
@@ -80,6 +80,7 @@
 		"intro.js": "^8.3.2",
 		"ionicons": "^8.0.13",
 		"jsrsasign": "^11.0.0",
+		"lunar-javascript": "^1.7.8",
 		"ngx-mask": "^20.0.0",
 		"ngx-translate-messageformat-compiler": "^7.1.0",
 		"qrcode": "^1.0.0",

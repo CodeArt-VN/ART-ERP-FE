@@ -1,20 +1,51 @@
+:host {
+	/* Parent (report-chart) can override for Widget color contrast. */
+	color: var(--summary-card-color, var(--ion-color-dark));
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	text-align: center;
+	box-sizing: border-box;
+	/* height:auto — height:100% breaks flex-wrap (first row eats all space, wrap row clipped). */
+	height: auto;
+	width: 100%;
+	min-height: 0;
+	min-width: 0;
+	align-self: stretch;
+}
+
 .card-header {
 	letter-spacing: 0.05em;
+	/* Cancel trailing letter-spacing so label doesn't look shifted right. */
+	margin-right: -0.05em;
 	text-transform: uppercase;
 	font-size: calc(10 / 16 * 1.1rem);
 	font-weight: 700;
-	color: var(--ion-color-dark);
-	opacity: 0.5;
+	color: currentColor;
+	opacity: 0.55;
+	max-width: 100%;
 }
+
 .card-value {
-	font-size: 18px;
+	font-size: clamp(1.35rem, 3.2vw, 2.25rem);
 	font-weight: 700;
-	color: var(--ion-color-dark);
+	font-variant-numeric: tabular-nums;
+	line-height: 1.15;
+	color: currentColor;
 }
+
 .card-compare-percent {
+	display: flex;
+	justify-content: center;
+	min-height: 0;
+
+	&:empty {
+		display: none;
+	}
 }
+
+/* Empty placeholder — must not steal flex height (was height:100% → content stuck to top). */
 .card-chart-preview {
-	pointer-events: none;
-	width: 100%;
-	height: 100%;
+	display: none;
 }
