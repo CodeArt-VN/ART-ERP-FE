@@ -21,4 +21,19 @@ describe('ColorPickerComponent', () => {
 	it('should create', () => {
 		expect(component).toBeTruthy();
 	});
+
+	it('palette prepends No color when allowNone', () => {
+		expect(component.palette[0].Code).toBe('primary');
+		component.allowNone = true;
+		component.ngOnChanges({
+			allowNone: {
+				currentValue: true,
+				previousValue: false,
+				firstChange: false,
+				isFirstChange: () => false,
+			},
+		});
+		expect(component.palette[0]).toEqual({ Code: '', Name: 'No color' });
+		expect(component.palette.length).toBe(component.items.length + 1);
+	});
 });

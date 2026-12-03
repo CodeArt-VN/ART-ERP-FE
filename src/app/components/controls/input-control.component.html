@@ -797,13 +797,16 @@
 								form: pickerControl,
 							}"
 						></app-input-control>
-						<app-form-control style="width: 100%" [field]="{ id: 'Amount', type: 'number', label: '', form: pickerControl }"></app-form-control>
+						<app-form-control
+							style="width: 100%"
+							[field]="{ id: 'Amount', type: 'number', label: 'Period amount', form: pickerControl }"
+						></app-form-control>
 					</ion-item>
 				</ion-list>
 
 				<div *ngIf="pickerControl.controls.Type.value == 'Absolute'">
-					<!-- [locale]="env.language.current" -->
 					<ion-datetime
+						[locale]="env.language.current || env.language.default"
 						[value]="pickerControl.controls.Value.value"
 						[firstDayOfWeek]="1"
 						(ionChange)="pickDate({ Type: 'Absolute', Value: $event })"

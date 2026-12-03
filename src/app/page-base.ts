@@ -1277,6 +1277,13 @@ export abstract class PageBase implements OnInit {
 			//pageUrl = this.pageConfig.pageCode + '/';
 			pageUrl = this.navCtrl.router.routerState.snapshot.url + '/';
 		}
+		// Strip query/hash so `/hall-booking?view=week` still matches SYS_Form Code `hall-booking`
+		// (otherwise pageTitle stays empty → app-page-title shows Untitled).
+		{
+			const pathOnly = String(pageUrl || '').split('?')[0].split('#')[0];
+			pageUrl = pathOnly.endsWith('/') ? pathOnly : pathOnly + '/';
+			if (pageUrl && !pageUrl.startsWith('/')) pageUrl = '/' + pageUrl;
+		}
 
 		if (this.navCtrl && this.env.user && this.env.user.Forms) {
 			//console.log('snapshot.url', this.navCtrl.router.routerState.snapshot.url);

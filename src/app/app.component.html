@@ -1,6 +1,6 @@
 <ion-app class="default-palette" [class.guest-customer-mode]="isGuestCustomer">
 	<div id="ng-select-holder" style="position: absolute; z-index: 30005"></div>
-	<ion-split-pane contentId="main-content">
+	<ion-split-pane contentId="main-content" (ionSplitPaneVisible)="uiEvents.onSplitPaneVisible($event)">
 		<ion-menu
 			contentId="main-content"
 			type="overlay"
@@ -17,7 +17,7 @@
 				<div class="close-menu">
 					<ion-toolbar>
 						<ion-buttons slot="start">
-							<ion-menu-button icon="close-circle-outline"></ion-menu-button>
+							<ion-menu-button menu="appMenu" icon="close-circle-outline"></ion-menu-button>
 						</ion-buttons>
 					</ion-toolbar>
 				</div>
@@ -42,7 +42,7 @@
 					</div>
 				</div>
 			</ion-header>
-			<ion-content appScrollbarTheme [fullscreen]="true">
+			<ion-content #appMenuContent appScrollbarTheme [fullscreen]="true">
 				<!-- https://github.com/ionic-team/ionic-v3/issues/737#issuecomment-519105142 -->
 
 				<div
@@ -308,7 +308,7 @@
 			<ion-header [translucent]="true" class="menu-toogle-btn" *ngIf="env.user && env.user.Id && ui.showMenu">
 				<ion-toolbar>
 					<ion-buttons slot="start">
-						<ion-menu-button></ion-menu-button>
+						<ion-menu-button menu="appMenu"></ion-menu-button>
 						<ion-button class="hide-small" (click)="uiEvents.toggleCompactMenu()">
 							<ion-icon slot="icon-only" name="menu-outline"></ion-icon>
 						</ion-button>

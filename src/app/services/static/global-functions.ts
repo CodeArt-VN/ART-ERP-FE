@@ -504,9 +504,9 @@ export var lib = {
 		return value ? value.trim() : '';
 	},
 
-	/** Primary chart text (legend / title) — follows light/dark via --ion-color-dark. */
+	/** Primary chart text (legend / title / tip) — follows light/dark via --ion-text-color. */
 	chartTextColor(): string {
-		return lib.getCssVariableValue('--ion-color-dark') || lib.getCssVariableValue('--ion-text-color') || '';
+		return lib.getCssVariableValue('--ion-text-color') || lib.getCssVariableValue('--ion-color-dark') || '';
 	},
 
 	/** Supporting axis labels — muted so they don't outshine series (both themes). */
@@ -517,6 +517,285 @@ export var lib = {
 	/** Supporting grid / split lines — border token, quieter than axis text. */
 	chartSplitLineColor(): string {
 		return lib.getCssVariableValue('--menu-right-border-color') || lib.getCssVariableValue('--ion-color-step-200') || '';
+	},
+
+	/** Parse #rgb / #rrggbb / rgb / rgba → [r,g,b] or null. */
+	parseCssRgb(cssColor: string): [number, number, number] | null {
+		if (cssColor == null || cssColor === '') return null;
+		const raw = String(cssColor).trim();
+		const hex = raw.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+		if (hex) {
+			let h = hex[1];
+			if (h.length === 3) {
+				h = h
+					.split('')
+					.map((c) => c + c)
+					.join('');
+			}
+			const n = parseInt(h, 16);
+			return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+		}
+		const rgb = raw.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*[\d.]+)?\s*\)$/i);
+		if (rgb) {
+			return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+		}
+		return null;
+	},
+
+	/**
+	 * Mix two CSS colors. `amount` = weight of `b` (0 = all a, 1 = all b). Returns `rgb(...)` or ''.
+	 */
+	mixCssColors(a: string, b: string, amount: number): string {
+		const ca = lib.parseCssRgb(a);
+		const cb = lib.parseCssRgb(b);
+		if (!ca || !cb) return '';
+		const t = Math.max(0, Math.min(1, Number(amount)));
+		if (Number.isNaN(t)) return '';
+		const r = Math.round(ca[0] + (cb[0] - ca[0]) * t);
+		const g = Math.round(ca[1] + (cb[1] - ca[1]) * t);
+		const bl = Math.round(ca[2] + (cb[2] - ca[2]) * t);
+		return `rgb(${r}, ${g}, ${bl})`;
+	},
+
+	/**
+	 * Apply alpha to a CSS color (#rgb / #rrggbb / rgb / rgba). Returns '' if unparseable.
+	 * Used for chart chrome on colored widget backgrounds.
+	 */
+	colorWithAlpha(cssColor: string, alpha: number): string {
+		if (cssColor == null || cssColor === '') return '';
+		const raw = String(cssColor).trim();
+		const a = Math.max(0, Math.min(1, Number(alpha)));
+		if (Number.isNaN(a)) return raw;
+
+		const rgb = lib.parseCssRgb(raw);
+		if (!rgb) return '';
+		return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${a})`;
+	},
+
+	/**
+	 * Relative luminance 0..1 for #rgb / #rrggbb / rgb / rgba. Returns null if unparseable.
+	 * Used for non-contrast tip text on theme surface glass.
+	 */
+	cssColorLuminance(cssColor: string): number | null {
+		if (cssColor == null || cssColor === '') return null;
+		const raw = String(cssColor).trim();
+		let r = 0;
+		let g = 0;
+		let b = 0;
+		const hex = raw.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+		if (hex) {
+			let h = hex[1];
+			if (h.length === 3) {
+				h = h
+					.split('')
+					.map((c) => c + c)
+					.join('');
+			}
+			const n = parseInt(h, 16);
+			r = (n >> 16) & 255;
+			g = (n >> 8) & 255;
+			b = n & 255;
+		} else {
+			const rgb = raw.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*[\d.]+)?\s*\)$/i);
+			if (!rgb) return null;
+			r = Number(rgb[1]);
+			g = Number(rgb[2]);
+			b = Number(rgb[3]);
+		}
+		const lin = (c: number) => {
+			const s = Math.max(0, Math.min(255, c)) / 255;
+			return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+		};
+		return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+	},
+
+	/**
+	 * Light glass tint mixed with a touch of --ion-color-primary (mostly white).
+	 * Returns rgb() or fallback white.
+	 */
+	chartTooltipGlassTint(primaryAmount: number = 0.22): string {
+		const primary = lib.getCssVariableValue('--ion-color-primary') || '#3880ff';
+		return lib.mixCssColors('#ffffff', primary, primaryAmount) || '#ffffff';
+	},
+
+	/**
+	 * Glass-edge rim for ECharts tooltip (light catch on top + soft depth).
+	 * Soft white + primary tint — not theme split-line color.
+	 */
+	chartTooltipGlassEdgeCss(): string {
+		const hi = lib.colorWithAlpha(lib.chartTooltipGlassTint(0.2), 0.3) || 'rgba(255,255,255,0.28)';
+		return (
+			'width:auto; max-width: 280px; white-space:pre-wrap; ' +
+			'backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px); ' +
+			'border-radius: 12px; ' +
+			`box-shadow: inset 0 1px 0 ${hi}, inset 0 -1px 0 rgba(0,0,0,0.10), ` +
+			'0 8px 28px rgba(0,0,0,0.18);'
+		);
+	},
+
+	/** Soft glass rim: light + a hint of primary (~half glare intensity). */
+	chartTooltipGlassBorderColor(): string {
+		return (
+			lib.colorWithAlpha(lib.chartTooltipGlassTint(0.22), 0.28) || 'rgba(255, 255, 255, 0.21)'
+		);
+	},
+
+	/**
+	 * Frosted-glass ECharts tooltip chrome. Prefer over solid / transparent tip bg
+	 * (never reuse chartColors.background when it is transparent).
+	 *
+	 * Widget Accent + Use contrast colors: keep tip highly translucent (tint from
+	 * contrast text @ ~0.18) so the card color shows through blur — then contrast
+	 * text matches. Opaque theme-white tip breaks that look.
+	 *
+	 * No contrast: theme surface glass + theme text. Border = glass edge highlight.
+	 * ChartScript: Object.assign(option.tooltip || {}, li.chartTooltipGlass(this.chartColors))
+	 */
+	chartTooltipGlass(colors?: { text?: string; axis?: string; split?: string; background?: string } | null): {
+		backgroundColor: string;
+		borderColor: string;
+		borderWidth: number;
+		extraCssText: string;
+		textStyle: { color: string };
+	} {
+		const tipBase =
+			lib.getCssVariableValue('--main-background-top') ||
+			lib.getCssVariableValue('--ion-background-color') ||
+			'#ffffff';
+		const contrastText = colors?.text && String(colors.text).trim() ? String(colors.text).trim() : '';
+		const border = lib.chartTooltipGlassBorderColor();
+		const edgeCss = lib.chartTooltipGlassEdgeCss();
+		// Contrast chrome on a colored widget → frosted glass that lets accent bleed through.
+		if (contrastText) {
+			const tipBg =
+				lib.colorWithAlpha(contrastText, 0.18) || 'rgba(255, 255, 255, 0.18)';
+			return {
+				backgroundColor: tipBg,
+				borderColor: border,
+				borderWidth: 1,
+				extraCssText: edgeCss,
+				textStyle: { color: contrastText },
+			};
+		}
+
+		const tipBg = lib.colorWithAlpha(tipBase, 0.72) || tipBase;
+		// Tip text = theme text (same as chart labels).
+		const text = lib.chartTextColor() || '';
+		return {
+			backgroundColor: tipBg,
+			borderColor: border,
+			borderWidth: 1,
+			extraCssText: edgeCss,
+			textStyle: { color: text },
+		};
+	},
+
+	/**
+	 * Merge frosted-glass tooltip onto an ECharts option (skips when tooltip.show === false).
+	 * Host calls this after ChartScript / chrome so every report tip is glass by default.
+	 */
+	applyChartTooltipGlass(
+		option: any,
+		colors?: { text?: string; axis?: string; split?: string; background?: string } | null
+	): any {
+		if (!option || option.tooltip === false) {
+			return option;
+		}
+		const tip = option.tooltip;
+		if (tip && typeof tip === 'object' && tip.show === false) {
+			return option;
+		}
+		const glass = lib.chartTooltipGlass(colors);
+		const prev = tip && typeof tip === 'object' ? tip : {};
+		option.tooltip = {
+			...prev,
+			...glass,
+			textStyle: { ...(prev.textStyle || {}), ...glass.textStyle },
+			extraCssText: glass.extraCssText,
+		};
+		return option;
+	},
+
+	/**
+	 * Repaint ECharts chrome (text / axis / grid / bg) for light-dark or widget-accent contrast.
+	 * Does not rewrite series item colors. Tooltip glass is applied separately via applyChartTooltipGlass.
+	 */
+	applyChartChromeColors(
+		option: any,
+		colors: { text?: string; axis?: string; split?: string; background?: string } | null
+	): any {
+		if (!option || !colors) {
+			return option;
+		}
+		const text = colors.text;
+		const axis = colors.axis || text;
+		const split = colors.split || axis;
+
+		if (colors.background !== undefined) {
+			option.backgroundColor = colors.background;
+		}
+		if (text) {
+			option.textStyle = { ...(option.textStyle || {}), color: text };
+		}
+		if (option.title && text) {
+			const titles = Array.isArray(option.title) ? option.title : [option.title];
+			titles.forEach((t) => {
+				if (!t || typeof t !== 'object') return;
+				t.textStyle = { ...(t.textStyle || {}), color: text };
+			});
+		}
+		if (option.graphic && text) {
+			const graphics = Array.isArray(option.graphic) ? option.graphic : [option.graphic];
+			const paintGraphic = (g: any) => {
+				if (!g || typeof g !== 'object') return;
+				if (g.style && (g.type === 'text' || g.style.text != null)) {
+					g.style = { ...g.style, fill: text };
+				}
+				if (Array.isArray(g.children)) {
+					g.children.forEach(paintGraphic);
+				}
+			};
+			graphics.forEach(paintGraphic);
+		}
+		if (option.legend && axis) {
+			option.legend.textStyle = { ...(option.legend.textStyle || {}), color: axis };
+		}
+		if (option.toolbox?.iconStyle && axis) {
+			option.toolbox.iconStyle = { ...option.toolbox.iconStyle, borderColor: axis };
+		}
+
+		const paintAxis = (axisOpt: any) => {
+			if (!axisOpt) return;
+			const list = Array.isArray(axisOpt) ? axisOpt : [axisOpt];
+			list.forEach((ax) => {
+				if (!ax || typeof ax !== 'object') return;
+				if (axis) {
+					ax.axisLabel = { ...(ax.axisLabel || {}), color: axis };
+				}
+				if (split && ax.splitLine !== false) {
+					ax.splitLine = {
+						...(ax.splitLine || {}),
+						show: ax.splitLine?.show !== false,
+						lineStyle: { ...(ax.splitLine?.lineStyle || {}), color: split },
+					};
+				}
+			});
+		};
+		paintAxis(option.xAxis);
+		paintAxis(option.yAxis);
+
+		const paintSeriesLabel = (s: any) => {
+			if (!s || typeof s !== 'object' || !text) return;
+			if (s.label) {
+				s.label = { ...s.label, color: text };
+			}
+		};
+		if (Array.isArray(option.series)) {
+			option.series.forEach(paintSeriesLabel);
+		} else {
+			paintSeriesLabel(option.series);
+		}
+		return option;
 	},
 
 	/** Ionic color token (success/danger/…) → CSS color from --ion-color-{token}. Pass-through hex/rgb. */
@@ -704,74 +983,64 @@ export var lib = {
 
 		return new Promise((resolve) => {
 			let resp = items;
-			let headerItems = [];
-
-			if (resp.length) {
-				for (var key in resp[0]) {
-					headerItems.push(key);
-				}
-				let removePros = ['IDParent', 'IDBranch', 'Id', 'Code', 'Name'];
-				headerItems = headerItems.filter((d) => removePros.findIndex((i) => i == d) == -1);
-			}
-
-			let flatHeader = headerItems.map((e) => e.Name);
 			listItems = resp;
 			listItems.sort((a, b) => (a.Sort > b.Sort ? 1 : b.Sort > a.Sort ? -1 : 0));
 			treeItems = [];
-			this.buildSubNode(listItems, treeItems, root, flatHeader);
 
-			//load saved state
-			let currentParent = null;
+			// Snapshot before buildSubNode: treeState often shares object refs with items,
+			// and buildSubNode mutates show/showdetail on those refs.
+			const savedState = (treeState || []).map((d) => ({
+				Id: d?.Id,
+				showdetail: d?.showdetail,
+			}));
+			const isRebuild = savedState.some((d) => d.Id != null);
+			const newIds = [];
+
+			this.buildSubNode(listItems, treeItems, root, isAllRowOpened);
+
+			const findNode = (id) => (id == null || id === '' ? null : treeItems.find((d) => d.Id == id));
+
+			// 1) Restore expand flags only. Do not reuse prior `show` — recompute from parent chain.
 			treeItems.forEach((i) => {
-				currentParent = treeItems.find((d) => d.Id == i.IDParent);
-
-				let f = treeState.find((d) => d.Id == i.Id);
+				const f = savedState.find((d) => d.Id == i.Id);
 				if (f) {
-					i.show = !currentParent ? true : currentParent.showdetail && f.show ? true : false;
-					i.showdetail = f.showdetail ? true : false;
+					i.showdetail = !!f.showdetail;
 				} else {
-					i.show = !currentParent ? true : currentParent.showdetail;
 					i.showdetail = isAllRowOpened;
+					if (isRebuild) {
+						newIds.push(i.Id);
+					}
 				}
 			});
 
-			let needCalcItems = treeItems.filter((i) => {
-				return i.Code ? i.Code.indexOf('=') > -1 : false;
+			// 2) Newly inserted nodes must be visible → expand ancestors on rebuild.
+			newIds.forEach((id) => {
+				let parent = findNode(findNode(id)?.IDParent);
+				while (parent) {
+					parent.showdetail = true;
+					parent = findNode(parent.IDParent);
+				}
 			});
 
-			flatHeader.forEach((h) => {
-				needCalcItems.forEach((c) => {
-					let fomular = c.Code.split('=')[1];
-					let groups = fomular.match(/(\([0-9]+\))/g);
-					groups?.forEach((g) => {
-						fomular = fomular.split(g).join('treeItems.find(i=> i.Code && i.Code.indexOf("' + g + '")==0)["' + h + '"]');
-					});
-					try {
-						// Sử dụng Function constructor thay vì eval để an toàn hơn
-						const func = new Function('treeItems', `return ${fomular}`);
-						c[h] = func(treeItems);
-					} catch (error) {
-						//console.log(error);
-					}
-				});
+			// 3) Visibility: root/orphan always shown; child shown iff parent is shown + expanded.
+			treeItems.forEach((i) => {
+				const parent = findNode(i.IDParent);
+				if (!parent) {
+					i.show = true;
+				} else {
+					i.show = !!(parent.show && parent.showdetail);
+				}
 			});
 
 			treeItems.forEach((i) => {
 				i.HasChild = resp.findIndex((d) => d.IDParent == i.Id) > -1;
-				flatHeader.forEach((h) => {
-					if (i[h]) {
-						i[h] = lib.formatMoney(i[h], 0, '', '.');
-					} else {
-						i[h] = 0;
-					}
-				});
 			});
 
 			resolve(treeItems);
 		});
 	},
 
-	buildSubNode(listItem, treeItems, item, hierarchicalSumCols = [], isAllRowOpened = true) {
+	buildSubNode(listItem, treeItems, item, isAllRowOpened = true) {
 		let idp = item == null ? null : item.Id;
 		let childrent = listItem.filter((d) => d.IDParent == idp && idp !== undefined);
 
@@ -797,19 +1066,7 @@ export var lib = {
 			i.show = item == null ? true : false;
 			i.showdetail = isAllRowOpened;
 
-			this.buildSubNode(listItem, treeItems, i, hierarchicalSumCols);
-
-			if (item) {
-				hierarchicalSumCols.forEach((col) => {
-					if (!i[col]) {
-						i[col] = 0;
-					}
-					// if(!item.IsRevenue){
-					//     i[col] = i[col] * -1;
-					// }
-					item[col] += i[col];
-				});
-			}
+			this.buildSubNode(listItem, treeItems, i, isAllRowOpened);
 		});
 	},
 

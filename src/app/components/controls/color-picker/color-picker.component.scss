@@ -1,8 +1,42 @@
-ion-button.button-round {
-	width: 27px;
-	height: 27px;
-	overflow: hidden;
-	--paddiing-start: 0;
-	--padding-end: 0;
-	margin: 4px;
+.color-swatch-grid {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 10px;
+	padding: 8px 4px;
+}
+
+.color-swatch {
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	margin: 0;
+	border: 1px solid rgba(0, 0, 0, 0.18);
+	border-radius: 50%;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	appearance: none;
+	-webkit-appearance: none;
+	background-clip: padding-box;
+	transition: transform 120ms ease, box-shadow 120ms ease;
+
+	ion-icon {
+		font-size: 16px;
+		pointer-events: none;
+	}
+
+	&.selected {
+		transform: scale(1.08);
+		/* Soft circular halo — never a square frame */
+		box-shadow:
+			0 0 0 2px var(--ion-background-color, #fff),
+			0 0 0 4px var(--ion-color-primary, #3880ff);
+	}
+
+	&.no-color {
+		background: transparent !important;
+		border: 1px dashed rgba(0, 0, 0, 0.28);
+	}
 }

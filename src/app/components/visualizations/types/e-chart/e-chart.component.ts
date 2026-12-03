@@ -37,6 +37,13 @@ export class EChartComponent implements OnInit, OnDestroy {
 	@Input() data: any[] = [];
 	@Input() comparitionData: any[] = [];
 
+	/**
+	 * Optional chrome palette (text / axis / split / background).
+	 * Dashboard widget color passes contrast tokens so labels don't sink into Accent bg —
+	 * same idea as rebuilding on light/dark theme.
+	 */
+	@Input() chartColors: { text?: string; axis?: string; split?: string; background?: string } | null = null;
+
 	constructor(
 		public rpt: ReportService,
 		public env: EnvService,
@@ -126,6 +133,13 @@ export class EChartComponent implements OnInit, OnDestroy {
 		if (this.chartScript) {
 			finalChartOption = this.calcChartOption(finalChartOption, this.chartScript);
 		}
+
+		if (this.chartColors) {
+			finalChartOption = lib.applyChartChromeColors(finalChartOption, this.chartColors);
+		}
+
+		// Default frosted-glass tooltip for all reports (overrides solid/transparent tip from ChartScript).
+		finalChartOption = lib.applyChartTooltipGlass(finalChartOption, this.chartColors);
 
 		setTimeout(() => {
 			this.chart?.setOption(finalChartOption, true);

@@ -455,8 +455,16 @@ export class InputControlComponent implements OnInit {
 		this.calcAbsoluteDate(this.pickerControl, groupName == 'TimeFrame-To');
 		if (this._timePeriodList.length == 0) {
 			this._timePeriodList = lib.cloneObject(this.commonOptions.timeConfigPeriod);
+			const periodAgoKeys: Record<string, string> = {
+				Minute: 'Minutes ago',
+				Hour: 'Hours ago',
+				Day: 'Days ago',
+				Week: 'Weeks ago',
+				Month: 'Months ago',
+				Year: 'Years ago',
+			};
 			this._timePeriodList.forEach((p) => {
-				p.name = p.name.toLowerCase() + ' ago';
+				p.name = periodAgoKeys[p.code] || `${p.name} ago`;
 			});
 		}
 		this.isOpenDatePicker = true;

@@ -1,0 +1,123 @@
+// Keep Compare By / Measure By in the same c-control / c-label / c-input chrome
+// as the fields above (Time field, Interval, …). List fills the bordered box.
+.field-list-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+
+	.c-label {
+		width: auto;
+		flex: 1;
+		min-width: 0;
+		margin-bottom: calc(10 / 16 * 0.8rem);
+	}
+
+	.field-list-actions {
+		display: flex;
+		align-items: center;
+		flex-shrink: 0;
+		margin-bottom: calc(10 / 16 * 0.8rem);
+
+		ion-button {
+			margin: 0;
+			height: 28px;
+		}
+	}
+}
+
+.field-list-box {
+	height: auto !important;
+	min-height: calc(10 / 16 * 3.8rem);
+	padding: 0 !important;
+	overflow: hidden;
+
+	ion-list {
+		margin: 0;
+		padding: 0;
+		background: transparent;
+	}
+
+	// Match one c-input row: height calc(10/16 * 3.8rem), padding calc(10/16 * 1rem).
+	ion-item {
+		--background: var(--ion-item-background, var(--ion-background-color, #fff)) !important;
+		--min-height: calc(10 / 16 * 3.8rem);
+		--padding-start: calc(10 / 16 * 1rem);
+		--padding-end: 0;
+		--padding-top: 0;
+		--padding-bottom: 0;
+		--inner-padding-end: calc(10 / 16 * 0.4rem);
+		--inner-padding-top: 0;
+		--inner-padding-bottom: 0;
+		align-items: center;
+		font-size: inherit;
+
+		ion-label {
+			margin: 0;
+		}
+
+		ion-badge {
+			margin-inline-end: 4px;
+			font-weight: 600;
+			text-transform: lowercase;
+			align-self: center;
+		}
+
+		ion-button {
+			--padding-start: 4px;
+			--padding-end: 4px;
+			margin: 0;
+			height: calc(10 / 16 * 3.8rem);
+		}
+	}
+}
+
+.c-input.btns {
+	.min-btn {
+		margin-left: auto;
+		cursor: pointer;
+		font-size: 1.25rem;
+		opacity: 0.7;
+
+		&:hover {
+			opacity: 1;
+		}
+	}
+}
+
+.ace-editor-wrap {
+	position: relative;
+	width: 100%;
+	min-height: 500px;
+	background: var(--ion-background-color, #fff);
+
+	.ace-editor-host {
+		min-height: 500px;
+		width: 100%;
+	}
+
+	.ace-fullscreen-btn {
+		position: absolute;
+		right: 8px;
+		bottom: 8px;
+		z-index: 10;
+		margin: 0;
+		opacity: 0.85;
+
+		&:hover {
+			opacity: 1;
+		}
+	}
+
+	&:fullscreen,
+	&:-webkit-full-screen {
+		min-height: 100%;
+		height: 100%;
+
+		.ace-editor-host,
+		.ace_editor {
+			min-height: 100% !important;
+			height: 100% !important;
+		}
+	}
+}

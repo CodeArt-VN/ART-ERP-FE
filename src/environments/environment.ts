@@ -11,10 +11,10 @@ export let environment = {
 		{ Code: 'https://demo2.appcenter.vn/', Name: 'Demo server 2', Color: 'danger', Icon: 'airplane' },
 
 		{ Code: 'https://local.appcenter.vn:54009/', Name: 'Code server', Color: 'primary', Icon: 'code-slash-outline' },
-		{ Code: 'http://localhost:54009/', Name: 'Local server', Color: 'primary', Icon: 'home' },
-		{ Code: 'http://192.168.1.99:54009/', Name: 'Local server', Color: 'primary', Icon: 'home' },
+		{ Code: 'http://10.211.55.6:54010/', Name: 'Local server', Color: 'primary', Icon: 'home' },
+		{ Code: 'http://192.168.1.99:54010/', Name: 'Local server (bridged)', Color: 'primary', Icon: 'home' },
 	],
-	appDomain: 'http://192.168.1.99:54009/',
+	appDomain: 'http://10.211.55.6:54010/',
 	staffAvatarsServer: 'https://in.appcenter.vn/Uploads/HRM/Staffs/Avatars/',
 	posImagesServer: 'https://in.appcenter.vn/',
 	apiVersion: 'api/v1/',
@@ -27,8 +27,8 @@ export let environment = {
 
 	// NEW: Cache keys to clear on version updates
 	cacheKeysToClearOnNewVersion: [
-		// 'tempCache',        // Clear temp caches
-		'Cache*'
+		'Cache_[SYS_Status]*',
+		'Cache_[SYS_Type]*',
 	],
 
 	// NEW: Cache keys to clear on server changes  

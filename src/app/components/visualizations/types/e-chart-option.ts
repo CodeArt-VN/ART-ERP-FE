@@ -41,13 +41,12 @@ export class EChartDefaultOption {
 			},
 			tooltip: {
 				appendToBody: true,
-				extraCssText: 'width:auto; max-width: 250px; white-space:pre-wrap;',
+				confine: true,
+				...lib.chartTooltipGlass(),
 				textStyle: {
 					color: text,
 				},
 				borderColor: split,
-				backgroundColor: lib.getCssVariableValue('--main-background-top'),
-				confine: true,
 			},
 			toolbox: {
 				show: false,
