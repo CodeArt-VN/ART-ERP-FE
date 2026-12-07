@@ -84,7 +84,7 @@
 									<input type="radio" value="ApplePay" class="c-checkbox PaymentType"
 										id="listGroupRadioGrid4" formControlName="SubType">
 								</div>
-								<img src="/assets/logos/banks/applepay.svg" alt="Apple Pay" style="width: 1.6em;"
+								<img src="./assets/logos/banks/applepay.svg" alt="Apple Pay" style="width: 1.6em;"
 									slot="start" />
 								<ion-label>
 									<span class="payment-text">{{ 'Apple Pay' | translate }}</span>
@@ -96,7 +96,7 @@
 						<!-- <div slot="start" class="ion-align-self-start" style="margin-top: 6px">
 											<input type="radio" value="Wallet" class="c-checkbox PaymentType" id="listGroupRadioGrid4" formControlName="SubType" />
 										</div> -->
-						<img src="/assets/logos/banks/zalopay.ico" style="width: 1.6em" slot="start" />
+						<img src="./assets/logos/banks/zalopay.ico" style="width: 1.6em" slot="start" />
 						<ion-label>
 							<span>{{ 'Pay with ZaloPay wallet' | translate }}</span>
 						</ion-label>
@@ -107,7 +107,7 @@
 									<input type="radio" value="ATM" class="c-checkbox PaymentType"
 										id="listGroupRadioGrid4" formControlName="SubType">
 								</div>
-								<img src="/assets/logos/banks/zalopay.ico" style="width: 1.6em;" slot="start" />
+								<img src="./assets/logos/banks/zalopay.ico" style="width: 1.6em;" slot="start" />
 								<ion-label style="display:flex; align-items:center;">
 									<span>{{ 'ATM card' | translate }}</span>
 									<small>({{ 'Via ZaloPay gateway' | translate }})</small>
@@ -119,7 +119,7 @@
 									<input type="radio" value="Visa" class="c-checkbox PaymentType"
 										id="listGroupRadioGrid4" formControlName="SubType">
 								</div>
-								<img src="/assets/logos/banks/zalopay.ico" style="width: 1.6em;" slot="start" />
+								<img src="./assets/logos/banks/zalopay.ico" style="width: 1.6em;" slot="start" />
 								<ion-label style="display:flex; align-items:center;">
 									<span>{{ 'Visa card' | translate }}</span>
 									<small>({{ 'Via ZaloPay gateway' | translate }})</small>
@@ -129,7 +129,7 @@
 
 					<!-- ========== VNPay ========== -->
 					<ion-item button (click)="changeType('VNPAY')">
-						<img src="/assets/logos/banks/vnpay.ico" style="width: 1.6em" slot="start" />
+						<img src="./assets/logos/banks/vnpay.ico" style="width: 1.6em" slot="start" />
 						<ion-label>VNPay</ion-label>
 					</ion-item>
 				</ion-list>
@@ -137,18 +137,18 @@
 				<!-- ========== Third-party payment gateways ==========-->
 				<ion-list ion-list [inset]="true">
 					<ion-item button (click)="changeType('Urbox')">
-						<img src="/assets/logos/banks/Urbox.png" style="width: 1.6em" slot="start" />
+						<img src="./assets/logos/banks/Urbox.png" style="width: 1.6em" slot="start" />
 						<ion-label>Urbox</ion-label>
 					</ion-item>
 
 					<!-- ========== Gotit ========== -->
 					<ion-item button (click)="changeType('PromotionIntegration', 'Gotit')">
-						<img src="/assets/logos/banks/gotit.png" style="width: 1.6em" slot="start" />
+						<img src="./assets/logos/banks/gotit.png" style="width: 1.6em" slot="start" />
 						<ion-label>Gotit</ion-label>
 					</ion-item>
 
 					<ion-item button (click)="changeType('GrabPay')">
-						<img src="/assets/logos/banks/grab.png" style="width: 1.6em" slot="start" />
+						<img src="./assets/logos/banks/grab.png" style="width: 1.6em" slot="start" />
 						<ion-label>Grab</ion-label>
 					</ion-item>
 				</ion-list>
@@ -392,7 +392,7 @@
 								<ion-row *ngIf="edccList?.length > 0">
 									<ion-col size="auto" *ngFor="let edcc of edccList" class="edcc-col" [class.active-edcc]="edcc.REF_ID == _defaultREFID">
 										<label [for]="edcc.REF_ID" (click)="$event.stopPropagation(); changeEDCC(edcc)" class="edcc-item">
-											<img src="/assets/logos/banks/EDCC.jpg" />
+											<img src="./assets/logos/banks/EDCC.jpg" />
 											<span>{{ edcc.SERIAL.slice(-8) }}</span>
 										</label>
 									</ion-col>

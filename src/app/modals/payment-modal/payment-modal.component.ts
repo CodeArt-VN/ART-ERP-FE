@@ -50,8 +50,8 @@ export class PaymentModalComponent implements OnInit {
 	requesterContact: any = null;
 	private formManagementService = new FormManagementService();
 	bankList: any = [
-		{ Code: 'VCB', Name: 'Vietcombank', Image: '/assets/logos/banks/VCB.png' },
-		{ Code: 'MB', Name: 'MB Bank', Image: '/assets/logos/banks/mb.png' },
+		{ Code: 'VCB', Name: 'Vietcombank', Image: './assets/logos/banks/VCB.png' },
+		{ Code: 'MB', Name: 'MB Bank', Image: './assets/logos/banks/mb.png' },
 	];
 
 	listVoucherType = ['PromotionIntegration', 'CashVoucher'];

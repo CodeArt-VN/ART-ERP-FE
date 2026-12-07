@@ -21,7 +21,8 @@ messaging.onBackgroundMessage(function(payload) {
     const notificationTitle = payload.data.title;
     const notificationOptions = {
         body: payload.data.body,
-        icon: '/assets/icon/icon.png'
+        // Relative to this SW URL (…/assets/firebase-messaging-sw.js) — works under /V…/, root, and Capacitor
+        icon: './icons/icon-192.webp'
     };
 
     self.registration.showNotification(notificationTitle, notificationOptions);

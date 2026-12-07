@@ -373,7 +373,8 @@ describe('ReportChartComponent', () => {
 		component.onAccentPatternPicked('waves');
 		expect(component._gridItem.Config.Accent.Pattern).toBe('waves');
 		expect(component.widgetAccentPattern).toBe('waves');
-		expect(component.widgetAccentBgUrl).toContain('bg-layers-waves.svg');
+		expect(component.widgetAccentBgUrl).toContain('./assets/bg-layers-waves.svg');
+		expect(component.widgetPatternOptions.find((p) => p.Code === 'waves')?.Url).toBe('./assets/bg-layers-waves.svg');
 		expect(component.widgetConfigChange.emit).toHaveBeenCalled();
 	});
 
