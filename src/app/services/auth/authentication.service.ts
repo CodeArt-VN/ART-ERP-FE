@@ -9,7 +9,7 @@ import { PushNotifications, Token } from '@capacitor/push-notifications';
 
 import { CommonService } from '../core/common.service';
 import { EnvService } from '../core/env.service';
-import { APIList } from '../static/global-variable';
+import { AuthEndpoints } from '../static/auth-endpoints';
 import { environment, dogF } from '../../../environments/environment';
 import { EVENT_TYPE } from '../static/event-type';
 
@@ -99,12 +99,12 @@ export class AuthenticationService {
 
 			dogF &&
 				console.log('🌐 [AuthService] Calling login API...', {
-					url: APIList.ACCOUNT.token.url,
+					url: AuthEndpoints.token.url,
 					method: 'Login',
 				});
 
 			const response = await firstValueFrom(
-				this.commonService.connect('Login', APIList.ACCOUNT.token.url, loginData).pipe(
+				this.commonService.connect('Login', AuthEndpoints.token.url, loginData).pipe(
 					tap((response) => {
 						dogF && console.log('✅ [AuthService] Login API response received:', response);
 					}),
@@ -232,7 +232,7 @@ export class AuthenticationService {
 			};
 
 			const newToken = await firstValueFrom(
-				this.commonService.connect('POST', APIList.ACCOUNT.token.url, refreshData).pipe(
+				this.commonService.connect('POST', AuthEndpoints.token.url, refreshData).pipe(
 					catchError((error) => {
 						dogF && console.error('Token refresh error:', error);
 						return from(
@@ -607,7 +607,7 @@ export class AuthenticationService {
 			return 'skipped';
 		}
 		try {
-			const response = await firstValueFrom(this.commonService.connect('GET', APIList.ACCOUNT.validateToken?.url || environment.appDomain + 'api/JOBS/Ping', { token }));
+			const response = await firstValueFrom(this.commonService.connect('GET', AuthEndpoints.validateToken?.url || environment.appDomain + 'api/JOBS/Ping', { token }));
 			// Ping / empty 200 is OK; only explicit { valid: false } invalidates session
 			if (response == null) {
 				return 'ok';
@@ -690,12 +690,30 @@ export class AuthenticationService {
 		}
 	}
 
+	/** Account/ForgotPassword — AuthEndpoints, not GenCode CRUD. */
+	forgotPassword(email: string): Promise<any> {
+		return firstValueFrom(
+			this.commonService.connect(AuthEndpoints.forgotPassword.method, AuthEndpoints.forgotPassword.url, { Email: email })
+		);
+	}
+
+	/** Account/Register — AuthEndpoints, not GenCode CRUD. */
+	registerAccount(data: {
+		Email: string;
+		Password: string;
+		ConfirmPassword: string;
+		FullName: string;
+		PhoneNumber: string;
+	}): Promise<any> {
+		return firstValueFrom(this.commonService.connect(AuthEndpoints.register.method, AuthEndpoints.register.url, data));
+	}
+
 	/**
 	 * Get MFA challenge
 	 */
 	private async getMFAChallenge(credentials: LoginCredentials): Promise<any> {
 		try {
-			return await firstValueFrom(this.commonService.connect('POST', APIList.ACCOUNT.mfaChallenge?.url || 'auth/mfa/challenge', credentials));
+			return await firstValueFrom(this.commonService.connect('POST', AuthEndpoints.mfaChallenge?.url || 'auth/mfa/challenge', credentials));
 		} catch (error) {
 			dogF && console.error('Error getting MFA challenge:', error);
 			throw error;
@@ -708,7 +726,7 @@ export class AuthenticationService {
 	private async verifyMFACode(mfaChallenge: any, mfaCode: string): Promise<AuthResult> {
 		try {
 			const response = await firstValueFrom(
-				this.commonService.connect('POST', APIList.ACCOUNT.mfaVerify?.url || 'auth/mfa/verify', {
+				this.commonService.connect('POST', AuthEndpoints.mfaVerify?.url || 'auth/mfa/verify', {
 					challengeId: mfaChallenge.id,
 					code: mfaCode,
 				})

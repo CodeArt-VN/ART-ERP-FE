@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { dogF, environment } from 'src/environments/environment';
 import { ApiSetting } from '../static/api-setting';
+import { makeApiPath } from '../static/api-path.factory';
 import { lib } from '../static/global-functions';
 import { GlobalData } from '../static/global-variable';
 import { SearchConfig } from '../static/search-config';
@@ -20,7 +21,7 @@ export class CommonService {
 		public env: EnvService
 	) {}
 
-	connect(pmethod, URL, data) {
+	connect(pmethod, URL, data?) {
 		let headers = new HttpHeaders({
 			Authorization: this.getToken(),
 			'Content-Type': 'application/json',
@@ -441,7 +442,8 @@ export class CommonService {
 					Ids = [items.Id];
 				}
 
-				this.connect('POST', apiPath.getItem.url('Cancel'), { Ids: Ids })
+				const cancelUrl = apiPath.cancel?.url ? apiPath.cancel.url() : apiPath.getItem.url('Cancel');
+				this.connect('POST', cancelUrl, { Ids: Ids })
 					.toPromise()
 					.then(() => {
 						resolve(true);
@@ -653,9 +655,25 @@ export class CommonService {
 }
 
 export class exService extends providerService {
-	constructor(apiPath: any, searchField: SearchConfig, commonService: CommonService) {
+	/** GenCode resource key MODULE_Resource; used by runAction / makeApiPath */
+	resourceKey: string;
+
+	/**
+	 * @param apiPathOrKey resourceKey string or apiPath map string (e.g. 'BANK_IncomingPayment')
+	 * Always materializes a per-instance makeApiPath so callers cannot leak URL overrides via shared apiPath maps.
+	 */
+	constructor(apiPathOrKey: any, searchField: SearchConfig, commonService: CommonService) {
 		super();
-		this.apiPath = apiPath;
+		if (typeof apiPathOrKey === 'string') {
+			this.resourceKey = apiPathOrKey;
+			this.apiPath = makeApiPath(apiPathOrKey);
+		} else {
+			this.resourceKey = this.inferResourceKey(apiPathOrKey) || searchField?.name || '';
+			this.apiPath = this.resourceKey ? makeApiPath(this.resourceKey) : apiPathOrKey;
+			if (this.resourceKey && apiPathOrKey && typeof apiPathOrKey === 'object') {
+				this.copyCustomActions(apiPathOrKey, this.apiPath);
+			}
+		}
 		this.serviceName = searchField.name;
 		this.searchField = searchField.value.fields;
 		this.cacheConfig = searchField.value.cache;
@@ -664,5 +682,59 @@ export class exService extends providerService {
 
 		dogF && console.log(this.serviceName + ' service is ready');
 		this.showCommandRules = toolbarCommandRules.getRules(this.serviceName);
+	}
+
+	private inferResourceKey(apiPath: any): string {
+		try {
+			const url = apiPath?.getList?.url?.();
+			if (typeof url === 'string' && url && url.indexOf('http') !== 0) {
+				return url.split('/').filter(Boolean).join('_');
+			}
+		} catch {}
+		return '';
+	}
+
+	private static crudActionKeys = new Set([
+		'getSearchList',
+		'getList',
+		'getExport',
+		'postImport',
+		'getItem',
+		'putItem',
+		'disableItem',
+		'enableItem',
+		'postItem',
+		'changeBranch',
+		'delItem',
+		'approve',
+		'submitForApproval',
+		'disapprove',
+		'cancel',
+	]);
+
+	private copyCustomActions(from: any, to: any) {
+		for (const key of Object.keys(from)) {
+			if (!exService.crudActionKeys.has(key)) {
+				to[key] = from[key];
+			}
+		}
+	}
+
+	get resourcePath(): string {
+		if (this.resourceKey) {
+			return this.resourceKey.split('_').join('/');
+		}
+		try {
+			return this.apiPath?.getList?.url?.() || '';
+		} catch {
+			return '';
+		}
+	}
+
+	/** CustomAPI helper: POST/GET relative MODULE/Resource/Action (no ApiSetting.apiDomain) */
+	runAction(method: string, actionPath: string, data?: any) {
+		const base = this.resourcePath;
+		const path = actionPath ? base + (actionPath.startsWith('/') ? actionPath : '/' + actionPath) : base;
+		return this.commonService.connect(method, path, data).toPromise();
 	}
 }

@@ -5,7 +5,6 @@ import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
 import {
 	SYS_APICollectionProvider,
-	SYS_ActionAPIRunnerProvider,
 	SYS_ActionProvider,
 	SYS_IntegrationProviderProvider,
 	SYS_SchemaProvider,
@@ -14,6 +13,7 @@ import { FormBuilder, FormControl, Validators, FormGroup } from '@angular/forms'
 import { CommonService } from 'src/app/services/core/common.service';
 import { DynamicScriptLoaderService } from 'src/app/services/custom/custom.service';
 import { thirdPartyLibs } from 'src/app/services/static/thirdPartyLibs';
+import { SYS_ActionAPIRunnerService } from '../.services/sys-action-api-runner.service';
 declare var ace: any;
 
 @Component({
@@ -36,7 +36,7 @@ export class IntegrationActionDetailPage extends PageBase {
 		public integrationProvider: SYS_IntegrationProviderProvider,
 		public schemaProvider: SYS_SchemaProvider,
 		public apiCollectionProvider: SYS_APICollectionProvider,
-		public actionAPIRunnerProvider: SYS_ActionAPIRunnerProvider,
+		public actionAPIRunnerProvider: SYS_ActionAPIRunnerService,
 		public env: EnvService,
 		public navCtrl: NavController,
 		public route: ActivatedRoute,
@@ -330,16 +330,13 @@ export class IntegrationActionDetailPage extends PageBase {
 			});
 		}
 		if (obj.length > 0) {
-			this.actionAPIRunnerProvider.commonService
-				.connect('PUT', 'SYS/ActionAPIRunner/putSort', obj)
-				.toPromise()
-				.then((rs) => {
-					if (rs) {
-						this.env.showMessage('Saving completed!', 'success');
-					} else {
-						this.env.showMessage('Cannot save, please try again', 'danger');
-					}
-				});
+			this.actionAPIRunnerProvider.putSort(obj).then((rs) => {
+				if (rs) {
+					this.env.showMessage('Saving completed!', 'success');
+				} else {
+					this.env.showMessage('Cannot save, please try again', 'danger');
+				}
+			});
 		}
 	}
 

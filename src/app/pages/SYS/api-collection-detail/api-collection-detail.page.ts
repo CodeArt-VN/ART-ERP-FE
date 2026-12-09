@@ -6,6 +6,7 @@ import { EnvService } from 'src/app/services/core/env.service';
 import { lib } from 'src/app/services/static/global-functions';
 import { DynamicScriptLoaderService } from 'src/app/services/custom/custom.service';
 import { SYS_APICollectionProvider, SYS_IntegrationProviderProvider } from 'src/app/services/static/services.service';
+import { SYS_APICollectionService } from '../.services/sys-api-collection.service';
 import { FormBuilder, FormControl, FormArray, Validators, FormGroup } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { SYS_APICollection } from 'src/app/models/model-list-interface';
@@ -29,7 +30,7 @@ export class APICollectionDetailPage extends PageBase {
 	dataType: any = [];
 	providerDataSource: any = [];
 	constructor(
-		public pageProvider: SYS_APICollectionProvider,
+		public pageProvider: SYS_APICollectionService,
 		public integrationProvider: SYS_IntegrationProviderProvider,
 		public dynamicScriptLoaderService: DynamicScriptLoaderService,
 		public env: EnvService,
@@ -547,9 +548,7 @@ export class APICollectionDetailPage extends PageBase {
 		let obj = {
 			ids: [this.item.Id],
 		};
-		this.pageProvider.commonService
-			.connect('POST', '/SYS/APICollection/ExportJson', obj)
-			.toPromise()
+		this.pageProvider.exportJson(obj)
 			.then((response: any) => {
 				const blob = new Blob([JSON.stringify(response, null, 2)], {
 					type: 'application/json',
@@ -651,7 +650,7 @@ export class APICollectionDetailPage extends PageBase {
 			this.env
 				.showLoading(
 					'Please wait for a few moments',
-					this.pageProvider.commonService.connect('POST', 'SYS/APICollection/Run', { Id: this.item.Id, Variables: result }).toPromise()
+					this.pageProvider.run({ Id: this.item.Id, Variables: result })
 				)
 				.then((res: any) => {
 					this.env.showMessage('Running completed!', 'success');

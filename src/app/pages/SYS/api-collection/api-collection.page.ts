@@ -5,9 +5,9 @@ import { NavController, ModalController, AlertController, LoadingController, Pop
 
 import { SortConfig } from 'src/app/interfaces/options-interface';
 import { PageBase } from 'src/app/page-base';
-import { CommonService } from 'src/app/services/core/common.service';
+import { SYS_APICollectionService } from '../.services/sys-api-collection.service';
 import { EnvService } from 'src/app/services/core/env.service';
-import { BRA_BranchProvider, SYS_APICollectionProvider, SYS_IntegrationProviderProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider, SYS_IntegrationProviderProvider } from 'src/app/services/static/services.service';
 
 @Component({
 	selector: 'app-api-collection',
@@ -23,10 +23,9 @@ export class APICollectionPage extends PageBase {
 	fileImport: any;
 	providerDataSource: any[] = [];
 	constructor(
-		public pageProvider: SYS_APICollectionProvider,
+		public pageProvider: SYS_APICollectionService,
 		public integrationProvider: SYS_IntegrationProviderProvider,
 		public branchProvider: BRA_BranchProvider,
-		public commonService: CommonService,
 		public modalController: ModalController,
 		public formBuilder: FormBuilder,
 		public popoverCtrl: PopoverController,
@@ -97,7 +96,7 @@ export class APICollectionPage extends PageBase {
 									.showPrompt('Collection already exists. Do you want to import a copy?', null, null, 'Ok', 'Update')
 									.then((_) => {
 										this.env
-											.showLoading('Please wait for a few moments', this.commonService.connect('POST', 'SYS/APICollection/ImportJson/', obj).toPromise())
+											.showLoading('Please wait for a few moments', this.pageProvider.importJson(obj))
 											.then((resp: any) => {
 												this.submitAttempt = false;
 												this.refresh();
@@ -111,7 +110,7 @@ export class APICollectionPage extends PageBase {
 									.catch((_) => {
 										obj.ForceUpdate = true;
 										this.env
-											.showLoading('Please wait for a few moments', this.commonService.connect('POST', 'SYS/APICollection/ImportJson/', obj).toPromise())
+											.showLoading('Please wait for a few moments', this.pageProvider.importJson(obj))
 											.then((resp: any) => {
 												this.submitAttempt = false;
 												this.refresh();
@@ -124,7 +123,7 @@ export class APICollectionPage extends PageBase {
 									});
 							} else {
 								this.env
-									.showLoading('Please wait for a few moments', this.commonService.connect('POST', 'SYS/APICollection/ImportJson/', obj).toPromise())
+									.showLoading('Please wait for a few moments', this.pageProvider.importJson(obj))
 									.then((resp: any) => {
 										this.submitAttempt = false;
 										this.refresh();
@@ -187,9 +186,8 @@ export class APICollectionPage extends PageBase {
 		let obj = {
 			ids: null,
 		};
-		this.pageProvider.commonService
-			.connect('POST', '/SYS/APICollection/ExportJson', obj)
-			.toPromise()
+		this.pageProvider
+			.exportJson(obj)
 			.then((response: any) => {
 				const blob = new Blob([JSON.stringify(response, null, 2)], {
 					type: 'application/json',

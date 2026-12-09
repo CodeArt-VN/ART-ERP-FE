@@ -13,8 +13,6 @@ import { CommonService } from 'src/app/services/core/common.service';
 import { CustomService } from 'src/app/services/custom/custom.service';
 import { environment, dogF } from 'src/environments/environment';
 import { EVENT_TYPE } from 'src/app/services/static/event-type';
-import { APIList } from 'src/app/services/static/global-variable';
-import { firstValueFrom } from 'rxjs';
 import { hasValidUserId } from 'src/app/interfaces/auth.interfaces';
 import { getFirstAllowedFormUrlTree, UNAUTHORIZED_PATH } from 'src/app/guards/app.guard';
 
@@ -322,13 +320,7 @@ export class LoginPage extends PageBase {
 		dogF && console.log('🔐 [LoginPage] Requesting password reset...', { email });
 
 		try {
-			const data = { Email: email };
-
-			const response = await firstValueFrom(
-				this.commonService.connect(APIList.ACCOUNT.forgotPassword.method, APIList.ACCOUNT.forgotPassword.url, data),
-			);
-
-			return response;
+			return await this.authService.forgotPassword(email);
 		} catch (error) {
 			dogF && console.error('❌ [LoginPage] Password reset request failed:', error);
 			throw error;

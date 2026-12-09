@@ -1,6 +1,7 @@
+import { HRM_StaffService } from 'src/app/pages/HRM/.services/hrm-staff.service';
+import { BI_SchemaService } from 'src/app/pages/BI/.services/bi-schema.service';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { ModalController } from '@ionic/angular';
-import { CommonService } from 'src/app/services/core/common.service';
 import { EnvService } from 'src/app/services/core/env.service';
 import { HRM_UDFProvider } from 'src/app/services/static/services.service';
 import { environment } from 'src/environments/environment';
@@ -25,14 +26,15 @@ export class StaffAdvanceExportModalComponent implements OnInit {
 		},
 	];
 	constructor(
+		public staffService: HRM_StaffService,
+		public schemaService: BI_SchemaService,
 		public modalController: ModalController,
 		public env: EnvService,
-		public commonService: CommonService,
 		public HRM_UDFProvider: HRM_UDFProvider
 	) {}
 	ngOnInit(): void {
 		Promise.all([
-			this.commonService.connect('GET', 'BI/Schema/GetSchemaByCode', { Code: 'HRM_Staff', Type: 'DBTable' }).toPromise(),
+			this.schemaService.getSchemaByCode({ Code: 'HRM_Staff', Type: 'DBTable' }),
 			this.HRM_UDFProvider.read({ Group: 'EmployeeInformation', SubGroup_ne: 'tbl_HRM_Staff' }),
 		]).then((values: any) => {
 			values[0].Fields.push(...values[1].data.map((f) => ({ Code: isNaN(f.UDF) ? f.UDF : 'UDF' + f.UDF, Name: f.Name })));
@@ -166,16 +168,8 @@ export class StaffAdvanceExportModalComponent implements OnInit {
 			Lang: this.env.language.current,
 			Id: this.Id,
 		};
-		let apiPath = {
-			getExport: {
-				method: 'DOWNLOAD',
-				url: function () {
-					return 'HRM/Staff/ExportAdvance';
-				},
-			},
-		};
 		this.env
-			.showLoading('Please wait for a few moments', this.commonService.export(apiPath, query))
+			.showLoading('Please wait for a few moments', this.staffService.exportAdvance(query))
 			.then((response: any) => {
 				this.downloadURLContent(response);
 				this.modalController.dismiss();

@@ -4,7 +4,7 @@ import { ModalController } from '@ionic/angular';
 import { ReportDataConfig } from 'src/app/interfaces/options-interface';
 import { EnvService } from 'src/app/services/core/env.service';
 import { ReportService } from 'src/app/services/custom/report.service';
-import { SYS_SchemaProvider } from 'src/app/services/static/services.service';
+import { BI_SchemaService } from 'src/app/pages/BI/.services/bi-schema.service';
 import { lib } from 'src/app/services/static/global-functions';
 
 @Component({
@@ -36,7 +36,7 @@ export class AdvanceFilterModalComponent implements OnInit {
 	showSpinner = true;
 	constructor(
 		public formBuilder: FormBuilder,
-		public schemaProvider: SYS_SchemaProvider,
+		public schemaService: BI_SchemaService,
 		public modalController: ModalController,
 		public env: EnvService,
 		public rpt: ReportService
@@ -77,9 +77,7 @@ export class AdvanceFilterModalComponent implements OnInit {
 			this.env
 				.showLoading(
 					'Please wait for a few moments',
-					this.schemaProvider.commonService
-						.connect('GET', 'BI/Schema/GetSchemaByCode', { Code: this._AdvanceConfig.Schema.Code, Type: this._AdvanceConfig.Schema.Type })
-						.toPromise()
+					this.schemaService.getSchemaByCode({ Code: this._AdvanceConfig.Schema.Code, Type: this._AdvanceConfig.Schema.Type })
 				)
 				.then((data: any) => {
 					if (data) {

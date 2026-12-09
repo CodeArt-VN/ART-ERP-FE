@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { APIList } from '../static/global-variable';
 import { CommonService, exService } from '../core/common.service';
 import { SearchConfig } from '../static/search-config';
+import { ACCOUNT_ApplicationUserAPI, POS_ForCustomerAPI } from '../static/special-api';
 import { HttpHeaders, HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
 import { throwError } from 'rxjs';
@@ -20,7 +20,7 @@ export class CustomService extends exService {
 		public http: HttpClient,
 		public env: EnvService
 	) {
-		super(APIList.ACCOUNT_ApplicationUser, SearchConfig.getSearchFields('ACCOUNT_ApplicationUser'), commonService);
+		super(ACCOUNT_ApplicationUserAPI, SearchConfig.getSearchFields('ACCOUNT_ApplicationUser'), commonService);
 	}
 
 	API_connect(URL, query, method = 'GET') {
@@ -294,54 +294,30 @@ export class CustomService extends exService {
 })
 export class ACCOUNT_ApplicationUserProvider extends exService {
 	constructor(public commonService: CommonService) {
-		super(APIList.ACCOUNT_ApplicationUser, SearchConfig.getSearchFields('ACCOUNT_ApplicationUser'), commonService);
+		super(ACCOUNT_ApplicationUserAPI, SearchConfig.getSearchFields('ACCOUNT_ApplicationUser'), commonService);
 	}
 
 	changePassword(oldPassword, newPassword, confirmPassword) {
-		let that = this;
-		let apiPath = APIList.ACCOUNT_ApplicationUser.postChangePassword;
-		let data = {
+		const data = {
 			OldPassword: oldPassword,
 			NewPassword: newPassword,
 			ConfirmPassword: confirmPassword,
 		};
-		return new Promise((resolve, reject) => {
-			that.commonService
-				.connect(apiPath.method, apiPath.url(), data)
-				.toPromise()
-				.then(() => {
-					resolve(true);
-				})
-				.catch((err) => {
-					reject(err);
-				});
-		});
+		return this.commonService.connect('POST', 'Account/ChangePassword', data).toPromise().then(() => true);
 	}
 	resetPassword(userId, newPassword, confirmPassword) {
-		let that = this;
-		let apiPath = APIList.ACCOUNT_ApplicationUser.postSetPassword;
-		let data = {
+		const data = {
 			UserId: userId,
 			NewPassword: newPassword,
 			ConfirmPassword: confirmPassword,
 		};
-		return new Promise((resolve, reject) => {
-			that.commonService
-				.connect(apiPath.method, apiPath.url(), data)
-				.toPromise()
-				.then(() => {
-					resolve(true);
-				})
-				.catch((err) => {
-					reject(err);
-				});
-		});
+		return this.commonService.connect('POST', 'Account/SetPassword', data).toPromise().then(() => true);
 	}
 }
 @Injectable({ providedIn: 'root' })
 export class POS_ForCustomerProvider extends exService {
 	constructor(public commonService: CommonService) {
-		super(APIList.POS_ForCustomer, SearchConfig.getSearchFields('POS_ForCustomer'), commonService);
+		super(POS_ForCustomerAPI, SearchConfig.getSearchFields('POS_ForCustomer'), commonService);
 	}
 }
 @Injectable({ providedIn: 'root' })
