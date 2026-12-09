@@ -402,27 +402,27 @@
 		}
 
 		&[data-pattern='default']::after {
-			background-image: url('/assets/bg-layers.svg');
+			background-image: url('../../../../assets/bg-layers.svg');
 			animation: widget-pattern-spin 28s linear infinite;
 		}
 		&[data-pattern='profile']::after {
-			background-image: url('/assets/bg-layers-profile.svg');
+			background-image: url('../../../../assets/bg-layers-profile.svg');
 			animation: widget-pattern-sway 14s ease-in-out infinite;
 		}
 		&[data-pattern='member-card']::after {
-			background-image: url('/assets/bg-layers-member-card.svg');
+			background-image: url('../../../../assets/bg-layers-member-card.svg');
 			animation: widget-pattern-tilt 16s ease-in-out infinite;
 		}
 		&[data-pattern='voucher']::after {
-			background-image: url('/assets/bg-layers-voucher.svg');
+			background-image: url('../../../../assets/bg-layers-voucher.svg');
 			animation: widget-pattern-spin-rev 32s linear infinite;
 		}
 		&[data-pattern='insurance']::after {
-			background-image: url('/assets/bg-layers-insurance.svg');
+			background-image: url('../../../../assets/bg-layers-insurance.svg');
 			animation: widget-pattern-pulse-spin 18s ease-in-out infinite;
 		}
 		&[data-pattern='waves']::after {
-			background-image: url('/assets/bg-layers-waves.svg');
+			background-image: url('../../../../assets/bg-layers-waves.svg');
 			animation: widget-pattern-wave 10s ease-in-out infinite;
 		}
 

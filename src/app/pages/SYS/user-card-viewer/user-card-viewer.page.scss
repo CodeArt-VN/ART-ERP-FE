@@ -68,7 +68,7 @@ ion-card.viewer-card {
 /* Card - gradient + bg từ --card-bg-url (theo card.type), màu từ --card-color-rgb */
 ion-card.card-bg {
 	background:
-		var(--card-bg-url, url(/assets/bg-layers.svg)) right bottom / auto no-repeat,
+		var(--card-bg-url, url(../../../../assets/bg-layers.svg)) right bottom / auto no-repeat,
 		linear-gradient(90deg, rgba(var(--ion-color-light-rgb, 0, 0, 0), 1) -100%, rgba(var(--card-color-rgb, var(--ion-color-primary-rgb, 0, 0, 0)), 1) 100%) 0% 0% / 100%;
 }
 ion-card.card-bg ion-card-content {

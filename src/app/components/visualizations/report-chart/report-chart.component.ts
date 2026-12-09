@@ -441,12 +441,12 @@ export class ReportChartComponent implements OnInit {
 	/** QR wallet layer patterns (same assets as user-card). First = clear. Stable *ngFor ref. */
 	widgetPatternOptions: { Code: string; Name: string; Url: string }[] = [
 		{ Code: '', Name: 'No pattern', Url: '' },
-		{ Code: 'default', Name: 'Default', Url: '/assets/bg-layers.svg' },
-		{ Code: 'profile', Name: 'Profile', Url: '/assets/bg-layers-profile.svg' },
-		{ Code: 'member-card', Name: 'Member card', Url: '/assets/bg-layers-member-card.svg' },
-		{ Code: 'voucher', Name: 'Voucher', Url: '/assets/bg-layers-voucher.svg' },
-		{ Code: 'insurance', Name: 'Insurance', Url: '/assets/bg-layers-insurance.svg' },
-		{ Code: 'waves', Name: 'Waves', Url: '/assets/bg-layers-waves.svg' },
+		{ Code: 'default', Name: 'Default', Url: './assets/bg-layers.svg' },
+		{ Code: 'profile', Name: 'Profile', Url: './assets/bg-layers-profile.svg' },
+		{ Code: 'member-card', Name: 'Member card', Url: './assets/bg-layers-member-card.svg' },
+		{ Code: 'voucher', Name: 'Voucher', Url: './assets/bg-layers-voucher.svg' },
+		{ Code: 'insurance', Name: 'Insurance', Url: './assets/bg-layers-insurance.svg' },
+		{ Code: 'waves', Name: 'Waves', Url: './assets/bg-layers-waves.svg' },
 	];
 
 	/** Accent Ionic color token for dashboard widget background only (empty = default glass). */
