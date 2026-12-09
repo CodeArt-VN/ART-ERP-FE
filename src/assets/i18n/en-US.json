@@ -2304,6 +2304,7 @@
 	"Online": "Online",
 	"Only assigned persons can be the merge target": "Only assigned persons can be the merge target",
 	"Only name": "Only name",
+	"Only scheduled shipments can create an outbound order": "Only scheduled shipments can create an outbound order",
 	"Open": "Open",
 	"Open contract": "Open contract",
 	"Open cycle modal": "Open cycle modal",
@@ -3975,5 +3976,7 @@
 	"{value} quotations sent for approval": "{value} quotations sent for approval",
 	"{value} sent to Kitchen {value1} {value2}": "{value} sent to Kitchen {value1} {value2}",
 	"Đề nghị": "Recommend",
-	"Đối tượng": "Object"
+	"Đối tượng": "Object",
+	"No tasks yet": "No tasks yet",
+	"Tasks": "Tasks"
 }

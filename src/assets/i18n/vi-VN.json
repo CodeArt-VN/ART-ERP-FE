@@ -2304,6 +2304,7 @@
 	"Online": "Online",
 	"Only assigned persons can be the merge target": "Chỉ chọn person đã gán làm đích",
 	"Only name": "Chỉ tên",
+	"Only scheduled shipments can create an outbound order": "Chỉ chuyến Đã phân tài mới được tạo lệnh xuất kho",
 	"Open": "Mở",
 	"Open contract": "Mở hợp đồng",
 	"Open cycle modal": "Mở cửa sổ kiểm kê",
@@ -3976,5 +3977,7 @@
 	"{value} quotations sent for approval": "Đã gửi duyệt {value} báo giá",
 	"{value} sent to Kitchen {value1} {value2}": "Đã chuyển {value} xuống bếp {value1} {value2}",
 	"Đề nghị": "Đề nghị",
-	"Đối tượng": "Đối tượng"
+	"Đối tượng": "Đối tượng",
+	"No tasks yet": "Chưa có task",
+	"Tasks": "Công việc"
 }
