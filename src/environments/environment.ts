@@ -28,7 +28,7 @@ export let environment = {
 	signalRServiceDomain: 'https://signalrservice.appcenter.vn/',
 	appStoreURL: 'http://itunes.apple.com/lb/app/ART-ERP/id1540404648?mt=8',
 	playStoreURL: 'https://play.google.com/store/apps/details?id=vn.codeart.erp&hl=vn',
-	loginEmail: '@inholdings.vn',
+	loginEmail: '@codeart.vn',
 
 	// NEW: Cache keys to clear on version updates
 	cacheKeysToClearOnNewVersion: [

@@ -1,6 +1,6 @@
 export const environment = {
 	production: true,
-	appVersion: '0.22.46',
+	appVersion: '0.22.54',
 	appLocation: '/', // VirtualDirectory
 	versionLocation: 'V{{REPLACE_VERSION}}/',
 	appServers: [
@@ -20,7 +20,7 @@ export const environment = {
 	signalRServiceDomain: 'https://signalrservice.appcenter.vn/',
 	appStoreURL: 'http://itunes.apple.com/lb/app/ART-ERP/id1540404648?mt=8',
 	playStoreURL: 'https://play.google.com/store/apps/details?id=vn.codeart.erp&hl=vn',
-	loginEmail: '@codeart.vn',
+	loginEmail: '@dongphuonggroup.net',
 
 	// NEW: Cache keys to clear on version updates
 	cacheKeysToClearOnNewVersion: [
