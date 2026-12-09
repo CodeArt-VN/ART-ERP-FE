@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { APIList } from '../static/global-variable';
 import { CommonService, exService } from '../core/common.service';
 import { SearchConfig } from '../static/search-config';
 import { HttpHeaders, HttpClient, HttpErrorResponse } from '@angular/common/http';
@@ -19,7 +18,7 @@ export class EInvoiceService extends exService {
 		public http: HttpClient,
 		public env: EnvService
 	) {
-		super(APIList.AC_ARInvoice, SearchConfig.getSearchFields('AC_ARInvoice'), commonService);
+		super('AC_ARInvoice', SearchConfig.getSearchFields('AC_ARInvoice'), commonService);
 	}
 
 	//ARInvoice

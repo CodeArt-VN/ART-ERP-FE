@@ -6,7 +6,7 @@
 import { Injectable } from '@angular/core';
 import { CommonService } from '../core/common.service';
 import { EnvService } from '../core/env.service';
-import { APIList } from '../static/global-variable';
+import { AuthEndpoints } from '../static/auth-endpoints';
 
 import { UserContextService } from './user-context.service';
 
@@ -43,7 +43,7 @@ export class UserProfileService {
 
 		try {
 			// Get fresh data from API and process through UserContextService
-			const userData = await this.commonService.connect(APIList.ACCOUNT.getUserData.method, APIList.ACCOUNT.getUserData.url + '?GetMenu=true', null).toPromise();
+			const userData = await this.commonService.connect(AuthEndpoints.getUserData.method, AuthEndpoints.getUserData.url + '?GetMenu=true', null).toPromise();
 
 			dogF && console.log('👤 [UserProfileService] Profile loaded from server', userData);
 			await this.userContextService.setupUserContext(userData);

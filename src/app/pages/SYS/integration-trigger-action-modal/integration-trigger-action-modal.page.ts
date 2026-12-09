@@ -5,7 +5,8 @@ import { NavController, ModalController, NavParams, LoadingController, AlertCont
 
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
-import { SYS_ActionProvider, SYS_IntegrationProviderProvider, SYS_SchemaProvider, SYS_TriggerActionDataMappingProvider, SYS_TriggerActionProvider } from 'src/app/services/static/services.service';
+import { SYS_ActionProvider, SYS_IntegrationProviderProvider, SYS_TriggerActionDataMappingProvider, SYS_TriggerActionProvider } from 'src/app/services/static/services.service';
+import { BI_SchemaService } from 'src/app/pages/BI/.services/bi-schema.service';
 
 @Component({
 	selector: 'app-integration-trigger-action-modal',
@@ -22,7 +23,7 @@ export class IntegrationTriggerActionModalPage extends PageBase {
 		public pageProvider: SYS_TriggerActionProvider,
 		public providerService: SYS_IntegrationProviderProvider,
 		public actionService: SYS_ActionProvider,
-		public schemaService: SYS_SchemaProvider,
+		public schemaService: BI_SchemaService,
 		public triggerActionDataMappingService: SYS_TriggerActionDataMappingProvider,
 		public env: EnvService,
 		public navCtrl: NavController,
@@ -95,10 +96,7 @@ export class IntegrationTriggerActionModalPage extends PageBase {
 						};
 						if (data.IDSchema) querySchema.Id = data.IDSchema;
 
-						this.schemaService.commonService
-							.connect('GET', 'BI/Schema/GetSchemaWithProvider', querySchema)
-							.toPromise()
-							.then((data: any) => {
+						this.schemaService.getSchemaWithProvider(querySchema).then((data: any) => {
 								if (data) {
 									this.schemaDetailDataSource = data.Fields;
 									if (this.varibles) this.patchFieldsValue();
@@ -266,10 +264,7 @@ export class IntegrationTriggerActionModalPage extends PageBase {
 				IDProvider: this.formGroup.get('IDProvider').value,
 			};
 			this.schemaDetailDataSource = [];
-			this.schemaService.commonService
-				.connect('GET', 'BI/Schema/GetSchemaWithProvider', query)
-				.toPromise()
-				.then((data: any) => {
+			this.schemaService.getSchemaWithProvider(query).then((data: any) => {
 					if (data) {
 						this.schemaDetailDataSource = data.Fields;
 						this.clearTriggerActionMapping();

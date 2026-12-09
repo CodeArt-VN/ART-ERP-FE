@@ -213,8 +213,8 @@ export class providerService {
 	 * const result = await this.submitForApproval(items, this.apiPath);
 	 * ```
 	 */
-	submitForApproval(items: any, apiPath) {
-		return this.commonService.submitForApproval(items, this.apiPath);
+	submitForApproval(items: any, apiPath?: any) {
+		return this.commonService.submitForApproval(items, apiPath || this.apiPath);
 	}
 
 	/**
@@ -229,8 +229,8 @@ export class providerService {
 	 * const result = await this.approve(items, this.apiPath);
 	 * ```
 	 */
-	approve(items: any, apiPath) {
-		return this.commonService.approve(items, this.apiPath);
+	approve(items: any, apiPath?: any) {
+		return this.commonService.approve(items, apiPath || this.apiPath);
 	}
 
 	/**
@@ -245,8 +245,8 @@ export class providerService {
 	 * const result = await this.disapprove(items, this.apiPath);
 	 * ```
 	 */
-	disapprove(items: any, apiPath) {
-		return this.commonService.disapprove(items, this.apiPath);
+	disapprove(items: any, apiPath?: any) {
+		return this.commonService.disapprove(items, apiPath || this.apiPath);
 	}
 
 	/**

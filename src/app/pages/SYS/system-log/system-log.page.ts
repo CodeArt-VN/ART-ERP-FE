@@ -1,3 +1,4 @@
+import { SYS_LogService } from '../.services/sys-log.service';
 import { Component } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
@@ -21,6 +22,7 @@ export class SystemLogPage extends PageBase {
 	typeGroupList = [];
 	constructor(
 		public pageProvider: vw_SYS_LogProvider,
+		public logService: SYS_LogService,
 		public modalController: ModalController,
 		public alertCtrl: AlertController,
 		public loadingController: LoadingController,
@@ -108,7 +110,7 @@ export class SystemLogPage extends PageBase {
 			FromDate: q.From.Value,
 			ToDate: q.To.Value,
 		};
-		this.env.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('GET', 'SYS/Log/GetType', qType).toPromise()).then((values: any) => {
+		this.env.showLoading('Please wait for a few moments', this.logService.getType(qType)).then((values: any) => {
 			if (q.Type == 'Function') {
 				const result = [];
 				const moduleMap = new Map<string, { id: string, count: number }>(); // Store Segment3 -> {ID, Count}

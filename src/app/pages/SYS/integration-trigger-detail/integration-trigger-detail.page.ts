@@ -3,10 +3,12 @@ import { NavController, LoadingController, AlertController, ModalController } fr
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import { BRA_BranchProvider, SYS_ActionProvider, SYS_IntegrationProviderProvider, SYS_TriggerActionProvider, SYS_TriggerProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider, SYS_ActionProvider, SYS_IntegrationProviderProvider } from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { IntegrationTriggerActionModalPage } from '../integration-trigger-action-modal/integration-trigger-action-modal.page';
+import { SYS_TriggerService } from '../.services/sys-trigger.service';
+import { SYS_TriggerActionService } from '../.services/sys-trigger-action.service';
 
 @Component({
 	selector: 'app-integration-trigger-detail',
@@ -19,10 +21,10 @@ export class IntegrationTriggerDetailPage extends PageBase {
 	actionDataSource: any;
 
 	constructor(
-		public pageProvider: SYS_TriggerProvider,
+		public pageProvider: SYS_TriggerService,
 		public integrationProvider: SYS_IntegrationProviderProvider,
 		public actionProvider: SYS_ActionProvider,
-		public triggerActionProvider: SYS_TriggerActionProvider,
+		public triggerActionProvider: SYS_TriggerActionService,
 		public modalController: ModalController,
 		public branchProvider: BRA_BranchProvider,
 		public env: EnvService,
@@ -187,16 +189,13 @@ export class IntegrationTriggerDetailPage extends PageBase {
 			});
 		}
 		if (obj.length > 0) {
-			this.pageProvider.commonService
-				.connect('PUT', 'SYS/TriggerAction/putSort', obj)
-				.toPromise()
-				.then((rs) => {
-					if (rs) {
-						this.env.showMessage('Saving completed!', 'success');
-					} else {
-						this.env.showMessage('Cannot save, please try again', 'danger');
-					}
-				});
+			this.triggerActionProvider.putSort(obj).then((rs) => {
+				if (rs) {
+					this.env.showMessage('Saving completed!', 'success');
+				} else {
+					this.env.showMessage('Cannot save, please try again', 'danger');
+				}
+			});
 		}
 	}
 
@@ -244,7 +243,7 @@ export class IntegrationTriggerDetailPage extends PageBase {
 
 	runTrigger() {
 		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'SYS/Trigger/Run', { Id: this.item.Id }).toPromise())
+			.showLoading('Please wait for a few moments', this.pageProvider.run({ Id: this.item.Id }))
 			.then((_) => {
 				this.env.showMessage('Running completed!', 'success');
 				console.log(_);

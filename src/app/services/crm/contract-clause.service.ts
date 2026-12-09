@@ -4,8 +4,8 @@ import { ApiSetting } from '../static/api-setting';
 
 /**
  * Interim FE client for CustomAPI CRM/ContractClause until tbl_CRM_ContractClause
- * is on EDMX + GenCode (then use CRM_ContractClauseProvider + global-variable action props).
- * Do not invent APIList.CRM_ContractClause.
+ * is on EDMX + GenCode (then use CRM_ContractClauseProvider / pages/CRM/.services).
+ * Do not invent a fake GenCode provider key.
  */
 @Injectable({ providedIn: 'root' })
 export class ContractClauseService {

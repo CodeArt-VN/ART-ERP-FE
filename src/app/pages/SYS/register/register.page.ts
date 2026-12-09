@@ -4,10 +4,8 @@ import { TranslateService } from '@ngx-translate/core';
 
 import { PageBase } from 'src/app/page-base';
 import { AuthenticationService } from 'src/app/services/auth/authentication.service';
-import { CommonService } from 'src/app/services/core/common.service';
 import { EnvService } from 'src/app/services/core/env.service';
 import { EVENT_TYPE } from 'src/app/services/static/event-type';
-import { APIList } from 'src/app/services/static/global-variable';
 import { dogF, environment } from 'src/environments/environment';
 
 @Component({
@@ -20,7 +18,6 @@ export class RegisterPage extends PageBase {
 	constructor(
 		public env: EnvService,
 		public authService: AuthenticationService,
-		public commonService: CommonService,
 		public loadingCtrl: LoadingController,
 		public navCtrl: NavController,
 		public translate: TranslateService
@@ -92,17 +89,12 @@ export class RegisterPage extends PageBase {
 				PhoneNumber: PhoneNumber,
 			};
 
-			dogF &&
-				console.log('🌐 [RegisterPage] Calling registration API...', {
-					url: APIList.ACCOUNT.register.url,
-					method: APIList.ACCOUNT.register.method,
-				});
+			dogF && console.log('🌐 [RegisterPage] Calling registration API...');
 
-			const response = await this.commonService.connect(APIList.ACCOUNT.register.method, APIList.ACCOUNT.register.url, data).toPromise();
+			const response = await this.authService.registerAccount(data);
 
 			dogF && console.log('✅ [RegisterPage] Registration successful:', response);
 
-			// Auto-login after successful registration
 			dogF && console.log('🔑 [RegisterPage] Auto-login after registration...');
 			await this.authService.login({ username, password });
 

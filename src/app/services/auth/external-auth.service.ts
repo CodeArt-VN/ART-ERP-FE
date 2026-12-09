@@ -10,7 +10,7 @@ import { catchError } from 'rxjs/operators';
 
 import { CommonService } from '../core/common.service';
 import { EnvService } from '../core/env.service';
-import { APIList } from '../static/global-variable';
+import { AuthEndpoints } from '../static/auth-endpoints';
 import { environment, dogF } from '../../../environments/environment';
 
 import {
@@ -346,8 +346,8 @@ export class ExternalAuthService  {
       };
 
       const response = await this.commonService
-        .connect(APIList.ACCOUNT.getObtainLocalAccessToken.method, 
-                APIList.ACCOUNT.getObtainLocalAccessToken.url, 
+        .connect(AuthEndpoints.getObtainLocalAccessToken.method, 
+                AuthEndpoints.getObtainLocalAccessToken.url, 
                 data)
         .pipe(
           catchError((error: HttpErrorResponse) => {
@@ -376,8 +376,8 @@ export class ExternalAuthService  {
   private async getExternalLogins(): Promise<string[]> {
     try {
       const response = await this.commonService
-        .connect(APIList.ACCOUNT.getExternalLogins.method, 
-                APIList.ACCOUNT.getExternalLogins.url, 
+        .connect(AuthEndpoints.getExternalLogins.method, 
+                AuthEndpoints.getExternalLogins.url, 
                 null)
         .toPromise();
 

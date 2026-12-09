@@ -1,7 +1,9 @@
 import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ModalController } from '@ionic/angular';
-import { CommonService } from 'src/app/services/core/common.service';
+import { CRM_ContactService } from 'src/app/pages/CRM/.services/contact.service';
+import { APPROVAL_RequestService } from 'src/app/pages/APPROVAL/.services/approval-request.service';
+import { PR_ProgramService } from 'src/app/pages/PR/.services/pr-program.service';
 import { EnvService } from 'src/app/services/core/env.service';
 import { BANK_IncomingPaymentProvider, CRM_ContactProvider, SALE_OrderDeductionProvider, SALE_OrderProvider } from 'src/app/services/static/services.service';
 import { PaymentService } from './paymentService';
@@ -93,7 +95,9 @@ export class PaymentModalComponent implements OnInit {
 		private saleOrderDeductionProvider: SALE_OrderDeductionProvider,
 		private saleOrderProvider: SALE_OrderProvider,
 		private contactProvider: CRM_ContactProvider,
-		private commonService: CommonService,
+		private contactService: CRM_ContactService,
+		private approvalRequestService: APPROVAL_RequestService,
+		private prProgramService: PR_ProgramService,
 		private env: EnvService,
 		private paymentService: PaymentService
 	) {
@@ -251,9 +255,7 @@ export class PaymentModalComponent implements OnInit {
 		if (!this.canUseLoyaltyPointPayment()) return false;
 
 		try {
-			const data: any = await this.commonService
-				.connect('GET', 'CRM/Contact/LoyaltyPoint', { IDContact: contactId })
-				.toPromise();
+			const data: any = await this.contactService.loyaltyPoint({ IDContact: contactId });
 
 			if (!data) {
 				this.env.showMessage('Contact not found!', 'danger');
@@ -805,7 +807,7 @@ export class PaymentModalComponent implements OnInit {
 
 		let requestId = null;
 		try {
-			const rs: any = await this.commonService.connect('POST', 'APPROVAL/Request', request).toPromise();
+			const rs: any = await this.approvalRequestService.createRequest(request);
 			requestId = rs?.Id ?? rs?.id ?? rs;
 		} catch (err) {
 			this.env.showMessage(err?.error?.Message ?? err, 'danger');
@@ -827,7 +829,7 @@ export class PaymentModalComponent implements OnInit {
 		};
 
 		try {
-			await this.commonService.connect('POST', 'APPROVAL/RequestApprover', approver).toPromise();
+			await this.approvalRequestService.postRequestApprover(approver);
 			return requestId;
 		} catch (err) {
 			this.env.showMessage(err?.error?.Message ?? err, 'danger');
@@ -1015,7 +1017,7 @@ export class PaymentModalComponent implements OnInit {
 				VoucherCodeList: [normalizedCode],
 				SaleOrder: this.getVoucherSaleOrderPayload(),
 			};
-			const voucher: any = await this.promotionService.commonService.connect('POST', 'PR/Program/CheckVoucher', postDTO).toPromise();
+			const voucher: any = await this.prProgramService.checkVoucher(postDTO);
 			if (voucher.length > 0) {
 				if (voucher[0].CanUse) {
 					this.program = voucher[0].Program;
@@ -1064,7 +1066,7 @@ export class PaymentModalComponent implements OnInit {
 				})),
 				SaleOrder: this.getVoucherSaleOrderPayload(),
 			};
-			const voucher: any = await this.commonService.connect('POST', 'PR/Program/CheckVoucher', postDTO).toPromise();
+			const voucher: any = await this.prProgramService.checkVoucher(postDTO);
 			if (voucher && voucher.length > 0) {
 				if (voucher[0].CanUse) {
 					const voucherCode = voucher[0].VoucherCode;
@@ -1110,7 +1112,7 @@ export class PaymentModalComponent implements OnInit {
 			ProviderCode: 'Gotit',
 		};
 		try {
-			const res: any = await this.commonService.connect('POST', 'PR/Program/UseVoucher', postDTO).toPromise();
+			const res: any = await this.prProgramService.useVoucher(postDTO);
 			if (res.success) {
 				this.gotItUseResult = res;
 				this.env.showMessage('Vouchers used successfully', 'success');

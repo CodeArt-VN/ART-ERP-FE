@@ -9,6 +9,7 @@ import { CommonService } from 'src/app/services/core/common.service';
 import { DynamicScriptLoaderService } from 'src/app/services/custom/custom.service';
 import { thirdPartyLibs } from 'src/app/services/static/thirdPartyLibs';
 import { EVENT_TYPE } from 'src/app/services/static/event-type';
+import { WEB_ContentService } from '../.services/web-content.service';
 
 declare var Quill: any;
 
@@ -42,6 +43,7 @@ export class HelpDetailComponent extends PageBase {
 
 	constructor(
 		public pageProvider: WEB_ContentProvider,
+		public contentService: WEB_ContentService,
 		public branchProvider: BRA_BranchProvider,
 		public env: EnvService,
 		public navCtrl: NavController,
@@ -316,13 +318,10 @@ export class HelpDetailComponent extends PageBase {
 	loadData() {
 		// this.query.Code = this._helpCode;
 		let query = { url: this._helpCode, language: this.env.language.current };
-		this.pageProvider.commonService
-			.connect('GET', 'WEB/Content/GetAnItemByURL', query)
-			.toPromise()
-			.then((result) => {
-				this.item = result;
-				this.loadedData();
-			});
+		this.contentService.getAnItemByURL(query).then((result) => {
+			this.item = result;
+			this.loadedData();
+		});
 
 		this.formLoaded = true;
 	}
