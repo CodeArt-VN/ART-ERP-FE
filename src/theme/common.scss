@@ -1536,11 +1536,12 @@ ion-modal.so3-invoice-modal {
 	overflow: hidden;
 }
 
-/* form-2columns: centred 760px dialog from 768px up (tablet landscape, desktop); below 768px Ionic keeps it full screen */
+/* form-2columns: wider sheet chrome (open with same breakpoints as form-1column: [0, .25, .5, .75, 1]).
+   From 768px up, floating card is 760px wide; height follows the active breakpoint (do not lock --height when using sheet snaps). */
 @media only screen and (min-width: 768px) and (min-height: 600px) {
 	ion-modal.form-2columns {
 		--width: 760px;
-		--height: min(520px, 90vh);
+		--max-width: 760px;
 		--border-radius: 16px;
 		align-items: center;
 
