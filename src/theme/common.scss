@@ -1234,6 +1234,132 @@ ion-content.cameraFrame {
 	}
 }
 
+/* Cross-brand shine tokens (not brand theme files) — uses Ionic primary / dark / light. */
+html {
+	--shine-rgb: 255, 255, 255;
+	--shine-alpha: 0.5;
+	--border-shine-track: rgba(var(--ion-color-dark-rgb, 27, 26, 22), 0.22);
+	--border-shine-mid: rgba(var(--ion-color-primary-rgb, 0, 0, 0), 0.75);
+	--border-shine-hot: var(--ion-color-primary);
+	--border-shine-ring: 2px;
+	--border-shine-filter: none;
+	--border-shine-shadow: 0 0 0 1px rgba(var(--ion-color-dark-rgb, 27, 26, 22), 0.18);
+}
+
+html.dark {
+	--shine-alpha: 0.28;
+	--border-shine-track: rgba(var(--ion-color-primary-rgb, 0, 0, 0), 0.35);
+	--border-shine-mid: var(--ion-color-primary);
+	--border-shine-hot: #fff;
+	--border-shine-filter: brightness(1.06) saturate(1.12);
+	--border-shine-shadow:
+		0 0 0 1px rgba(var(--ion-color-primary-rgb, 0, 0, 0), 0.55),
+		0 0 12px rgba(var(--ion-color-primary-rgb, 0, 0, 0), 0.45);
+}
+
+html:not(.light):not(.dark) {
+	@media (prefers-color-scheme: dark) {
+		--shine-alpha: 0.28;
+		--border-shine-track: rgba(var(--ion-color-primary-rgb, 0, 0, 0), 0.35);
+		--border-shine-mid: var(--ion-color-primary);
+		--border-shine-hot: #fff;
+		--border-shine-filter: brightness(1.06) saturate(1.12);
+		--border-shine-shadow:
+			0 0 0 1px rgba(var(--ion-color-primary-rgb, 0, 0, 0), 0.55),
+			0 0 12px rgba(var(--ion-color-primary-rgb, 0, 0, 0), 0.45);
+	}
+}
+
+.shine {
+	position: relative;
+	overflow: hidden;
+
+	&::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: -40%;
+		width: 30%;
+		transform: skewX(-20deg);
+		background: linear-gradient(100deg, transparent, rgba(var(--shine-rgb), var(--shine-alpha)), transparent);
+		animation: shine 3.4s ease-in-out infinite;
+		pointer-events: none;
+	}
+}
+
+@keyframes shine {
+	0%,
+	55% {
+		left: -40%;
+	}
+
+	100% {
+		left: 130%;
+	}
+}
+
+/* Chasing light on a fixed border ring. */
+@property --border-shine-angle {
+	syntax: '<angle>';
+	inherits: false;
+	initial-value: 0deg;
+}
+
+.border-shine {
+	position: relative;
+	overflow: visible !important;
+	isolation: isolate;
+	filter: var(--border-shine-filter);
+	--border-shine-angle: 0deg;
+	box-shadow: var(--border-shine-shadow);
+
+	&::before {
+		content: '';
+		position: absolute;
+		/* Slightly outside host; radius inherits from element. */
+		inset: -2px;
+		border-radius: inherit;
+		padding: var(--border-shine-ring);
+		box-sizing: border-box;
+		background: conic-gradient(
+			from var(--border-shine-angle),
+			var(--border-shine-track) 0deg,
+			var(--border-shine-track) 300deg,
+			var(--border-shine-mid) 328deg,
+			var(--border-shine-hot) 342deg,
+			var(--border-shine-mid) 355deg,
+			var(--border-shine-track) 360deg
+		);
+		-webkit-mask:
+			linear-gradient(#fff 0 0) content-box,
+			linear-gradient(#fff 0 0);
+		-webkit-mask-composite: xor;
+		mask-composite: exclude;
+		animation: border-shine 1.8s linear infinite;
+		pointer-events: none;
+		z-index: -1;
+	}
+
+	&::after {
+		content: none;
+		animation: none;
+	}
+}
+
+@keyframes border-shine {
+	to {
+		--border-shine-angle: 360deg;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.shine::after,
+	.border-shine::before {
+		animation: none;
+	}
+}
+
 .shake {
 	animation: shake 0.4s ease-in-out forwards;
 }
@@ -1410,11 +1536,12 @@ ion-modal.so3-invoice-modal {
 	overflow: hidden;
 }
 
-/* form-2columns: centred 760px dialog from 768px up (tablet landscape, desktop); below 768px Ionic keeps it full screen */
+/* form-2columns: wider sheet chrome (open with same breakpoints as form-1column: [0, .25, .5, .75, 1]).
+   From 768px up, floating card is 760px wide; height follows the active breakpoint (do not lock --height when using sheet snaps). */
 @media only screen and (min-width: 768px) and (min-height: 600px) {
 	ion-modal.form-2columns {
 		--width: 760px;
-		--height: min(520px, 90vh);
+		--max-width: 760px;
 		--border-radius: 16px;
 		align-items: center;
 

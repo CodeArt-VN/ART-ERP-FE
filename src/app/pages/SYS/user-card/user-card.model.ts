@@ -30,16 +30,16 @@ export interface CardItem {
 	bgUrl?: string;
 }
 
-/** Map type -> đường dẫn file tĩnh. Fallback: bg-layers.svg */
+/** Map type -> đường dẫn file tĩnh (./assets = theo baseHref: versioned / root / Capacitor). Fallback: bg-layers.svg */
 const CARD_BG_MAP: Record<string, string> = {
-	//'my-profile': '/assets/bg-layers-profile.svg',
-	'profile': '/assets/bg-layers-profile.svg',
-	'member-card': '/assets/bg-layers-member-card.svg',
-	'voucher': '/assets/bg-layers-voucher.svg',
-	'insurance': '/assets/bg-layers-insurance.svg',
-	'waves': '/assets/bg-layers-waves.svg',
+	//'my-profile': './assets/bg-layers-profile.svg',
+	'profile': './assets/bg-layers-profile.svg',
+	'member-card': './assets/bg-layers-member-card.svg',
+	'voucher': './assets/bg-layers-voucher.svg',
+	'insurance': './assets/bg-layers-insurance.svg',
+	'waves': './assets/bg-layers-waves.svg',
 };
-const DEFAULT_BG = '/assets/bg-layers.svg';
+const DEFAULT_BG = './assets/bg-layers.svg';
 
 /** Trả về full url CSS cho background. Ưu tiên card.bgUrl. */
 export function getCardBgUrl(card: CardItem | null): string {

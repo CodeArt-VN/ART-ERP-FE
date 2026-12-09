@@ -16,7 +16,7 @@ ion-card {
 
 	&.card-bg {
 		background:
-			var(--card-bg-url, url(/assets/bg-layers.svg)) right bottom / contain no-repeat,
+			var(--card-bg-url, url(../../../../assets/bg-layers.svg)) right bottom / contain no-repeat,
 			linear-gradient(90deg, rgba(var(--ion-color-light-rgb, 0, 0, 0), 1) -100%, rgba(var(--card-color-rgb, var(--ion-color-primary-rgb, 0, 0, 0)), 1) 100%) 0% 0% / 100%;
 	}
 }
