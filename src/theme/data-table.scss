@@ -695,8 +695,8 @@ app-data-table,
 		isolation: isolate;
 		background: transparent !important;
 		background-image: none !important;
-		border-right: solid var(--menu-right-border-color);
-		border-left: solid var(--menu-right-border-color);
+		border-right: 1px solid var(--menu-right-border-color);
+		border-left: 0px solid var(--menu-right-border-color);
 
 		// Glass layer behind cell content (works when filter on the sticky box itself does not).
 		&::before {
