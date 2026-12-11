@@ -3994,5 +3994,6 @@
 	"Schedule {n}: hold until must be in the future": "Đặt lịch {n}: hạn giữ chỗ phải ở tương lai",
 	"Schedule {n}: status must be Hold, Submitted, Unapproved, or Confirmed": "Đặt lịch {n}: trạng thái phải là Giữ chỗ, Chờ duyệt, Không duyệt hoặc Đã xác nhận",
 	"Schedule {n} and {m}: hall time ranges overlap": "Đặt lịch {n} và {m}: khoảng thời gian sảnh bị chồng",
-	"Active bookings": "Booking đang hiệu lực"
+	"Active bookings": "Booking đang hiệu lực",
+	"Deal / Customer": "Thương vụ / Khách hàng"
 }

@@ -144,14 +144,14 @@ export var toolbarCommandRules = {
 		['Approved',		0,					1,				0,				0,				1,					0,				1,				0,				1,				1],
 	],
 
-	/** Hall booking detail/list: Status only via Submit/Approve/Disapprove/Cancel APIs — never free-edit. Header Cancel off (0). */
+	/** Hall booking: Status via Submit/Approve/Disapprove/Cancel APIs — never free-edit. Delete = soft-delete (IsDeleted). Flip matrix cells freely. */
 	CRM_HallBooking: [
 		['Btns',			'Submit',		'Disapprove',		'Approve',		'Cancel',		'Delete'],
-		['Hold',			1,				0,					0,				0,				1],
-		['Submitted',		0,				1,					1,				0,				0],
+		['Hold',			1,				0,					0,				1,				1],
+		['Submitted',		0,				1,					1,				1,				0],
 		['Unapproved',		1,				0,					0,				0,				1],
-		['Confirmed',		0,				1,					0,				0,				0],
-		['Canceled',		0,				0,					0,				0,				0],
+		['Confirmed',		0,				1,					0,				1,				0],
+		['Canceled',		0,				0,					0,				0,				1],
 	],
 
 	HRM_StaffPolEmployeeDecision: [

@@ -3993,5 +3993,6 @@
 	"Schedule {n}: hold until must be in the future": "Schedule {n}: hold until must be in the future",
 	"Schedule {n}: status must be Hold, Submitted, Unapproved, or Confirmed": "Schedule {n}: status must be Hold, Submitted, Unapproved, or Confirmed",
 	"Schedule {n} and {m}: hall time ranges overlap": "Schedule {n} and {m}: hall time ranges overlap",
-	"Active bookings": "Active bookings"
+	"Active bookings": "Active bookings",
+	"Deal / Customer": "Deal / Customer"
 }
