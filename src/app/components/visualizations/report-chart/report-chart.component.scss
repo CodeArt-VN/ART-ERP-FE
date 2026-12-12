@@ -44,11 +44,12 @@
 	border-radius: 6px;
 
 	&.box-shadow {
-		background: rgba(var(--table-header-background-rgb, 248, 249, 251), 0.6);
-		border: 1px solid var(--menu-right-border-color);
-		box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-		-webkit-backdrop-filter: saturate(180%) blur(20px);
-		backdrop-filter: saturate(180%) blur(20px);
+		/* Prefer class .glass from theme/common.scss; kept for legacy class name. */
+		background: var(--glass-bg);
+		border: 1px solid var(--glass-border);
+		box-shadow: var(--glass-shadow);
+		-webkit-backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-blur-radius));
+		backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-blur-radius));
 	}
 
 	// &:hover {
@@ -347,15 +348,10 @@
 		vertical-align: middle;
 	}
 
-	/* Dashboard widget chrome — tokens swapped by html.light / html.dark below. */
+	/* Dashboard widget chrome — glass from theme/common.scss (.glass); accent below. */
 	&.dashboard {
 		border-radius: 8px;
 		overflow: hidden;
-		/* Dark-first defaults: clear glass + tiny primary tint (theme-aware, not hardcoded hue). */
-		--widget-glass-bg: rgba(var(--ion-color-primary-rgb), 0.04);
-		--widget-glass-border: rgba(var(--ion-color-primary-rgb), 0.12);
-		--widget-glass-shadow: 0 2px 16px rgba(0, 0, 0, 0.22);
-		--widget-glass-blur: blur(10px);
 		/* Accent: dim→full of same hue (no gray wash in dark) */
 		--widget-accent-bg: linear-gradient(
 			105deg,
@@ -366,15 +362,6 @@
 		--widget-accent-shadow: 0 6px 22px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(var(--widget-accent-rgb), 0.2);
 		/* Pattern swatch preview fade */
 		--widget-accent-fade-rgb: var(--widget-accent-rgb);
-	}
-
-	/* No Accent — translucent glass (edit grid shows through). */
-	&.dashboard.glass:not(.accent-glass) {
-		background: var(--widget-glass-bg);
-		border: 1px solid var(--widget-glass-border);
-		box-shadow: var(--widget-glass-shadow);
-		-webkit-backdrop-filter: var(--widget-glass-blur);
-		backdrop-filter: var(--widget-glass-blur);
 	}
 
 	/* Widget color — gradient; vân on ::after (data-pattern; avoid Angular stripping url() in style vars). */
@@ -754,11 +741,7 @@
 }
 
 @mixin dashboard-light-widget-bg {
-	--widget-glass-bg: rgba(255, 255, 255, 0.42);
-	--widget-glass-border: rgba(255, 255, 255, 0.62);
-	--widget-glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-	--widget-glass-blur: saturate(180%) blur(22px);
-	/* Wallet: light → full accent */
+	/* Wallet: light → full accent (glass tokens live in theme/common.scss) */
 	--widget-accent-bg: linear-gradient(
 		90deg,
 		rgba(var(--ion-color-light-rgb, 244, 245, 248), 1) -100%,
@@ -772,11 +755,6 @@
 }
 
 @mixin dashboard-dark-widget-bg {
-	/* Clear — tiny primary wash (not white) so dark glass isn't milky gray; hue follows theme primary. */
-	--widget-glass-bg: rgba(var(--ion-color-primary-rgb), 0.04);
-	--widget-glass-border: rgba(var(--ion-color-primary-rgb), 0.12);
-	--widget-glass-shadow: 0 2px 14px rgba(0, 0, 0, 0.2);
-	--widget-glass-blur: blur(8px);
 	/* Same-hue accent, richer than light’s gray fade */
 	--widget-accent-bg: linear-gradient(
 		105deg,

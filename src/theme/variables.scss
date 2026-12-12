@@ -12,6 +12,13 @@
 	--grid-xl: 1200px;
 	--grid-ll: 1440px;
 	--grid-4k: 2560px;
+
+	/* Shared .glass (theme/common.scss) — lengths/% only; filter functions stay in the mixin. */
+	--glass-bg: rgba(var(--ion-color-primary-rgb), 0.04);
+	--glass-border: rgba(var(--ion-color-primary-rgb), 0.12);
+	--glass-shadow: 0 2px 16px rgba(0, 0, 0, 0.22);
+	--glass-saturate: 100%;
+	--glass-blur-radius: 10px;
 }
 
 // Fixed color

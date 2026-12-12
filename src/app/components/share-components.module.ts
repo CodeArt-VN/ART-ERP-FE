@@ -29,6 +29,7 @@ import { FormatQuantityComponent } from './format-quantity/format-quantity.compo
 import { NotificationsComponent } from './notifications/notifications.component';
 import { PageNotificationComponent } from './page-notification/page-notification.component';
 import { EntityHistoryModalComponent } from '../modals/entity-history-modal/entity-history-modal.component';
+import { PartnerProfileModule } from './partner-profile/partner-profile.module';
 
 @NgModule({
 	imports: [
@@ -47,6 +48,7 @@ import { EntityHistoryModalComponent } from '../modals/entity-history-modal/enti
 		ShareDataTableModule,
 		ShareVisualizationsModule,
 		SharePrintingModule,
+		PartnerProfileModule,
 		PipesModule,
 	],
 	// providers: [provideNgxMask()],
@@ -75,6 +77,7 @@ import { EntityHistoryModalComponent } from '../modals/entity-history-modal/enti
 		ShareDataTableModule,
 		ShareVisualizationsModule,
 		SharePrintingModule,
+		PartnerProfileModule,
 		CommonModule,
 		FormsModule,
 		ScrollingModule,

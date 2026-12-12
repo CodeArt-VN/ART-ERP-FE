@@ -1,4 +1,16 @@
+/* Ionic header translucent blur recipe (header.ios.css). */
 @mixin translucent {
 	-webkit-backdrop-filter: saturate(180%) blur(20px);
 	backdrop-filter: saturate(180%) blur(20px);
+}
+
+/* Shared frosted glass — tokens --glass-* defined on :root in variables.scss / common.scss.
+ * Do NOT store filter functions in a custom property (IDE + some engines treat that as undefined/invalid).
+ * Blur = saturate(var(--glass-saturate)) blur(var(--glass-blur-radius)). */
+@mixin glass {
+	background: var(--glass-bg);
+	border: 1px solid var(--glass-border);
+	box-shadow: var(--glass-shadow);
+	-webkit-backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-blur-radius));
+	backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-blur-radius));
 }

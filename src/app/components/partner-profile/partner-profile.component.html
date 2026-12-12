@@ -1,0 +1,198 @@
+<div
+	class="partner-profile glass"
+	[class.is-collapsed]="layout === 'collapsed'"
+	[class.is-expanded]="layout === 'expanded'"
+>
+	<!-- Float actions top-right (no header bar) -->
+	<div class="pp-float-actions" *ngIf="showHeader">
+		<button
+			type="button"
+			class="pp-icon-btn"
+			[attr.title]="(layout === 'expanded' ? 'Collapse' : 'Expand') | translate"
+			[attr.aria-label]="(layout === 'expanded' ? 'Collapse' : 'Expand') | translate"
+			(click)="toggleLayout()"
+		>
+			<ion-icon [name]="layout === 'expanded' ? 'contract-outline' : 'expand-outline'"></ion-icon>
+		</button>
+		<button
+			type="button"
+			class="pp-icon-btn"
+			*ngIf="item?.Id"
+			[attr.title]="'Open partner' | translate"
+			[attr.aria-label]="'Open partner' | translate"
+			(click)="emitAction('open-partner')"
+		>
+			<ion-icon name="open-outline"></ion-icon>
+		</button>
+	</div>
+
+	<div class="pp-loading" *ngIf="loading">
+		<ion-spinner name="crescent"></ion-spinner>
+	</div>
+
+	<ng-container *ngIf="!loading && item">
+		<!-- Single identity block; meta lines stay, only actions/tabs hide when collapsed -->
+		<section class="pp-identity pp-identity-row">
+			<div class="pp-avatar-wrap">
+				<img *ngIf="avatarURL" class="pp-avatar" [src]="avatarURL" alt="" (error)="avatarURL = null" />
+				<div *ngIf="!avatarURL" class="pp-avatar pp-avatar-fallback" aria-hidden="true">
+					<ion-icon name="person-outline"></ion-icon>
+				</div>
+			</div>
+			<div class="pp-identity-text">
+				<h2 class="pp-name">{{ item.Name || '—' }}</h2>
+				<div class="pp-meta-line" *ngIf="item.CompanyName">
+					<ion-icon name="business-outline"></ion-icon>
+					<span>{{ item.CompanyName }}</span>
+				</div>
+				<div class="pp-meta-line" *ngIf="!item.CompanyName && headline">
+					<ion-icon name="person-outline"></ion-icon>
+					<span>{{ headline }}</span>
+				</div>
+				<div class="pp-meta-line" *ngIf="item.Email">
+					<ion-icon name="mail-outline"></ion-icon>
+					<a [href]="'mailto:' + item.Email" (click)="$event.stopPropagation()">{{ item.Email }}</a>
+				</div>
+				<div class="pp-meta-line" *ngIf="item.WorkPhone || item.BillingPhone">
+					<ion-icon name="call-outline"></ion-icon>
+					<a [href]="'tel:' + (item.WorkPhone || item.BillingPhone)" (click)="$event.stopPropagation()">{{ item.WorkPhone || item.BillingPhone }}</a>
+				</div>
+			</div>
+		</section>
+
+		<!-- Tabs (expanded only) -->
+		<nav class="pp-tabs" *ngIf="layout === 'expanded' && tabs.length" role="tablist">
+			<button
+				type="button"
+				class="pp-tab"
+				*ngFor="let tab of tabs; trackBy: trackByTab"
+				role="tab"
+				[class.is-active]="activeTab === tab.code"
+				[attr.aria-selected]="activeTab === tab.code"
+				(click)="selectTab(tab.code)"
+			>
+				{{ tab.label | translate }}
+			</button>
+		</nav>
+
+		<div class="pp-tab-body" *ngIf="layout === 'expanded'">
+			<div class="pp-related-loading" *ngIf="relatedLoading">
+				<ion-spinner name="crescent"></ion-spinner>
+			</div>
+
+			<!-- Info -->
+			<ul class="pp-info-list" *ngIf="activeTab === 'info' && !relatedLoading">
+				<li class="pp-info-row" *ngFor="let row of infoRows; trackBy: trackByRow">
+					<span class="pp-info-label">
+						<ion-icon [name]="row.icon"></ion-icon>
+						{{ row.label | translate }}
+					</span>
+					<span class="pp-info-value">{{ row.value }}</span>
+				</li>
+				<li class="pp-empty" *ngIf="!infoRows.length">{{ 'No information' | translate }}</li>
+			</ul>
+
+			<!-- Activity feed -->
+			<ul class="pp-feed" *ngIf="activeTab === 'activity' && !relatedLoading">
+				<li class="pp-feed-item" *ngFor="let a of activities; trackBy: trackById">
+					<div class="pp-feed-avatar pp-avatar-fallback" aria-hidden="true">
+						<ion-icon name="person-outline"></ion-icon>
+					</div>
+					<div class="pp-feed-body">
+						<div class="pp-feed-head">
+							<strong>{{ feedAuthor(a) }}</strong>
+							<span class="pp-feed-time">{{ relativeTime(a.CreatedDate || a.EventDate) | translate }}</span>
+							<span class="pp-feed-spacer"></span>
+							<button type="button" class="pp-icon-btn pp-feed-more" [attr.title]="'More' | translate">
+								<ion-icon name="ellipsis-horizontal"></ion-icon>
+							</button>
+						</div>
+						<p class="pp-feed-text">{{ a.Remark || a.Name || a.TaskType }}</p>
+					</div>
+				</li>
+				<li class="pp-empty" *ngIf="!activities.length">{{ 'No activities' | translate }}</li>
+			</ul>
+
+			<!-- Notes feed + composer -->
+			<div class="pp-notes-panel" *ngIf="activeTab === 'notes' && !relatedLoading">
+				<ul class="pp-feed">
+					<li class="pp-feed-item" *ngFor="let n of notes; trackBy: trackById">
+						<div class="pp-feed-avatar pp-avatar-fallback" aria-hidden="true">
+							<ion-icon name="person-outline"></ion-icon>
+						</div>
+						<div class="pp-feed-body">
+							<div class="pp-feed-head">
+								<strong>{{ feedAuthor(n) }}</strong>
+								<span class="pp-feed-time">{{ relativeTime(n.CreatedDate) | translate }}</span>
+								<span class="pp-feed-spacer"></span>
+								<ion-icon class="pp-feed-check" name="checkmark-done-outline" aria-hidden="true"></ion-icon>
+								<button type="button" class="pp-icon-btn pp-feed-more" [attr.title]="'More' | translate">
+									<ion-icon name="ellipsis-horizontal"></ion-icon>
+								</button>
+							</div>
+							<p class="pp-feed-text">{{ n.Remark || n.Name }}</p>
+						</div>
+					</li>
+					<li class="pp-empty" *ngIf="!notes.length">{{ 'No notes' | translate }}</li>
+				</ul>
+
+				<div class="pp-composer">
+					<textarea
+						class="pp-composer-input"
+						rows="2"
+						[(ngModel)]="draftNote"
+						[placeholder]="'Add note' | translate"
+						[disabled]="sendingNote"
+					></textarea>
+					<div class="pp-composer-bar">
+						<div class="pp-composer-tools">
+							<button type="button" class="pp-icon-btn" disabled [attr.title]="'Attach' | translate">
+								<ion-icon name="attach-outline"></ion-icon>
+							</button>
+							<button type="button" class="pp-icon-btn" disabled [attr.title]="'Mention' | translate">
+								<ion-icon name="at-outline"></ion-icon>
+							</button>
+						</div>
+						<button
+							type="button"
+							class="pp-send"
+							[disabled]="!draftNote?.trim() || sendingNote"
+							[attr.title]="'Send' | translate"
+							(click)="submitNote()"
+						>
+							<ion-icon name="send"></ion-icon>
+						</button>
+					</div>
+				</div>
+			</div>
+
+			<!-- Deals -->
+			<ul class="pp-list" *ngIf="activeTab === 'deals' && !relatedLoading">
+				<li class="pp-list-item is-clickable" *ngFor="let d of deals; trackBy: trackById" (click)="openDeal(d)">
+					<div class="pp-list-main">
+						<strong>{{ d.Name || d.Code || ('Deal' | translate) }}</strong>
+						<p *ngIf="d.Amount != null">{{ d.Amount | number }}</p>
+					</div>
+					<small *ngIf="d.Status || d.ClosedType">{{ d.Status || d.ClosedType }}</small>
+				</li>
+				<li class="pp-empty" *ngIf="!deals.length">{{ 'No deals' | translate }}</li>
+			</ul>
+
+			<!-- Docs -->
+			<ul class="pp-list" *ngIf="activeTab === 'docs' && !relatedLoading">
+				<li class="pp-list-item is-clickable" *ngFor="let doc of docs; trackBy: trackById" (click)="openDoc(doc)">
+					<div class="pp-list-main">
+						<strong>{{ doc.Name || doc.Code || ('Contract' | translate) }}</strong>
+						<p *ngIf="doc.Remark">{{ doc.Remark }}</p>
+					</div>
+					<small *ngIf="doc.ContractDate">{{ doc.ContractDate | date: 'mediumDate' }}</small>
+				</li>
+				<li class="pp-empty" *ngIf="!docs.length">{{ 'No documents' | translate }}</li>
+			</ul>
+		</div>
+	</ng-container>
+
+	<div class="pp-empty-state" *ngIf="!loading && !item">
+		{{ 'No data' | translate }}
+	</div>
+</div>

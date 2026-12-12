@@ -1,0 +1,21 @@
+<ion-header [translucent]="true" collapse="fade">
+	<ion-toolbar>
+		<ion-title></ion-title>
+		<ion-buttons slot="primary">
+			<ion-button title="{{ 'Close' | translate }}" color="secondary" (click)="close()">
+				<ion-icon slot="icon-only" name="close"></ion-icon>
+			</ion-button>
+		</ion-buttons>
+	</ion-toolbar>
+</ion-header>
+<ion-content [fullscreen]="true">
+	<app-partner-profile
+		[contactId]="contactId"
+		[contact]="contact"
+		[extraActions]="extraActions"
+		[showHeader]="false"
+		layout="expanded"
+		(close)="close()"
+		(action)="onAction($event)"
+	></app-partner-profile>
+</ion-content>

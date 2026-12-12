@@ -81,6 +81,54 @@ ion-popover {
 		}
 	}
 
+	&.partner-profile-popover {
+		--width: 360px;
+		--max-width: min(360px, calc(100vw - 16px));
+		--max-height: min(85vh, 720px);
+		--background: transparent;
+		--box-shadow: none;
+
+		/*
+		 * Glass MUST sit on ::part(content). Inner .glass cannot blur the page:
+		 * Ionic .popover-content { overflow: auto } creates a backdrop root, so
+		 * backdrop-filter on a child only samples the empty popover interior.
+		 */
+		&::part(content) {
+			overflow-x: hidden;
+			border-radius: 14px;
+			@include mixins.glass;
+		}
+
+		/* Avoid double tint/border — chrome already on ::part(content). */
+		.partner-profile.glass {
+			background: transparent;
+			border: none;
+			box-shadow: none;
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+		}
+	}
+
+	&.partner-profile-popover-expanded {
+		--width: 380px;
+		--max-width: min(380px, calc(100vw - 16px));
+		--max-height: min(88vh, 760px);
+	}
+
+	&.deal-stage-timeline-popover {
+		--width: 280px;
+		--max-width: min(320px, calc(100vw - 16px));
+		--max-height: min(70vh, 480px);
+		--background: transparent;
+		--box-shadow: none;
+
+		&::part(content) {
+			overflow-x: hidden;
+			border-radius: 14px;
+			@include mixins.glass;
+		}
+	}
+
 	&.w300 {
 		--min-width: 260px;
 		--width: 300px;
@@ -484,14 +532,43 @@ ion-content.scrollx {
 		inset 0 -1px 0 0 rgba(0, 0, 0, 0.2);
 }
 
-// Match menu / table header glass (same tokens as data-table sticky header).
-ion-app {
-	.glass {
-		background: rgba(var(--table-header-background-rgb, 248, 249, 251), 0.6);
-		border: 1px solid var(--menu-right-border-color);
-		box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-		@include mixins.translucent;
+/* Shared frosted glass — defaults in variables.scss :root; light/dark swap here. */
+html.light {
+	--glass-bg: rgba(255, 255, 255, 0.42);
+	--glass-border: rgba(255, 255, 255, 0.62);
+	--glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+	--glass-saturate: 180%;
+	--glass-blur-radius: 22px;
+}
+
+html.dark {
+	--glass-bg: rgba(var(--ion-color-primary-rgb), 0.04);
+	--glass-border: rgba(var(--ion-color-primary-rgb), 0.12);
+	--glass-shadow: 0 2px 14px rgba(0, 0, 0, 0.2);
+	--glass-saturate: 100%;
+	--glass-blur-radius: 8px;
+}
+
+html:not(.light):not(.dark) {
+	@media (prefers-color-scheme: light) {
+		--glass-bg: rgba(255, 255, 255, 0.42);
+		--glass-border: rgba(255, 255, 255, 0.62);
+		--glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+		--glass-saturate: 180%;
+		--glass-blur-radius: 22px;
 	}
+
+	@media (prefers-color-scheme: dark) {
+		--glass-bg: rgba(var(--ion-color-primary-rgb), 0.04);
+		--glass-border: rgba(var(--ion-color-primary-rgb), 0.12);
+		--glass-shadow: 0 2px 14px rgba(0, 0, 0, 0.2);
+		--glass-saturate: 100%;
+		--glass-blur-radius: 8px;
+	}
+}
+
+.glass {
+	@include mixins.glass;
 }
 
 .hide-all {

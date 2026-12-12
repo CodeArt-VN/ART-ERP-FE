@@ -1,0 +1,515 @@
+:host {
+	display: block;
+	max-width: 100%;
+	overflow-x: hidden;
+}
+
+.partner-profile {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 14px 16px 16px;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 100%;
+	overflow-x: hidden;
+	border-radius: 14px;
+	color: var(--ion-text-color);
+	/* .glass → theme/common.scss shared frosted glass (global, works outside ion-app). */
+}
+
+.pp-float-actions {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+
+.pp-icon-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--ion-color-medium-shade, var(--ion-color-medium));
+	cursor: pointer;
+
+	&:hover:not(:disabled) {
+		background: rgba(var(--ion-color-medium-rgb), 0.12);
+	}
+
+	&:disabled {
+		opacity: 0.45;
+		cursor: default;
+	}
+
+	ion-icon {
+		font-size: 18px;
+	}
+}
+
+.pp-loading,
+.pp-related-loading,
+.pp-empty-state {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 72px;
+	color: var(--ion-color-medium);
+}
+
+.pp-identity {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+.pp-identity-row {
+	flex-direction: row;
+	align-items: flex-start;
+	gap: 14px;
+	padding-right: 64px; /* room for float actions */
+}
+
+.pp-avatar-wrap {
+	position: relative;
+	flex-shrink: 0;
+}
+
+.pp-avatar {
+	width: 64px;
+	height: 64px;
+	border-radius: 50%;
+	object-fit: cover;
+	background: rgba(var(--ion-color-medium-rgb), 0.12);
+}
+
+.pp-avatar-fallback {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--ion-color-medium);
+
+	ion-icon {
+		font-size: 28px;
+	}
+}
+
+.pp-identity-text {
+	min-width: 0;
+	flex: 1;
+}
+
+.pp-name {
+	margin: 0 0 2px;
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1.35;
+	color: var(--ion-text-color);
+	word-break: break-word;
+	overflow-wrap: anywhere;
+}
+
+.pp-meta-line {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 5px;
+	font-size: 13px;
+	min-width: 0;
+	color: var(--ion-color-medium-shade, var(--ion-color-medium));
+
+	ion-icon {
+		font-size: 15px;
+		flex-shrink: 0;
+		color: var(--ion-color-medium);
+	}
+
+	span,
+	a {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: none;
+
+		&:hover {
+			color: var(--ion-color-primary);
+			text-decoration: underline;
+		}
+	}
+}
+
+.pp-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	max-width: 100%;
+	min-width: 0;
+}
+
+.pp-actions-expanded {
+	gap: 10px;
+
+	.pp-cta,
+	.pp-secondary {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+}
+
+.pp-cta,
+.pp-secondary {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 42px;
+	padding: 0 8px;
+	border: 0;
+	border-radius: 10px;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+	white-space: normal;
+	text-align: center;
+	line-height: 1.2;
+}
+
+.pp-cta {
+	background: var(--ion-color-primary);
+	color: var(--ion-color-primary-contrast);
+
+	ion-icon {
+		font-size: 18px;
+	}
+}
+
+.pp-secondary {
+	background: rgba(var(--ion-color-medium-rgb), 0.1);
+	color: var(--ion-text-color);
+	border: 1px solid rgba(var(--ion-color-medium-rgb), 0.22);
+
+	ion-icon {
+		font-size: 16px;
+	}
+}
+
+.pp-square {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	flex-shrink: 0;
+	border: 0;
+	border-radius: 10px;
+	background: rgba(var(--ion-color-medium-rgb), 0.12);
+	color: var(--ion-text-color);
+	cursor: pointer;
+
+	ion-icon {
+		font-size: 18px;
+	}
+}
+
+.pp-tabs {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: stretch;
+	gap: 14px;
+	max-width: 100%;
+	border-bottom: 1px solid rgba(var(--ion-color-medium-rgb), 0.2);
+	overflow-x: auto;
+	overflow-y: hidden;
+	margin-top: 2px;
+	scrollbar-width: none;
+
+	&::-webkit-scrollbar {
+		display: none;
+		height: 0;
+	}
+}
+
+.pp-tab {
+	appearance: none;
+	flex: 0 0 auto;
+	border: 0;
+	background: transparent;
+	padding: 6px 2px 8px;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.2;
+	height: auto;
+	color: var(--ion-color-medium);
+	cursor: pointer;
+	white-space: nowrap;
+	border-bottom: 2px solid transparent;
+	margin-bottom: -1px;
+
+	&.is-active {
+		color: var(--ion-color-primary);
+		border-bottom-color: var(--ion-color-primary);
+		font-weight: 600;
+	}
+}
+
+.pp-tab-body {
+	min-height: 140px;
+	min-width: 0;
+	max-width: 100%;
+	overflow-x: hidden;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.pp-info-list,
+.pp-list,
+.pp-feed {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.pp-info-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 10px 0;
+	border-bottom: 1px solid rgba(var(--ion-color-medium-rgb), 0.12);
+
+	&:last-child {
+		border-bottom: 0;
+	}
+}
+
+.pp-info-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 13px;
+	color: var(--ion-color-medium);
+
+	ion-icon {
+		font-size: 16px;
+	}
+}
+
+.pp-info-value {
+	font-size: 13px;
+	font-weight: 500;
+	text-align: right;
+	color: var(--ion-text-color);
+	word-break: break-word;
+}
+
+.pp-notes-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-height: 160px;
+}
+
+.pp-feed {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	max-height: 280px;
+	max-width: 100%;
+	overflow-x: hidden;
+	overflow-y: auto;
+	padding-right: 2px;
+}
+
+.pp-feed-item {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+.pp-feed-avatar {
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	object-fit: cover;
+	flex-shrink: 0;
+	background: rgba(var(--ion-color-medium-rgb), 0.12);
+
+	&.pp-avatar-fallback ion-icon {
+		font-size: 16px;
+	}
+}
+
+.pp-feed-body {
+	min-width: 0;
+	flex: 1;
+}
+
+.pp-feed-head {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 2px;
+
+	strong {
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--ion-text-color);
+	}
+}
+
+.pp-feed-time {
+	font-size: 11px;
+	color: var(--ion-color-medium);
+}
+
+.pp-feed-spacer {
+	flex: 1;
+}
+
+.pp-feed-check {
+	font-size: 14px;
+	color: var(--ion-color-medium);
+}
+
+.pp-feed-more {
+	width: 24px;
+	height: 24px;
+
+	ion-icon {
+		font-size: 14px;
+	}
+}
+
+.pp-feed-text {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.45;
+	color: var(--ion-text-color);
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.pp-composer {
+	margin-top: auto;
+	border: 1px solid rgba(var(--ion-color-medium-rgb), 0.22);
+	border-radius: 12px;
+	padding: 8px 10px;
+	background: rgba(var(--ion-color-medium-rgb), 0.04);
+}
+
+.pp-composer-input {
+	width: 100%;
+	border: 0;
+	resize: none;
+	outline: none;
+	background: transparent;
+	font: inherit;
+	font-size: 13px;
+	line-height: 1.4;
+	color: var(--ion-text-color);
+	min-height: 40px;
+}
+
+.pp-composer-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-top: 4px;
+}
+
+.pp-composer-tools {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+
+.pp-send {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border: 0;
+	border-radius: 10px;
+	background: var(--ion-color-primary);
+	color: var(--ion-color-primary-contrast);
+	cursor: pointer;
+
+	&:disabled {
+		opacity: 0.45;
+		cursor: default;
+	}
+
+	ion-icon {
+		font-size: 16px;
+	}
+}
+
+.pp-list-item {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 10px 0;
+	border-bottom: 1px solid rgba(var(--ion-color-medium-rgb), 0.12);
+
+	&.is-clickable {
+		cursor: pointer;
+
+		&:hover strong {
+			color: var(--ion-color-primary);
+		}
+	}
+
+	.pp-list-main {
+		min-width: 0;
+
+		strong {
+			display: block;
+			font-size: 14px;
+		}
+
+		p {
+			margin: 4px 0 0;
+			font-size: 12px;
+			color: var(--ion-color-medium);
+		}
+	}
+
+	small {
+		flex-shrink: 0;
+		font-size: 11px;
+		color: var(--ion-color-medium);
+	}
+}
+
+.pp-empty {
+	padding: 16px 0;
+	text-align: center;
+	font-size: 13px;
+	color: var(--ion-color-medium);
+}
+
+.is-collapsed,
+.is-expanded {
+	min-width: 0;
+	width: 100%;
+	max-width: 100%;
+}
