@@ -1,10 +1,11 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { ItemReorderEventDetail } from '@ionic/angular';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
+import { ItemReorderEventDetail } from '@ionic/angular/lazy';
 
 @Component({
 	selector: 'app-reorder',
 	templateUrl: './reorder.component.html',
 	styleUrls: ['./reorder.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ReorderComponent implements OnInit {

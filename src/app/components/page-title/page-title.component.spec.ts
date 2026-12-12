@@ -1,6 +1,6 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { IonicModule } from '@ionic/angular';
+import { IonicModule } from '@ionic/angular/lazy';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { PageTitleComponent } from './page-title.component';
@@ -8,6 +8,7 @@ import { PageTitleComponent } from './page-title.component';
 @Component({
 	selector: 'app-report-chart',
 	template: '',
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 class ReportChartStubComponent {
@@ -18,6 +19,7 @@ class ReportChartStubComponent {
 @Component({
 	selector: 'app-page-notification',
 	template: '',
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 class PageNotificationStubComponent {

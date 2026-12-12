@@ -2,9 +2,10 @@
 	<app-toolbar [page]="this"></app-toolbar>
 </ion-header>
 <ion-content [fullscreen]="true" appScrollbarTheme class="scrollx">
-	<app-page-title *ngIf="!item?.Id" class="ion-padding safe-max-width" [pageConfig]="pageConfig"></app-page-title>
+	@if (!item?.Id) {
+	<app-page-title class="ion-padding safe-max-width" [pageConfig]="pageConfig"></app-page-title>
+	} @if (item?.Id) {
 	<app-page-title
-		*ngIf="item?.Id"
 		class="ion-padding safe-max-width"
 		[icon]="formGroup.get('Icon').value"
 		[color]="formGroup.get('Color').value"
@@ -12,8 +13,8 @@
 		[remark]="formGroup.get('Remark').value"
 	>
 	</app-page-title>
-
-	<div class="main-view safe-max-width" *ngIf="item && pageConfig.showSpinner==false">
+	} @if (item && pageConfig.showSpinner==false) {
+	<div class="main-view safe-max-width">
 		<div class="row-full shadow full-screen">
 			<ion-toolbar color="primary">
 				<ion-segment scrollable="true" (ionChange)="segmentChanged($event)" [value]="segmentView">
@@ -24,15 +25,19 @@
 						<ion-label>{{'Other information' | translate}}</ion-label>
 					</ion-segment-button>
 				</ion-segment>
-				<ion-buttons slot="end" *ngIf="segmentView=='s1'">
-					<ion-button *ngIf="formGroup.get('Fields').valid" (click)="addField({},true)">
+				@if (segmentView=='s1') {
+				<ion-buttons slot="end">
+					@if (formGroup.get('Fields').valid) {
+					<ion-button (click)="addField({},true)">
 						<ion-icon slot="start" name="add"></ion-icon>
 						{{'Add' | translate}}
 					</ion-button>
+					}
 				</ion-buttons>
+				}
 			</ion-toolbar>
-
-			<div *ngIf="segmentView == 's1'">
+			@if (segmentView == 's1') {
+			<div>
 				<ion-list>
 					<ion-list-header lines="none">
 						<ion-label>{{'Properties' | translate }}</ion-label>
@@ -40,66 +45,66 @@
 					</ion-list-header>
 					<ion-accordion-group [multiple]="true" [value]="openedFields" (ionChange)="accordionGroupChange($event)">
 						<ion-reorder-group [disabled]="isDisabled" (ionItemReorder)="doReorder($event, formGroup.get('Fields')['controls'])">
-							<ng-container *ngFor="let g of formGroup.get('Fields')['controls']; let idx = index;">
-								<ion-accordion [value]="g.get('Id').value" toggleIconSlot="none">
-									<ion-item slot="header" [style.order]="g.get('Sort').value" lines="full">
-										<ion-icon [name]="g.get('Icon').value" slot="start" [color]="g.get('Color').value || 'primary'"></ion-icon>
-										<ion-label style="margin-right: 0" class="ion-text-wrap clickable">
-											<span class="bold">{{g.get('Code').value}}</span>
-											<span *ngIf="g.get('Name').value"> - <ion-text color="medium">{{g.get('Name').value | translate}}</ion-text></span>
-										</ion-label>
-										<ion-button color="danger" (click)="removeField(g,idx)" fill="clear" slot="end">
-											<ion-icon slot="icon-only" name="trash"></ion-icon>
-										</ion-button>
-										<ion-reorder slot="end"></ion-reorder>
-									</ion-item>
-
-									<div class="ion-padding" slot="content">
-										<ion-grid>
-											<form [formGroup]="g" (click)="$event.stopPropagation()" [ngClass]="{'transition':show}">
-												<ion-row>
-													<ion-col size="12" size-xl="6">
-														<!-- <app-form-control [field]="{id:'Id', label: 'Id', type : 'span-text', form : g }"></app-form-control> -->
-														<app-form-control [field]="{id:'Code', label: 'Code', type : 'text', form : g }" (change)="saveChange()"></app-form-control>
-														<app-form-control [field]="{id:'Name', label: 'Name', type : 'text', form : g }" (change)="saveChange()"></app-form-control>
-
-														<app-form-control
-															[field]="{id:'PropertyType', label: 'Control type', type : 'ng-select', dataSource: controlTypes, bindValue:'Code',bindLabel:'Name',form : g }"
-															(change)="saveChange()"
-														></app-form-control>
-														<app-form-control
-															[field]="{id:'DataType', label: 'DataType', type : 'ng-select', dataSource:dataTypes, bindValue:'Name',bindLabel:'Name',form : g }"
-															(change)="saveChange()"
-														></app-form-control>
-													</ion-col>
-													<ion-col size="12" size-xl="6">
-														<app-form-control
-															[field]="{id:'Icon', secondaryId: 'Color', label: 'Icon',  type : 'icon-color', form : g }"
-															(change)="saveChange()"
-														></app-form-control>
-														<app-form-control
-															[field]="{id:'Aggregate', label: 'Aggregate', type : 'text', form : g }"
-															(change)="saveChange()"
-														></app-form-control>
-
-														<app-form-control
-															[field]="{id:'Remark', type : 'textarea', label: 'Remark', form : g }"
-															(change)="saveChange()"
-														></app-form-control>
-													</ion-col>
-												</ion-row>
-											</form>
-										</ion-grid>
-									</div>
-								</ion-accordion>
-							</ng-container>
+							@for (g of formGroup.get('Fields')['controls']; track g; let idx = $index) {
+							<ion-accordion [value]="g.get('Id').value" toggleIconSlot="none">
+								<ion-item slot="header" [style.order]="g.get('Sort').value" lines="full">
+									<ion-icon [name]="g.get('Icon').value" slot="start" [color]="g.get('Color').value || 'primary'"></ion-icon>
+									<ion-label style="margin-right: 0" class="ion-text-wrap clickable">
+										<span class="bold">{{g.get('Code').value}}</span>
+										@if (g.get('Name').value) {
+										<span> - <ion-text color="medium">{{g.get('Name').value | translate}}</ion-text></span>
+										}
+									</ion-label>
+									<ion-button color="danger" (click)="removeField(g,idx)" fill="clear" slot="end">
+										<ion-icon slot="icon-only" name="trash"></ion-icon>
+									</ion-button>
+									<ion-reorder slot="end"></ion-reorder>
+								</ion-item>
+								<div class="ion-padding" slot="content">
+									<ion-grid>
+										<form [formGroup]="g" (click)="$event.stopPropagation()" [ngClass]="{'transition':show}">
+											<ion-row>
+												<ion-col size="12" size-xl="6">
+													<!-- <app-form-control [field]="{id:'Id', label: 'Id', type : 'span-text', form : g }"></app-form-control> -->
+													<app-form-control [field]="{id:'Code', label: 'Code', type : 'text', form : g }" (change)="saveChange()"></app-form-control>
+													<app-form-control [field]="{id:'Name', label: 'Name', type : 'text', form : g }" (change)="saveChange()"></app-form-control>
+													<app-form-control
+														[field]="{id:'PropertyType', label: 'Control type', type : 'ng-select', dataSource: controlTypes, bindValue:'Code',bindLabel:'Name',form : g }"
+														(change)="saveChange()"
+													></app-form-control>
+													<app-form-control
+														[field]="{id:'DataType', label: 'DataType', type : 'ng-select', dataSource:dataTypes, bindValue:'Name',bindLabel:'Name',form : g }"
+														(change)="saveChange()"
+													></app-form-control>
+												</ion-col>
+												<ion-col size="12" size-xl="6">
+													<app-form-control
+														[field]="{id:'Icon', secondaryId: 'Color', label: 'Icon',  type : 'icon-color', form : g }"
+														(change)="saveChange()"
+													></app-form-control>
+													<app-form-control
+														[field]="{id:'Aggregate', label: 'Aggregate', type : 'text', form : g }"
+														(change)="saveChange()"
+													></app-form-control>
+													<app-form-control
+														[field]="{id:'Remark', type : 'textarea', label: 'Remark', form : g }"
+														(change)="saveChange()"
+													></app-form-control>
+												</ion-col>
+											</ion-row>
+										</form>
+									</ion-grid>
+								</div>
+							</ion-accordion>
+							}
 						</ion-reorder-group>
 					</ion-accordion-group>
 				</ion-list>
 			</div>
-
+			}
 			<!-- Order information -->
-			<div *ngIf="segmentView == 's2'">
+			@if (segmentView == 's2') {
+			<div>
 				<ion-grid fixed>
 					<form [formGroup]="formGroup">
 						<!-- General information -->
@@ -111,7 +116,9 @@
 							</ion-col>
 							<ion-col size="12" size-sm size-xl="4">
 								<app-form-control [field]="{id:'Code', label: 'Code', type : 'text', form : formGroup }" (change)="saveChange()">
-									<small label *ngIf="formGroup.get('Id').value">Id: {{formGroup.get('Id').value}}</small>
+									@if (formGroup.get('Id').value) {
+									<small label>Id: {{formGroup.get('Id').value}}</small>
+									}
 								</app-form-control>
 								<app-form-control
 									[field]="{id:'Type', label: 'Type', type : 'ng-select', dataSource: schemaTypeList ,bindLabel:'Name', bindValue:'Code', form : formGroup }"
@@ -125,13 +132,12 @@
 									[field]="{id:'Icon', secondaryId: 'Color', label: 'Icon',  type : 'icon-color', form : formGroup }"
 									(change)="saveChange()"
 								></app-form-control>
-
 								<app-form-control [field]="{id:'Remark', type : 'textarea', label: 'Remark', form : formGroup }" (change)="saveChange()"></app-form-control>
 							</ion-col>
 						</ion-row>
-
 						<!-- Other information -->
-						<ion-row class="hr-group" *ngIf="item.Id">
+						@if (item.Id) {
+						<ion-row class="hr-group">
 							<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 								<ion-list-header class="ion-no-padding">
 									<ion-label color="primary">{{'Other information' | translate}}</ion-label>
@@ -144,12 +150,15 @@
 								<app-form-control [field]="{id:'ModifiedDate', type : 'span-datetime', label: 'Last modified date', form : formGroup }"></app-form-control>
 							</ion-col>
 						</ion-row>
+						}
 					</form>
 				</ion-grid>
 			</div>
+			}
 		</div>
 	</div>
-	
+	}
+
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 	<div class="ion-padding"></div>
 </ion-content>

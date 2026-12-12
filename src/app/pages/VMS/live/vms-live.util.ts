@@ -82,7 +82,7 @@ export type LiveMjpegHandlers = {
 };
 
 export async function playMjpegStream(opts: LiveMjpegHandlers): Promise<void> {
-	let buffer = new Uint8Array(0);
+	let buffer: Uint8Array<ArrayBufferLike> = new Uint8Array(0);
 	let emptyRounds = 0;
 	while (!opts.signal.aborted) {
 		try {

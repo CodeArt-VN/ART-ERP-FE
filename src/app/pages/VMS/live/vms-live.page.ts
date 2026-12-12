@@ -1,6 +1,6 @@
-import { ChangeDetectorRef, Component, NgZone } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { firstValueFrom } from 'rxjs';
@@ -27,6 +27,7 @@ type LiveCameraVm = {
 	selector: 'app-vms-live',
 	templateUrl: 'vms-live.page.html',
 	styleUrls: ['vms-live.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class VmsLivePage extends PageBase {
@@ -77,11 +78,7 @@ export class VmsLivePage extends PageBase {
 	loadData(event = null, forceReload = false) {
 		this.pageConfig.showSpinner = true;
 		const q = {};
-		Promise.all([
-			this.pageProvider.read(q, true),
-			this.nvrProvider.read(q, true),
-			this.edgeNodeProvider.read(q, true),
-		])
+		Promise.all([this.pageProvider.read(q, true), this.nvrProvider.read(q, true), this.edgeNodeProvider.read(q, true)])
 			.then(([cams, nvrs, edges]: any[]) => {
 				this.allCameras = this.buildLiveCameras(cams?.data || [], nvrs?.data || []);
 				this.edgeNodes = edges?.data || [];
@@ -116,12 +113,8 @@ export class VmsLivePage extends PageBase {
 		if (!this.selectedEdge) {
 			this.cameras = this.allCameras;
 		} else {
-			const branchIds = Array.isArray(this.selectedEdge?.BranchIds)
-				? this.selectedEdge.BranchIds.map((x: any) => Number(x)).filter((n: number) => n > 0)
-				: [];
-			this.cameras = branchIds.length
-				? this.allCameras.filter((c: any) => branchIds.includes(Number(c.IDBranch)) || !c.IDBranch)
-				: this.allCameras;
+			const branchIds = Array.isArray(this.selectedEdge?.BranchIds) ? this.selectedEdge.BranchIds.map((x: any) => Number(x)).filter((n: number) => n > 0) : [];
+			this.cameras = branchIds.length ? this.allCameras.filter((c: any) => branchIds.includes(Number(c.IDBranch)) || !c.IDBranch) : this.allCameras;
 		}
 		this.items = this.cameras;
 		this.ensureSelectedCamera();

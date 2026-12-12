@@ -1,8 +1,8 @@
-import { Component, Input, NgZone, OnDestroy, OnInit } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { Component, Input, NgZone, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ModalController } from '@ionic/angular/lazy';
 import { App, type AppState } from '@capacitor/app';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
-import { NFC } from '@exxili/capacitor-nfc';
+import { NFC } from '@art-erp/capacitor-nfc';
 import { BarcodeScannerService } from 'src/app/services/util/barcode-scanner.service';
 import { Rd300NdefReadResult, Rd300WebSerialReader } from 'src/app/services/util/rd300-web-serial-reader';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -110,6 +110,7 @@ interface BrowserNdefReaderConstructor {
 	selector: 'app-nfc-qrcode-scanner-modal',
 	templateUrl: './nfc-qrcode-scanner-modal.component.html',
 	styleUrls: ['./nfc-qrcode-scanner-modal.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class NfcQrcodeScannerModalComponent implements OnInit, OnDestroy {
@@ -389,7 +390,7 @@ export class NfcQrcodeScannerModalComponent implements OnInit, OnDestroy {
 		if (!plugin) {
 			this.isLoading = false;
 			this.isSupported = false;
-			this.errorMessage = 'The NFC plugin is not installed in this project. Install `@exxili/capacitor-nfc` before using NFC.';
+			this.errorMessage = 'The NFC plugin is not installed in this project. Install `@art-erp/capacitor-nfc` before using NFC.';
 			return;
 		}
 

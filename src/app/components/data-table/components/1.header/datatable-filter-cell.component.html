@@ -1,16 +1,17 @@
-<app-input-control *ngIf="!column.filterTemplate && column.canFilter && field.id && field.id !== '#'" [field]="field" (change)="onFilterInputChange($event)"></app-input-control>
-<ion-icon
-	*ngIf="
-		!column.filterTemplate &&
-		column.canFilter &&
-		field.id &&
-		field.id !== '#' &&
-		((column.filterControlType != 'time-frame' && hasFilterValue()) ||
-			(column.filterControlType == 'time-frame' && (!$any(field.form.get('From')).controls.IsNull.value || !$any(field.form.get('To')).controls.IsNull.value)))
-	"
-	class="min-btn clickable"
-	(click)="onFilterFieldReset()"
-	name="close-circle-outline"
-></ion-icon>
+@if (!column.filterTemplate && column.canFilter && field.id && field.id !== '#') {
+	<app-input-control [field]="field" (change)="onFilterInputChange($event)"></app-input-control>
+}
+@if (
+	!column.filterTemplate &&
+	column.canFilter &&
+	field.id &&
+	field.id !== '#' &&
+	((column.filterControlType != 'time-frame' && hasFilterValue()) ||
+		(column.filterControlType == 'time-frame' && (!$any(field.form.get('From')).controls.IsNull.value || !$any(field.form.get('To')).controls.IsNull.value)))
+) {
+	<ion-icon class="min-btn clickable" (click)="onFilterFieldReset()" name="close-circle-outline"></ion-icon>
+}
 
-<ng-template *ngIf="column.filterTemplate && column.canFilter" [ngTemplateOutlet]="column.filterTemplate" [ngTemplateOutletContext]="_column"></ng-template>
+@if (column.filterTemplate && column.canFilter) {
+	<ng-template [ngTemplateOutlet]="column.filterTemplate" [ngTemplateOutletContext]="_column"></ng-template>
+}

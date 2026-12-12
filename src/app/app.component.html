@@ -6,12 +6,11 @@
 			type="overlay"
 			[ngClass]="{
 				'less-menu': ui.countForm < 7,
-				'compact-menu': env?.user?.UserSetting?.IsCompactMenu?.Value,
+				'compact-menu': $safeNavigationMigration(env?.user?.UserSetting?.IsCompactMenu?.Value),
 			}"
 			[hidden]="!ui.showAppMenu || !(env.user && env.user.Id)"
 			id="app-menu"
 			menuId="appMenu"
-			
 		>
 			<ion-header [translucent]="true">
 				<div class="close-menu">
@@ -23,416 +22,453 @@
 				</div>
 				<div class="app-logo-wrapper">
 					<a href="." [ngStyle]="{ 'background-image': 'url(' + ui.logo + ')' }" class="app-logo" menu-close=""></a>
-					<div class="c-control branch-select" *ngIf="env.branchList.length > 0 && env.user.StaffID > 0">
-						<app-input-control
-							(change)="uiEvents.changeBranch()"
-							[field]="{
-								id: 'IDBranch',
-								label: 'Branch',
-								type: 'ng-select-branch',
-								virtualScroll: true,
-								dataSource: ui.branchList,
-								bindLabel: 'Name',
-								bindValue: 'Id',
-								placeholder: 'Search',
-								form: ui.branchFormGroup,
-							}"
-						>
-						</app-input-control>
-					</div>
+					@if (env.branchList.length > 0 && env.user.StaffID > 0) {
+						<div class="c-control branch-select">
+							<app-input-control
+								(change)="uiEvents.changeBranch()"
+								[field]="{
+									id: 'IDBranch',
+									label: 'Branch',
+									type: 'ng-select-branch',
+									virtualScroll: true,
+									dataSource: ui.branchList,
+									bindLabel: 'Name',
+									bindValue: 'Id',
+									placeholder: 'Search',
+									form: ui.branchFormGroup,
+								}"
+							>
+							</app-input-control>
+						</div>
+					}
 				</div>
 			</ion-header>
 			<ion-content #appMenuContent appScrollbarTheme [fullscreen]="true">
 				<!-- https://github.com/ionic-team/ionic-v3/issues/737#issuecomment-519105142 -->
 
-				<div
-					class="menu-items"
-					[ngClass]="{
-						'less-menu': ui.countForm < 7,
-						'compact-menu': env?.user?.UserSetting?.IsCompactMenu?.Value,
-					}"
-					*ngIf="ui.isShowSearch && env.user"
-				>
-					<ion-header [translucent]="true">
-						<ion-toolbar class="no-padding" style="padding-top: 13px!important;">
-							<ion-buttons slot="start">
-								<ion-button (click)="uiEvents.closeSearch()">
-									<ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
-								</ion-button>
-							</ion-buttons>
-							<ion-searchbar
-								#search
-								[(ngModel)]="ui.queryMenu"
-								(ionInput)="uiEvents.searchMenu($event)"
-								placeholder="{{ 'Search menu' | translate }}"
-							></ion-searchbar>
-						</ion-toolbar>
-					</ion-header>
-					<div class="menu-group" *ngIf="ui.foundMenu">
-						<ng-container *ngFor="let f of ui.foundMenu">
-							<div *ngIf="f.Type == 10 && f.Code != 'NoGroup'" class="menu-item menu-module">
-								<span class="menu-title">{{ f.Name | translate }}</span>
+				@if (ui.isShowSearch && env.user) {
+					<div
+						class="menu-items"
+						[ngClass]="{
+							'less-menu': ui.countForm < 7,
+							'compact-menu': $safeNavigationMigration(env?.user?.UserSetting?.IsCompactMenu?.Value),
+						}"
+					>
+						<ion-header [translucent]="true">
+							<ion-toolbar class="no-padding" style="padding-top: 13px !important">
+								<ion-buttons slot="start">
+									<ion-button (click)="uiEvents.closeSearch()">
+										<ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
+									</ion-button>
+								</ion-buttons>
+								<ion-searchbar
+									#search
+									[(ngModel)]="ui.queryMenu"
+									(ionInput)="uiEvents.searchMenu($event)"
+									placeholder="{{ 'Search menu' | translate }}"
+								></ion-searchbar>
+							</ion-toolbar>
+						</ion-header>
+						@if (ui.foundMenu) {
+							<div class="menu-group">
+								@for (f of ui.foundMenu; track f) {
+									@if (f.Type == 10 && f.Code != 'NoGroup') {
+										<div class="menu-item menu-module">
+											<span class="menu-title">{{ f.Name | translate }}</span>
+										</div>
+									}
+									@if (f.Type == 11 && f.Code != 'NoGroup') {
+										<div class="menu-item menu-submodule">
+											<span class="menu-title">{{ f.Name | translate }}</span>
+										</div>
+									}
+									@if (f.Type == 1) {
+										<a (click)="uiEvents.goToPage('/' + f.Code, $event)" [routerLink]="['/' + f.Code]" [routerLinkActive]="['is-active']" class="menu-item">
+											<ion-icon class="menu-icon" [name]="f.Icon"></ion-icon>
+											<span class="menu-title">{{ f.Name | translate }}</span>
+											@if (ui.countForm >= 7) {
+												<ion-icon
+													class="menu-icon pin"
+													[name]="f.isPinned ? 'close-circle-outline' : 'pin-outline'"
+													(click)="uiEvents.menuPin(f, $event)"
+												></ion-icon>
+											}
+										</a>
+									}
+								}
 							</div>
-							<div *ngIf="f.Type == 11 && f.Code != 'NoGroup'" class="menu-item menu-submodule">
-								<span class="menu-title">{{ f.Name | translate }}</span>
-							</div>
-							<a
-								*ngIf="f.Type == 1"
-								(click)="uiEvents.goToPage('/' + f.Code, $event)"
-								[routerLink]="['/' + f.Code]"
-								[routerLinkActive]="['is-active']"
-								class="menu-item"
-							>
-								<ion-icon class="menu-icon" [name]="f.Icon"></ion-icon>
-								<span class="menu-title">{{ f.Name | translate }}</span>
-								<ion-icon
-									class="menu-icon pin"
-									[name]="f.isPinned ? 'close-circle-outline' : 'pin-outline'"
-									*ngIf="ui.countForm >= 7"
-									(click)="uiEvents.menuPin(f, $event)"
-								></ion-icon>
-							</a>
-						</ng-container>
+						}
 					</div>
-				</div>
-				<div
-					class="menu-items"
-					[ngClass]="{
-						'less-menu': ui.countForm < 7,
-						'compact-menu': env?.user?.UserSetting?.IsCompactMenu?.Value,
-					}"
-					*ngIf="!ui.isShowSearch"
-				>
-					<!-- Quick access -->
-					<div class="menu-group pinned" *ngIf="env.user && ui.countForm >= 7">
-						<div class="menu-item menu-submodule">
-							<span class="menu-title">{{ 'Quick access' | translate }}</span>
-							<ion-button (click)="uiEvents.toggleSearch()" fill="clear" size="small">
-								<ion-icon slot="icon-only" name="search"></ion-icon>
-							</ion-button>
+				}
+				@if (!ui.isShowSearch) {
+					<div
+						class="menu-items"
+						[ngClass]="{
+							'less-menu': ui.countForm < 7,
+							'compact-menu': $safeNavigationMigration(env?.user?.UserSetting?.IsCompactMenu?.Value),
+						}"
+					>
+						<!-- Quick access -->
+						@if (env.user && ui.countForm >= 7) {
+							<div class="menu-group pinned">
+								<div class="menu-item menu-submodule">
+									<span class="menu-title">{{ 'Quick access' | translate }}</span>
+									<ion-button (click)="uiEvents.toggleSearch()" fill="clear" size="small">
+										<ion-icon slot="icon-only" name="search"></ion-icon>
+									</ion-button>
+								</div>
+								@for (f of ui.pinnedForms; track f) {
+									@if (f.Type == 1) {
+										<a (click)="uiEvents.goToPage('/' + f.Code, $event)" [routerLink]="['/' + f.Code]" [routerLinkActive]="['is-active']" class="menu-item">
+											<ion-icon class="menu-icon" [name]="f.Icon"></ion-icon>
+											<span class="menu-title">{{ f.Name | translate }}</span>
+											<ion-icon
+												class="menu-icon pin"
+												[name]="f.isPinned ? 'close-circle-outline' : 'pin-outline'"
+												(click)="uiEvents.menuPin(f, $event)"
+											></ion-icon>
+											@if (f.BadgeNum) {
+												<ion-text class="menu-icon badge" [color]="f.BadgeColor">{{ f.BadgeNum }}</ion-text>
+											}
+										</a>
+									}
+								}
+							</div>
+						}
+						@if (env.user) {
+							<div class="menu-group">
+								@for (f of env.user.Forms; track f) {
+									@if (f.Type == 10 && f.Code != 'NoGroup' && ui.countForm >= 7) {
+										<div class="menu-item menu-module clickable" (click)="uiEvents.toogleMenuGroup(f)">
+											<span class="menu-title">{{ f.Name | translate }}</span>
+											<!-- module -->
+											@if (!f.isShowDetail && f.BadgeNum) {
+												<ion-text class="menu-icon badge" [color]="f.BadgeColor">{{ f.BadgeNum }}</ion-text>
+											}
+											@if (ui.countForm >= 7) {
+												<ion-icon class="menu-icon pin" [name]="f.isShowDetail ? 'chevron-down-outline' : 'chevron-forward-outline'"></ion-icon>
+											}
+										</div>
+									}
+									@if ((f.isShowDetail || ui.countForm < 7) && f.Type == 11 && f.Code != 'NoGroup' && ui.countForm >= 7) {
+										<div class="menu-item menu-submodule clickable" (click)="uiEvents.toogleMenuForm(f)">
+											<span class="menu-title">{{ f.Name | translate }}</span>
+											@if (!f.isShowForm && f.BadgeNum) {
+												<ion-text class="menu-icon badge" [color]="f.BadgeColor">{{ f.BadgeNum }}</ion-text>
+											}
+											@if (ui.countForm >= 7) {
+												<ion-icon class="menu-icon pin" [name]="f.isShowForm ? 'chevron-down-outline' : 'chevron-forward-outline'"></ion-icon>
+											}
+										</div>
+									}
+									@if (((f.isShowDetail && f.isShowForm) || ui.countForm < 7) && f.Type == 1) {
+										<a class="menu-item" (click)="uiEvents.goToPage('/' + f.Code, $event)" [routerLink]="['/' + f.Code]" [routerLinkActive]="['is-active']">
+											<ion-icon class="menu-icon" [color]="f.BadgeColor" [name]="f.Icon"></ion-icon>
+											<span class="menu-title">{{ f.Name | translate }}</span>
+											@if (ui.countForm >= 7) {
+												<ion-icon
+													class="menu-icon pin"
+													[name]="f.isPinned ? 'close-circle-outline' : 'pin-outline'"
+													(click)="uiEvents.menuPin(f, $event)"
+												></ion-icon>
+											}
+											@if (f.BadgeNum) {
+												<ion-text class="menu-icon badge" [color]="f.BadgeColor">{{ f.BadgeNum }}</ion-text>
+											}
+										</a>
+									}
+								}
+							</div>
+						}
+						<div class="menu-group">
+							@if (!(env.user && env.user.Id)) {
+								<a (click)="uiEvents.goToPage('/login', $event)" [routerLink]="['/login']" [routerLinkActive]="['is-active']" class="menu-item">
+									<ion-icon class="menu-icon" name="log-in"></ion-icon>
+									<span class="menu-title">{{ 'Login' | translate }}</span>
+								</a>
+							}
 						</div>
-						<ng-container *ngFor="let f of ui.pinnedForms">
-							<a
-								*ngIf="f.Type == 1"
-								(click)="uiEvents.goToPage('/' + f.Code, $event)"
-								[routerLink]="['/' + f.Code]"
-								[routerLinkActive]="['is-active']"
-								class="menu-item"
-							>
-								<ion-icon class="menu-icon" [name]="f.Icon"></ion-icon>
-								<span class="menu-title">{{ f.Name | translate }}</span>
-
-								<ion-icon class="menu-icon pin" [name]="f.isPinned ? 'close-circle-outline' : 'pin-outline'" (click)="uiEvents.menuPin(f, $event)"></ion-icon>
-								<ion-text class="menu-icon badge" [color]="f.BadgeColor" *ngIf="f.BadgeNum">{{ f.BadgeNum }}</ion-text>
-							</a>
-						</ng-container>
 					</div>
-
-					<div class="menu-group" *ngIf="env.user">
-						<ng-container *ngFor="let f of env.user.Forms">
-							<div class="menu-item menu-module clickable" (click)="uiEvents.toogleMenuGroup(f)" *ngIf="f.Type == 10 && f.Code != 'NoGroup' && ui.countForm >= 7">
-								<span class="menu-title">{{ f.Name | translate }}</span>
-								<!-- module -->
-								<ion-text class="menu-icon badge" [color]="f.BadgeColor" *ngIf="!f.isShowDetail && f.BadgeNum">{{ f.BadgeNum }}</ion-text>
-								<ion-icon *ngIf="ui.countForm >= 7" class="menu-icon pin" [name]="f.isShowDetail ? 'chevron-down-outline' : 'chevron-forward-outline'"></ion-icon>
-							</div>
-
-							<div
-								class="menu-item menu-submodule clickable"
-								(click)="uiEvents.toogleMenuForm(f)"
-								*ngIf="(f.isShowDetail || ui.countForm < 7) && f.Type == 11 && f.Code != 'NoGroup' && ui.countForm >= 7"
-							>
-								<span class="menu-title">{{ f.Name | translate }}</span>
-								<ion-text class="menu-icon badge" [color]="f.BadgeColor" *ngIf="!f.isShowForm && f.BadgeNum">{{ f.BadgeNum }}</ion-text>
-								<ion-icon *ngIf="ui.countForm >= 7" class="menu-icon pin" [name]="f.isShowForm ? 'chevron-down-outline' : 'chevron-forward-outline'"></ion-icon>
-							</div>
-
-							<a
-								class="menu-item"
-								*ngIf="((f.isShowDetail && f.isShowForm) || ui.countForm < 7) && f.Type == 1"
-								(click)="uiEvents.goToPage('/' + f.Code, $event)"
-								[routerLink]="['/' + f.Code]"
-								[routerLinkActive]="['is-active']"
-							>
-								<ion-icon class="menu-icon" [color]="f.BadgeColor" [name]="f.Icon"></ion-icon>
-								<span class="menu-title">{{ f.Name | translate }}</span>
-								<ion-icon
-									class="menu-icon pin"
-									[name]="f.isPinned ? 'close-circle-outline' : 'pin-outline'"
-									*ngIf="ui.countForm >= 7"
-									(click)="uiEvents.menuPin(f, $event)"
-								></ion-icon>
-								<ion-text class="menu-icon badge" [color]="f.BadgeColor" *ngIf="f.BadgeNum">{{ f.BadgeNum }}</ion-text>
-							</a>
-						</ng-container>
-					</div>
-
-					<div class="menu-group">
-						<a
-							(click)="uiEvents.goToPage('/login', $event)"
-							[routerLink]="['/login']"
-							[routerLinkActive]="['is-active']"
-							class="menu-item"
-							*ngIf="!(env.user && env.user.Id)"
-						>
-							<ion-icon class="menu-icon" name="log-in"></ion-icon>
-							<span class="menu-title">{{ 'Login' | translate }}</span>
-						</a>
-					</div>
-				</div>
+				}
 			</ion-content>
 
-			<ion-footer *ngIf="env.user && env.user.Id">
-				<a style="height: 56px; line-height: 56px" (click)="uiEvents.presentUserCPPopover($event)" class="menu-item" *ngIf="env?.user?.UserSetting?.IsCompactMenu?.Value">
-					<ion-avatar slot="start">
-						<ion-img #img [src]="env.user.Avatar || 'assets/avartar-empty.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
-					</ion-avatar>
-				</a>
-
-				<ion-item (click)="uiEvents.presentUserCPPopover($event)" lines="none" button *ngIf="!env?.user?.UserSetting?.IsCompactMenu?.Value">
-					<ion-avatar slot="start">
-						<ion-img #img [src]="env.user.Avatar || 'assets/avartar-empty.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
-					</ion-avatar>
-					<ion-label>
-						<h3>
-							<ion-text color="primary">{{ env.user.FullName }}</ion-text>
-						</h3>
-						<p>{{ env.user.UserName }}</p>
-						<!-- <p><i>{{'Version: ' + this.env.version}}</i></p> -->
-					</ion-label>
-				</ion-item>
-				<ion-popover #userCPPopover [isOpen]="ui.isUserCPOpen" side="right" alignment="end" class="w300" [dismissOnSelect]="true" (didDismiss)="ui.isUserCPOpen = false">
-					<ng-template>
-						<ion-content scroll-y="false">
-							<ion-list lines="none">
-								<ion-item [routerLinkActive]="['is-active']" [routerLink]="['/profile']" button detail="false">
-									<ion-avatar slot="start">
-										<ion-img #img [src]="env.user.Avatar || 'assets/avartar-empty.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
-									</ion-avatar>
-									<ion-label>
-										<h3>
-											<ion-text class="bold" color="dark">{{ env.user.FullName }}</ion-text>
-										</h3>
-										<p>{{ env.user.UserName }}</p>
-									</ion-label>
-								</ion-item>
-								<ion-item button (click)="uiEvents.openQRWalletModal($event)" detail="true">
-									<ion-icon color="blue" name="qr-code-outline" slot="start"></ion-icon>
-									<ion-label>{{ 'QR wallet' | translate }}</ion-label>
-								</ion-item>
-								<ion-item lines="full" button detail="true" [routerLink]="['/notifications']">
-									<ion-icon color="warning" name="notifications" slot="start"></ion-icon>
-									<ion-label>{{ 'Notifications' | translate }}</ion-label>
-									<ion-badge color="danger" slot="end">{{ ui.totalNotifications }}</ion-badge>
-								</ion-item>
-
-								<ion-item button [routerLink]="['/profile']">
-									<ion-icon color="blue" name="cog-outline" slot="start"></ion-icon>
-									<ion-label>{{ 'Settings' | translate }}</ion-label>
-								</ion-item>
-
-								<ion-item button id="mode-trigger">
-									<ion-icon color="blue" name="contrast-outline" slot="start"></ion-icon>
-									<ion-label> {{ 'Theme' | translate }}</ion-label>
-								</ion-item>
-								<ion-popover trigger="mode-trigger" size="cover" [dismissOnSelect]="false" side="end">
-									<ng-template>
-										<ion-content>
-											<ion-list>
-												<ion-radio-group [value]="env?.user?.UserSetting?.Theme?.Value" (ionChange)="uiEvents.changeThemeMode($event)">
-													<ion-item>
-														<ion-icon color="primary" name="contrast" slot="start"></ion-icon>
-														<ion-radio value="OS">{{ 'OS default' | translate }}</ion-radio>
+			@if (env.user && env.user.Id) {
+				<ion-footer>
+					@if (env?.user?.UserSetting?.IsCompactMenu?.Value) {
+						<a style="height: 56px; line-height: 56px" (click)="uiEvents.presentUserCPPopover($event)" class="menu-item">
+							<ion-avatar slot="start">
+								<ion-img #img [src]="env.user.Avatar || 'assets/avartar-empty.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+							</ion-avatar>
+						</a>
+					}
+					@if (!env?.user?.UserSetting?.IsCompactMenu?.Value) {
+						<ion-item (click)="uiEvents.presentUserCPPopover($event)" lines="none" button>
+							<ion-avatar slot="start">
+								<ion-img #img [src]="env.user.Avatar || 'assets/avartar-empty.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+							</ion-avatar>
+							<ion-label>
+								<h3>
+									<ion-text color="primary">{{ env.user.FullName }}</ion-text>
+								</h3>
+								<p>{{ env.user.UserName }}</p>
+								<!-- <p><i>{{'Version: ' + this.env.version}}</i></p> -->
+							</ion-label>
+						</ion-item>
+					}
+					<ion-popover
+						#userCPPopover
+						[isOpen]="ui.isUserCPOpen"
+						side="right"
+						alignment="end"
+						class="w300"
+						[dismissOnSelect]="true"
+						(didDismiss)="ui.isUserCPOpen = false"
+					>
+						<ng-template>
+							<ion-content scroll-y="false">
+								<ion-list lines="none">
+									<ion-item [routerLinkActive]="['is-active']" [routerLink]="['/profile']" button detail="false">
+										<ion-avatar slot="start">
+											<ion-img #img [src]="env.user.Avatar || 'assets/avartar-empty.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+										</ion-avatar>
+										<ion-label>
+											<h3>
+												<ion-text class="bold" color="dark">{{ env.user.FullName }}</ion-text>
+											</h3>
+											<p>{{ env.user.UserName }}</p>
+										</ion-label>
+									</ion-item>
+									<ion-item button (click)="uiEvents.openQRWalletModal($event)" detail="true">
+										<ion-icon color="blue" name="qr-code-outline" slot="start"></ion-icon>
+										<ion-label>{{ 'QR wallet' | translate }}</ion-label>
+									</ion-item>
+									<ion-item lines="full" button detail="true" [routerLink]="['/notifications']">
+										<ion-icon color="warning" name="notifications" slot="start"></ion-icon>
+										<ion-label>{{ 'Notifications' | translate }}</ion-label>
+										<ion-badge color="danger" slot="end">{{ ui.totalNotifications }}</ion-badge>
+									</ion-item>
+									<ion-item button [routerLink]="['/profile']">
+										<ion-icon color="blue" name="cog-outline" slot="start"></ion-icon>
+										<ion-label>{{ 'Settings' | translate }}</ion-label>
+									</ion-item>
+									<ion-item button id="mode-trigger">
+										<ion-icon color="blue" name="contrast-outline" slot="start"></ion-icon>
+										<ion-label> {{ 'Theme' | translate }}</ion-label>
+									</ion-item>
+									<ion-popover trigger="mode-trigger" size="cover" [dismissOnSelect]="false" side="end">
+										<ng-template>
+											<ion-content>
+												<ion-list>
+													<ion-radio-group
+														[value]="$safeNavigationMigration(env?.user?.UserSetting?.Theme?.Value)"
+														(ionChange)="uiEvents.changeThemeMode($event)"
+													>
+														<ion-item>
+															<ion-icon color="primary" name="contrast" slot="start"></ion-icon>
+															<ion-radio value="OS">{{ 'OS default' | translate }}</ion-radio>
+														</ion-item>
+														<ion-item>
+															<ion-icon color="warning" name="sunny" slot="start"></ion-icon>
+															<ion-radio value="Light">{{ 'Light mode' | translate }}</ion-radio>
+														</ion-item>
+														<ion-item>
+															<ion-icon color="purple" name="moon" slot="start"></ion-icon>
+															<ion-radio value="Dark">{{ 'Dark mode' | translate }}</ion-radio>
+														</ion-item>
+													</ion-radio-group>
+												</ion-list>
+											</ion-content>
+										</ng-template>
+									</ion-popover>
+									<ion-item button id="language-trigger">
+										<ion-icon color="blue" name="globe-outline" slot="start"></ion-icon>
+										<ion-label> {{ 'Language' | translate }}</ion-label>
+									</ion-item>
+									<ion-popover trigger="language-trigger" [dismissOnSelect]="true" side="end">
+										<ng-template>
+											<ion-content>
+												<ion-list>
+													<ion-item lines="full" button detail="false" (click)="uiEvents.changeLanguage('vi-VN')">
+														<ion-icon slot="start" name="flag-vn"> </ion-icon>
+														<ion-label>{{ 'Vietnames' | translate }}</ion-label>
+														@if (env.language.isDefault) {
+															<ion-icon name="checkmark-circle-outline" slot="end" color="success"></ion-icon>
+														}
 													</ion-item>
-													<ion-item>
-														<ion-icon color="warning" name="sunny" slot="start"></ion-icon>
-														<ion-radio value="Light">{{ 'Light mode' | translate }}</ion-radio>
+													<ion-item lines="full" button (click)="uiEvents.changeLanguage('en-US')" detail="false">
+														<ion-icon slot="start" name="flag-us"> </ion-icon>
+														<ion-label>{{ 'English' | translate }}</ion-label>
+														@if (!env.language.isDefault) {
+															<ion-icon name="checkmark-circle-outline" slot="end" color="success"></ion-icon>
+														}
 													</ion-item>
-													<ion-item>
-														<ion-icon color="purple" name="moon" slot="start"></ion-icon>
-														<ion-radio value="Dark">{{ 'Dark mode' | translate }}</ion-radio>
-													</ion-item>
-												</ion-radio-group>
-											</ion-list>
-										</ion-content>
-									</ng-template>
-								</ion-popover>
-
-								<ion-item button id="language-trigger">
-									<ion-icon color="blue" name="globe-outline" slot="start"></ion-icon>
-									<ion-label> {{ 'Language' | translate }}</ion-label>
-								</ion-item>
-
-								<ion-popover trigger="language-trigger" [dismissOnSelect]="true" side="end">
-									<ng-template>
-										<ion-content>
-											<ion-list>
-												<ion-item lines="full" button detail="false" (click)="uiEvents.changeLanguage('vi-VN')">
-													<ion-icon slot="start" name="flag-vn"> </ion-icon>
-													<ion-label>{{ 'Vietnames' | translate }}</ion-label>
-													<ion-icon name="checkmark-circle-outline" slot="end" color="success" *ngIf="env.language.isDefault"></ion-icon>
-												</ion-item>
-
-												<ion-item lines="full" button (click)="uiEvents.changeLanguage('en-US')" detail="false">
-													<ion-icon slot="start" name="flag-us"> </ion-icon>
-													<ion-label>{{ 'English' | translate }}</ion-label>
-													<ion-icon name="checkmark-circle-outline" slot="end" color="success" *ngIf="!env.language.isDefault"></ion-icon>
-												</ion-item>
-											</ion-list>
-										</ion-content>
-									</ng-template>
-								</ion-popover>
-
-								<ion-item button>
-									<ion-icon color="bluegreen" name="bulb" slot="start"></ion-icon>
-									<ion-label>{{ 'Give feed back' | translate }}</ion-label>
-								</ion-item>
-
-								<ion-item lines="full" button [routerLinkActive]="['is-active']" [routerLink]="['/help']">
-									<ion-icon color="bluegreen" name="help-circle" slot="start"></ion-icon>
-									<ion-label> {{ 'Help & Support' | translate }}</ion-label>
-								</ion-item>
-
-								<ion-item lines="none" (click)="uiEvents.logout($event)" button detail="false">
-									<ion-icon color="pink" name="log-out" slot="start"></ion-icon>
-									<ion-label>{{ 'Sign out' | translate }}</ion-label>
-								</ion-item>
-							</ion-list>
-						</ion-content>
-					</ng-template>
-				</ion-popover>
-			</ion-footer>
+												</ion-list>
+											</ion-content>
+										</ng-template>
+									</ion-popover>
+									<ion-item button>
+										<ion-icon color="bluegreen" name="bulb" slot="start"></ion-icon>
+										<ion-label>{{ 'Give feed back' | translate }}</ion-label>
+									</ion-item>
+									<ion-item lines="full" button [routerLinkActive]="['is-active']" [routerLink]="['/help']">
+										<ion-icon color="bluegreen" name="help-circle" slot="start"></ion-icon>
+										<ion-label> {{ 'Help & Support' | translate }}</ion-label>
+									</ion-item>
+									<ion-item lines="none" (click)="uiEvents.logout($event)" button detail="false">
+										<ion-icon color="pink" name="log-out" slot="start"></ion-icon>
+										<ion-label>{{ 'Sign out' | translate }}</ion-label>
+									</ion-item>
+								</ion-list>
+							</ion-content>
+						</ng-template>
+					</ion-popover>
+				</ion-footer>
+			}
 		</ion-menu>
 
 		<ion-router-outlet id="main-content" main [swipeGesture]="false">
-			<ion-header [translucent]="true" class="menu-toogle-btn" *ngIf="env.user && env.user.Id && ui.showMenu">
-				<ion-toolbar>
-					<ion-buttons slot="start">
-						<ion-menu-button menu="appMenu"></ion-menu-button>
-						<ion-button class="hide-small" (click)="uiEvents.toggleCompactMenu()">
-							<ion-icon slot="icon-only" name="menu-outline"></ion-icon>
-						</ion-button>
-					</ion-buttons>
-				</ion-toolbar>
-			</ion-header>
+			@if (env.user && env.user.Id && ui.showMenu) {
+				<ion-header [translucent]="true" class="menu-toogle-btn">
+					<ion-toolbar>
+						<ion-buttons slot="start">
+							<ion-menu-button menu="appMenu"></ion-menu-button>
+							<ion-button class="hide-small" (click)="uiEvents.toggleCompactMenu()">
+								<ion-icon slot="icon-only" name="menu-outline"></ion-icon>
+							</ion-button>
+						</ion-buttons>
+					</ion-toolbar>
+				</ion-header>
+			}
 			<div class="safe-holder">
-				<div class="empty-message splash" *ngIf="!ui.isReady">
-					<div class="random-img" *ngIf="ui.randomImg">
-						<img appSvgImage [src]="ui.randomImg" />
-					</div>
-					<div class="message">
-						<div class="title">
-							<!-- <ion-icon name="shipping-fast"></ion-icon> -->
+				@if (!ui.isReady) {
+					<div class="empty-message splash">
+						@if (ui.randomImg) {
+							<div class="random-img">
+								<img appSvgImage [src]="ui.randomImg" />
+							</div>
+						}
+						<div class="message">
+							<div class="title">
+								<!-- <ion-icon name="shipping-fast"></ion-icon> -->
+							</div>
+							<div class="detail">
+								<br />
+								@if (ui.isConnectFail) {
+									<ion-text color="danger">
+										{{ 'Cannot connect to server.' | translate }}
+										<br />
+										{{ 'Please try again.' | translate }}
+										<br />
+										<ion-button size="small" fill="outline" href=".">
+											<ion-icon slot="start" name="refresh"></ion-icon>
+											{{ 'Reload' | translate }}
+										</ion-button>
+									</ion-text>
+								}
+								@if (!ui.isConnectFail) {
+									<span class="info">
+										{{ 'Connecting to server' | translate }}
+										<br />
+										{{ 'Please wait for a few moments' | translate }}
+										<br />
+										<ion-spinner name="dots"></ion-spinner>
+									</span>
+								}
+							</div>
 						</div>
-						<div class="detail">
-							<br />
-							<ion-text color="danger" *ngIf="ui.isConnectFail">
-								{{ 'Cannot connect to server.' | translate }}
-								<br />
-								{{ 'Please try again.' | translate }}
-
-								<br />
-
-								<ion-button size="small" fill="outline" href=".">
-									<ion-icon slot="start" name="refresh"></ion-icon>
-									{{ 'Reload' | translate }}
-								</ion-button>
-							</ion-text>
-
-							<span *ngIf="!ui.isConnectFail" class="info">
-								{{ 'Connecting to server' | translate }}
-								<br />
-								{{ 'Please wait for a few moments' | translate }}
-								<br />
-								<ion-spinner name="dots"></ion-spinner>
-							</span>
-						</div>
 					</div>
-				</div>
+				}
 			</div>
 		</ion-router-outlet>
 
-		<ion-menu
-			contentId="main-content"
-			type="overlay"
-			id="help-detail-side"
-			side="end"
-			menuId="appHelpDetail"
-			[swipeGesture]="false"
-			[hidden]="!ui.showHelp"
-			*ngIf="ui.showAppMenuHelp"
-		>
-			<app-help-detail
-				*ngIf="env.user && env.user.Id && ui.pageConfigPageName && ui.showHelp"
-				[helpCode]="ui.pageConfigPageName"
-				(closeHelp)="uiEvents.closeHelp()"
-			></app-help-detail>
-		</ion-menu>
+		@if (ui.showAppMenuHelp) {
+			<ion-menu contentId="main-content" type="overlay" id="help-detail-side" side="end" menuId="appHelpDetail" [swipeGesture]="false" [hidden]="!ui.showHelp">
+				@if (env.user && env.user.Id && ui.pageConfigPageName && ui.showHelp) {
+					<app-help-detail [helpCode]="ui.pageConfigPageName" (closeHelp)="uiEvents.closeHelp()"></app-help-detail>
+				}
+			</ion-menu>
+		}
 	</ion-split-pane>
 
 	<ion-footer class="app-footer">
 		<ion-toolbar>
 			<div class="flex-center" slot="start">
-			<span id="change-app-server" class="text" *ngIf="!env.user?.Id && !isGuestCustomer">
-				<ng-container *ngFor="let s of env.app.tenant.list">
-					<ion-icon [color]="s.Color" [name]="s.Icon" [title]="s.Name" *ngIf="env.app.tenant.current == s.Code"></ion-icon>
-				</ng-container>
+				@if (!env.user?.Id && !isGuestCustomer) {
+					<span id="change-app-server" class="text">
+						@for (s of env.app.tenant.list; track s) {
+							@if (env.app.tenant.current == s.Code) {
+								<ion-icon [color]="s.Color" [name]="s.Icon" [title]="s.Name"></ion-icon>
+							}
+						}
+						<span>&nbsp;{{ 'Change server' | translate }}</span>
+						<ion-popover trigger="change-app-server" triggerAction="click" class="w300" [dismissOnSelect]="true">
+							<ng-template>
+								<ion-content scroll-y="false">
+									<ion-list>
+										<ion-list-header>
+											<ion-label>{{ 'Change server' | translate }}</ion-label>
+										</ion-list-header>
+										@for (s of env.app.tenant.list; track s) {
+											<ion-item button detail="false" (click)="uiEvents.changeServer(s)">
+												<ion-icon aria-hidden="true" [color]="s.Color" [name]="s.Icon" slot="start" size="small"></ion-icon>
+												<ion-label>
+													<h2>{{ s.Name }}</h2>
+													<p>{{ s.Code }}</p>
+												</ion-label>
+												@if (env.app.tenant.current == s.Code) {
+													<ion-icon name="checkmark-circle-outline" slot="end" color="success"></ion-icon>
+												}
+											</ion-item>
+										}
+									</ion-list>
+								</ion-content>
+							</ng-template>
+						</ion-popover>
+					</span>
+				}
 
-				<span>&nbsp;{{ 'Change server' | translate }}</span>
+				@for (s of env.app.tenant.list; track s) {
+					@if (env.user?.Id && s.Name != 'Main server' && env.app.tenant.current == s.Code) {
+						<span class="text" (click)="uiEvents.showServerMessage(s)">
+							<ion-icon [color]="s.Color" [name]="s.Icon" [title]="s.Name"></ion-icon>
+						</span>
+					}
+				}
 
-				<ion-popover trigger="change-app-server" triggerAction="click" class="w300" [dismissOnSelect]="true">
-					<ng-template>
-						<ion-content scroll-y="false">
-							<ion-list>
-								<ion-list-header>
-									<ion-label>{{ 'Change server' | translate }}</ion-label>
-								</ion-list-header>
-								<ion-item *ngFor="let s of env.app.tenant.list" button detail="false" (click)="uiEvents.changeServer(s)">
-									<ion-icon aria-hidden="true" [color]="s.Color" [name]="s.Icon" slot="start" size="small"></ion-icon>
-									<ion-label>
-										<h2>{{ s.Name }}</h2>
-										<p>{{ s.Code }}</p>
-									</ion-label>
-									<ion-icon name="checkmark-circle-outline" slot="end" color="success" *ngIf="env.app.tenant.current == s.Code"></ion-icon>
-								</ion-item>
-							</ion-list>
-						</ion-content>
-					</ng-template>
-				</ion-popover>
-			</span>
-
-			<ng-container *ngFor="let s of env.app.tenant.list">
-				<span class="text" *ngIf="env.user?.Id && s.Name != 'Main server' && env.app.tenant.current == s.Code" (click)="uiEvents.showServerMessage(s)">
-					<ion-icon [color]="s.Color" [name]="s.Icon" [title]="s.Name"></ion-icon>
-				</span>
-			</ng-container>
-
-			<a class="text user-name" (click)="uiEvents.presentUserCPPopover($event)" *ngIf="env.user && env.user.Id">{{
-				env.user.UserName
-			}}</a>
-			<a class="text" href=".">{{ env.app.version }} </a>
+				@if (env.user && env.user.Id) {
+					<a class="text user-name" (click)="uiEvents.presentUserCPPopover($event)">{{ env.user.UserName }}</a>
+				}
+				<a class="text" href=".">{{ env.app.version }} </a>
 			</div>
 			<div class="flex-center" slot="end">
-			<span class="text" *ngFor="let m of ui.appMessages">
-				<ion-icon [ngClass]="{ blink: m.IsBlink }" [color]="m.Color" [name]="m.Icon"></ion-icon>
-				<span>{{ m.Message }}</span>
-			</span>
+				@for (m of ui.appMessages; track m) {
+					<span class="text">
+						<ion-icon [ngClass]="{ blink: m.IsBlink }" [color]="m.Color" [name]="m.Icon"></ion-icon>
+						<span>{{ m.Message }}</span>
+					</span>
+				}
 
-			<!-- <span class="text" *ngIf="1" title="không kết nối được server...">
-				<ion-icon color="danger" name="alert-circle"></ion-icon>
-			</span>
+				<!-- <span class="text" *ngIf="1" title="không kết nối được server...">
+        <ion-icon color="danger" name="alert-circle"></ion-icon>
+      </span>
 
-			<span class="text">
-				<ion-icon color="warning" name="notifications"></ion-icon>
-				<span>10</span>
-			</span> -->
+      <span class="text">
+        <ion-icon color="warning" name="notifications"></ion-icon>
+        <span>10</span>
+      </span> -->
 
-			<span *ngIf="env.language.current != 'vi-VN'" (click)="uiEvents.changeLanguage('vi-VN')" class="text" style="font-size: x-large"> <ion-icon name="flag-vn"></ion-icon></span>
-			<span *ngIf="env.language.current != 'en-US'" (click)="uiEvents.changeLanguage('en-US')" class="text" style="font-size: x-large"> <ion-icon name="flag-us"></ion-icon></span>
+				@if (env.language.current != 'vi-VN') {
+					<span (click)="uiEvents.changeLanguage('vi-VN')" class="text" style="font-size: x-large"> <ion-icon name="flag-vn"></ion-icon></span>
+				}
+				@if (env.language.current != 'en-US') {
+					<span (click)="uiEvents.changeLanguage('en-US')" class="text" style="font-size: x-large"> <ion-icon name="flag-us"></ion-icon></span>
+				}
 
-			<span class="text" *ngIf="!env.app.isOnline">
-				<ion-icon [color]="env.app.isOnline ? 'success' : 'danger'" name="wifi"></ion-icon>
-			</span>
+				@if (!env.app.isOnline) {
+					<span class="text">
+						<ion-icon [color]="env.app.isOnline ? 'success' : 'danger'" name="wifi"></ion-icon>
+					</span>
+				}
 			</div>
 		</ion-toolbar>
 	</ion-footer>

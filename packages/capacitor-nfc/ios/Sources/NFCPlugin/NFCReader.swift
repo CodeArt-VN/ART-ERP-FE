@@ -112,6 +112,7 @@ import CoreNFC
         }
 
         if nfcError.code == .readerSessionInvalidationErrorUserCanceled {
+            onError?(error)
             return
         }
 

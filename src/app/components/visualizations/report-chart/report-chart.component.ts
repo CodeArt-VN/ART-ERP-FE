@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostBinding, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, HostBinding, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { BIReport, ReportDataConfig } from 'src/app/interfaces/options-interface';
@@ -12,6 +12,7 @@ import { aggregateMeasureSeries } from './report-chart-aggregate.util';
 	selector: 'app-report-chart',
 	templateUrl: './report-chart.component.html',
 	styleUrls: ['./report-chart.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ReportChartComponent implements OnInit {

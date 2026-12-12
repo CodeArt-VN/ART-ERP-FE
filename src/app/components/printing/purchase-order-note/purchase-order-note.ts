@@ -1,7 +1,7 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
+import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular/lazy';
 import QRCode from 'qrcode';
 
 import { PageBase } from 'src/app/page-base';
@@ -14,6 +14,7 @@ import { SYS_ConfigService } from 'src/app/services/custom/system-config.service
 	selector: 'app-po-note',
 	templateUrl: 'purchase-order-note.html',
 	styleUrls: ['purchase-order-note.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PurchaseOrderNoteComponent extends PageBase {
@@ -149,7 +150,6 @@ export class PurchaseOrderNoteComponent extends PageBase {
 
 				this.submitAttempt = false;
 				if (loading) loading.dismiss();
-
 			});
 	}
 

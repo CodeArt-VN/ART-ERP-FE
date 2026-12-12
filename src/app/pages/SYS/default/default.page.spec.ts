@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DefaultPage } from './default.page';
 
@@ -7,7 +7,7 @@ describe('DefaultPage', () => {
 	let component: DefaultPage;
 	let fixture: ComponentFixture<DefaultPage>;
 
-	beforeEach(async(() => {
+	beforeEach(waitForAsync(() => {
 		TestBed.configureTestingModule({
 			declarations: [DefaultPage],
 			schemas: [CUSTOM_ELEMENTS_SCHEMA],

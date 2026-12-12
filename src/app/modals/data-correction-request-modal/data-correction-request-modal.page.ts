@@ -1,7 +1,7 @@
-import { Component, Input, NgModule } from '@angular/core';
+import { Component, Input, NgModule, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormArray, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ModalController, NavController } from '@ionic/angular';
+import { ModalController, NavController } from '@ionic/angular/lazy';
 import { MapCompsModule } from 'src/app/components/map-comps/map-comps.module';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -11,6 +11,7 @@ import { APPROVAL_RequestProvider } from 'src/app/services/static/services.servi
 	selector: 'app-data-correction-request-modal',
 	templateUrl: './data-correction-request-modal.html',
 	styleUrls: ['./data-correction-request-modal.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class DataCorrectionRequestModalPage extends PageBase {
@@ -335,7 +336,7 @@ export class DataCorrectionRequestModalPage extends PageBase {
 	changeAddress(addressCtrl: FormGroup, address: any) {
 		Object.keys(address).forEach((key) => {
 			if (!addressCtrl.contains(key)) {
-				addressCtrl.addControl(key, new FormControl( address[key])); // Add dynamically
+				addressCtrl.addControl(key, new FormControl(address[key])); // Add dynamically
 				addressCtrl.get(key).markAsDirty();
 			} else if (addressCtrl.get(key) && addressCtrl.get(key).value !== address[key]) {
 				addressCtrl.get(key).setValue(address[key]); // Update the value
@@ -388,10 +389,8 @@ export class DataCorrectionRequestModalPage extends PageBase {
 				taxInfoFormGroup.get(key).setValue(address[key]); // Update the value
 				taxInfoFormGroup.get(key).markAsDirty();
 			}
-
 		});
 		taxInfoFormGroup.get('Id').markAsDirty();
-
 	}
 
 	removeTaxInfo(taxInfoFormGroup: FormGroup, fg, index) {
@@ -400,9 +399,11 @@ export class DataCorrectionRequestModalPage extends PageBase {
 				this.formGroup.addControl('DeletedTaxInfoFields', new FormControl([]));
 				this.formGroup.addControl('DeletedTaxInfo', new FormControl([]));
 			}
-			this.formGroup.get('DeletedTaxInfo').setValue([...this.formGroup.get('DeletedTaxInfo').value, taxInfoFormGroup.get('TaxCode').value + ' - ' + taxInfoFormGroup.get('CompanyName').value ]);
+			this.formGroup
+				.get('DeletedTaxInfo')
+				.setValue([...this.formGroup.get('DeletedTaxInfo').value, taxInfoFormGroup.get('TaxCode').value + ' - ' + taxInfoFormGroup.get('CompanyName').value]);
 			this.formGroup.get('DeletedTaxInfo').markAsDirty();
-		
+
 			this.formGroup.get('DeletedTaxInfoFields').setValue([...this.formGroup.get('DeletedTaxInfoFields').value, taxInfoFormGroup.get('Id').value]);
 			this.formGroup.get('DeletedTaxInfoFields').markAsDirty();
 		}

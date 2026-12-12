@@ -2,19 +2,20 @@
 	<div class="ion-no-padding" slot="content">
 		<ion-row>
 			<ion-col size-xs="12" size-sm="6" size-md="12" size-lg="6" size-xl="6">
-				<app-form-control
-					*ngIf="typeList.length > 0"
-					[field]="{
-						id: 'Type',
-						type: 'ng-select',
-						dataSource: typeList,
-						bindLabel: 'Name',
-						bindValue: 'Code',
-						form: formGroup,
-					}"
-					(change)="submitChange()"
-				>
-				</app-form-control>
+				@if (typeList.length > 0) {
+					<app-form-control
+						[field]="{
+							id: 'Type',
+							type: 'ng-select',
+							dataSource: typeList,
+							bindLabel: 'Name',
+							bindValue: 'Code',
+							form: formGroup,
+						}"
+						(change)="submitChange()"
+					>
+					</app-form-control>
+				}
 
 				<div class="c-control">
 					<label class="c-label" for="Province">
@@ -100,38 +101,41 @@
 				<app-form-control [field]="{ id: 'Phone1', label: 'Telephone', type: 'text', form: formGroup }" (change)="submitChange()"> </app-form-control>
 				<app-form-control [field]="{ id: 'Phone2', label: 'Telephone number (other)', type: 'text', form: formGroup }" (change)="submitChange()"> </app-form-control>
 
-				<app-form-control
-					*ngIf="showLatLong"
-					[field]="{
-						id: 'Lat',
-						label: 'Latitude',
-						type: 'text',
-						form: formGroup,
-					}"
-					(change)="submitChange($event)"
-				>
-				</app-form-control>
+				@if (showLatLong) {
+					<app-form-control
+						[field]="{
+							id: 'Lat',
+							label: 'Latitude',
+							type: 'text',
+							form: formGroup,
+						}"
+						(change)="submitChange($event)"
+					>
+					</app-form-control>
+				}
 
-				<app-form-control
-					*ngIf="showLatLong"
-					[field]="{
-						id: 'Long',
-						label: 'Longitude',
-						type: 'text',
-						form: formGroup,
-					}"
-					(change)="submitChange($event)"
-				>
-				</app-form-control>
+				@if (showLatLong) {
+					<app-form-control
+						[field]="{
+							id: 'Long',
+							label: 'Longitude',
+							type: 'text',
+							form: formGroup,
+						}"
+						(change)="submitChange($event)"
+					>
+					</app-form-control>
+				}
 
-				<app-coordinate-picker
-					#coordinatePicker
-					*ngIf="env.isMapLoaded"
-					(change)="changeCoordinate($event, formGroup)"
-					(toggleLatLong)="showLatLong = !showLatLong"
-					[canEdit]="pageConfig.canEdit"
-					[address]="formGroup.value"
-				></app-coordinate-picker>
+				@if (env.isMapLoaded) {
+					<app-coordinate-picker
+						#coordinatePicker
+						(change)="changeCoordinate($event, formGroup)"
+						(toggleLatLong)="showLatLong = !showLatLong"
+						[canEdit]="pageConfig.canEdit"
+						[address]="formGroup.value"
+					></app-coordinate-picker>
+				}
 			</ion-col>
 			<ion-col size="12">
 				<div class="c-control">
@@ -147,12 +151,14 @@
 					{{ formGroup.controls.AddressLine2.value || ('Apartment, Building, Unit…' | translate) }}
 					<br />
 				</div>
-				<div class="c-control" *ngIf="pageConfig.canEdit">
-					<ion-button (click)="removeAddress()" size="small" fill="outline">
-						<ion-icon slot="start" name="trash"></ion-icon>
-						{{ 'Delete this address' | translate }}
-					</ion-button>
-				</div>
+				@if (pageConfig.canEdit) {
+					<div class="c-control">
+						<ion-button (click)="removeAddress()" size="small" fill="outline">
+							<ion-icon slot="start" name="trash"></ion-icon>
+							{{ 'Delete this address' | translate }}
+						</ion-button>
+					</div>
+				}
 			</ion-col>
 		</ion-row>
 	</div>

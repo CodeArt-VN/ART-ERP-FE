@@ -1,7 +1,7 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, LoadingController, NavController } from '@ionic/angular';
+import { AlertController, LoadingController, NavController } from '@ionic/angular/lazy';
 import { firstValueFrom } from 'rxjs';
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
@@ -13,6 +13,7 @@ import { VMS_CameraProvider, VMS_NvrDeviceProvider } from 'src/app/services/stat
 	selector: 'app-vms-camera-detail',
 	templateUrl: './vms-camera-detail.page.html',
 	styleUrls: ['./vms-camera-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class VmsCameraDetailPage extends PageBase {
@@ -98,9 +99,7 @@ export class VmsCameraDetailPage extends PageBase {
 			['IDBranch', 'Role', 'AiEnabled'].forEach((k) => this.formGroup.get(k)?.markAsDirty());
 		}
 		if (this.fromNvr) {
-			['IDNvr', 'IDBranch', 'ChannelNo', 'RtspMain', 'RtspSub'].forEach((k) =>
-				this.formGroup.get(k)?.disable({ emitEvent: false })
-			);
+			['IDNvr', 'IDBranch', 'ChannelNo', 'RtspMain', 'RtspSub'].forEach((k) => this.formGroup.get(k)?.disable({ emitEvent: false }));
 		}
 		if (this.item?.Id) this.loadPermissions();
 	}
@@ -116,13 +115,7 @@ export class VmsCameraDetailPage extends PageBase {
 	async addPermission() {
 		if (!this.canManagePermission) return;
 		const t = async (k: string) => String((await this.env.translateResource(k)) ?? k);
-		const [header, cancel, save, phType, phId] = await Promise.all([
-			t('Grant camera view'),
-			t('Cancel'),
-			t('Save'),
-			t('User | JobTitle'),
-			t('User Id or JobTitle code'),
-		]);
+		const [header, cancel, save, phType, phId] = await Promise.all([t('Grant camera view'), t('Cancel'), t('Save'), t('User | JobTitle'), t('User Id or JobTitle code')]);
 		const alert = await this.alertCtrl.create({
 			header,
 			inputs: [

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
-import { IonicModule, ActionSheetController, NavController } from '@ionic/angular';
+import { IonicModule, ActionSheetController, NavController } from '@ionic/angular/lazy';
 import { TranslateModule } from '@ngx-translate/core';
 import { PartnerProfileComponent } from './partner-profile.component';
 import {

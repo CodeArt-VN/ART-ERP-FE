@@ -1,6 +1,6 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 
 import { SortConfig } from 'src/app/interfaces/options-interface';
 import { NotificationsComponent } from 'src/app/components/notifications/notifications.component';
@@ -12,6 +12,7 @@ import { BRA_BranchProvider, OSM_NotificationProvider } from 'src/app/services/s
 	selector: 'app-notifications',
 	templateUrl: 'notifications.page.html',
 	styleUrls: ['notifications.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class NotificationsPage extends PageBase {

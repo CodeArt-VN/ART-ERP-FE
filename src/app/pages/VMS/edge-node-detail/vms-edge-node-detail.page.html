@@ -1,37 +1,30 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-button
-			*ngIf="item?.Id && pageConfig.canEdit !== false"
-			title="{{ (inUse() ? 'In use' : 'Not in use') | translate }}"
-			(click)="toggleInUse()"
-		>
+		@if (item?.Id && pageConfig.canEdit !== false) {
+		<ion-button title="{{ (inUse() ? 'In use' : 'Not in use') | translate }}" (click)="toggleInUse()">
 			<ion-icon slot="icon-only" [color]="inUse() ? 'success' : 'medium'" [name]="inUse() ? 'checkmark-circle' : 'ellipse-outline'"></ion-icon>
 		</ion-button>
+		}
 		<ion-button title="{{ 'Edge update policy' | translate }}" [routerLink]="['/vms-edge-version']">
 			<ion-icon slot="icon-only" name="settings-outline"></ion-icon>
 		</ion-button>
-		<ion-button
-			*ngIf="item?.Id && pageConfig.canEdit !== false"
-			title="{{ 'Push update' | translate }}"
-			(click)="pushUpdate()"
-		>
+		@if (item?.Id && pageConfig.canEdit !== false) {
+		<ion-button title="{{ 'Push update' | translate }}" (click)="pushUpdate()">
 			<ion-icon slot="icon-only" name="cloud-download-outline"></ion-icon>
 		</ion-button>
-		<ion-button
-			*ngIf="item?.Id && pageConfig.canEdit !== false"
-			title="{{ 'Refresh persons' | translate }}"
-			(click)="refreshPersons()"
-		>
+		} @if (item?.Id && pageConfig.canEdit !== false) {
+		<ion-button title="{{ 'Refresh persons' | translate }}" (click)="refreshPersons()">
 			<ion-icon slot="icon-only" name="people-outline"></ion-icon>
 		</ion-button>
+		}
 	</app-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
 	<div id="vms-edge-node-detail-page" style="position: absolute; z-index: 30005"></div>
-	<div class="main-view" *ngIf="item && pageConfig.showSpinner == false">
+	@if (item && pageConfig.showSpinner == false) {
+	<div class="main-view">
 		<app-page-title class="ion-padding safe-max-width" [pageConfig]="pageConfig"></app-page-title>
-
 		<ion-grid fixed>
 			<form [formGroup]="formGroup">
 				<ion-row class="hr-group">
@@ -67,7 +60,6 @@
 						</div>
 					</ion-col>
 				</ion-row>
-
 				<ion-row class="hr-group" formGroupName="RemoteConfig">
 					<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 						<ion-list-header class="ion-no-padding">
@@ -108,10 +100,7 @@
 							(change)="saveChange()"
 						></app-form-control>
 						<div class="checkbox-end">
-							<app-form-control
-								[field]="{ id: 'enabled', label: 'AI enabled', type: 'checkbox', form: remoteForm }"
-								(change)="saveChange()"
-							></app-form-control>
+							<app-form-control [field]="{ id: 'enabled', label: 'AI enabled', type: 'checkbox', form: remoteForm }" (change)="saveChange()"></app-form-control>
 						</div>
 					</ion-col>
 					<ion-col class="remote-cols" size="12" size-sm size-xl="4">
@@ -149,8 +138,8 @@
 						</ng-container>
 					</ion-col>
 				</ion-row>
-
-				<ion-row class="hr-group" *ngIf="item.Id">
+				@if (item.Id) {
+				<ion-row class="hr-group">
 					<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 						<ion-list-header class="ion-no-padding">
 							<ion-label color="primary">{{ 'Cameras by branch' | translate }}</ion-label>
@@ -158,16 +147,23 @@
 						<div class="cam-hint">{{ 'Toggle processing on this edge. Node pulls the change on next config sync.' | translate }}</div>
 					</ion-col>
 					<ion-col size="12" size-sm size-xl="8">
-						<div class="cam-empty" *ngIf="!cameraGroups.length">{{ 'No cameras on served branches' | translate }}</div>
-						<div class="cam-branch" *ngFor="let g of cameraGroups">
+						@if (!cameraGroups.length) {
+						<div class="cam-empty">{{ 'No cameras on served branches' | translate }}</div>
+						} @for (g of cameraGroups; track g) {
+						<div class="cam-branch">
 							<div class="cam-branch-title">{{ g.branchName }}</div>
-							<div class="cam-empty" *ngIf="!g.cameras.length">{{ 'No cameras' | translate }}</div>
-							<ion-item *ngFor="let cam of g.cameras" lines="full" class="cam-row">
+							@if (!g.cameras.length) {
+							<div class="cam-empty">{{ 'No cameras' | translate }}</div>
+							} @for (cam of g.cameras; track cam) {
+							<ion-item lines="full" class="cam-row">
 								<ion-label>
 									<div class="cam-name">{{ cam.Name || cam.Code }}</div>
 									<div class="cam-meta">{{ cam.Code }} · {{ cam.Role || 'BOTH' }}</div>
-									<div class="cam-meta" *ngIf="cameraDisabled(cam)">{{ 'Camera disabled' | translate }}</div>
-									<div class="cam-meta" *ngIf="aiOff(cam) && !cameraDisabled(cam)">{{ 'Global AI is off' | translate }}</div>
+									@if (cameraDisabled(cam)) {
+									<div class="cam-meta">{{ 'Camera disabled' | translate }}</div>
+									} @if (aiOff(cam) && !cameraDisabled(cam)) {
+									<div class="cam-meta">{{ 'Global AI is off' | translate }}</div>
+									}
 								</ion-label>
 								<ion-toggle
 									slot="end"
@@ -176,11 +172,13 @@
 									(ionChange)="toggleCameraProcess(cam, $event)"
 								></ion-toggle>
 							</ion-item>
+							}
 						</div>
+						}
 					</ion-col>
 				</ion-row>
-
-				<ion-row class="hr-group" *ngIf="item.Id">
+				} @if (item.Id) {
+				<ion-row class="hr-group">
 					<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 						<ion-list-header class="ion-no-padding">
 							<ion-label color="primary">{{ 'Other information' | translate }}</ion-label>
@@ -210,8 +208,10 @@
 						</div>
 					</ion-col>
 				</ion-row>
+				}
 			</form>
 		</ion-grid>
 	</div>
+	}
 	<app-page-message [itemsLength]="item ? 1 : 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

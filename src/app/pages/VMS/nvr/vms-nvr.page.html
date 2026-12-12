@@ -31,19 +31,14 @@
 						<a class="bold" [routerLink]="['/' + pageConfig.pageName + '/' + i.Id]">
 							<ion-text color="dark">{{ i.Name }}</ion-text>
 						</a>
-						<app-branch-breadcrumbs
-							class="medium"
-							*ngIf="i.IDBranch"
-							[Id]="i.IDBranch"
-							[Items]="env.branchList"
-						></app-branch-breadcrumbs>
+						@if (i.IDBranch) {
+						<app-branch-breadcrumbs class="medium" [Id]="i.IDBranch" [Items]="env.branchList"></app-branch-breadcrumbs>
+						}
 					</div>
 				</ng-template>
 			</datatable-column>
 			<datatable-column class="col-number" name="Cameras" property="CameraInUse">
-				<ng-template let-i="row" datatable-cell-template>
-					{{ cameraInUse(i) }} / <small>{{ cameraCount(i) }}</small>
-				</ng-template>
+				<ng-template let-i="row" datatable-cell-template> {{ cameraInUse(i) }} / <small>{{ cameraCount(i) }}</small> </ng-template>
 			</datatable-column>
 		</app-data-table>
 	</div>

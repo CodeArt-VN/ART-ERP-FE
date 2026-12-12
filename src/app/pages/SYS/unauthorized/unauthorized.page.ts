@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { NavController } from '@ionic/angular';
+import { NavController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { AuthenticationService } from 'src/app/services/auth/authentication.service';
 import { UserProfileService } from 'src/app/services/auth/user-profile.service';
@@ -12,6 +12,7 @@ import { EVENT_TYPE } from 'src/app/services/static/event-type';
 	selector: 'app-unauthorized',
 	templateUrl: './unauthorized.page.html',
 	styleUrls: ['./unauthorized.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class UnauthorizedPage extends PageBase {
@@ -22,7 +23,7 @@ export class UnauthorizedPage extends PageBase {
 		public navCtrl: NavController,
 		private router: Router,
 		private authService: AuthenticationService,
-		private profileService: UserProfileService,
+		private profileService: UserProfileService
 	) {
 		super();
 	}

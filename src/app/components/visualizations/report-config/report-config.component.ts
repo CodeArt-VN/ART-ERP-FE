@@ -1,6 +1,6 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
-import { ItemReorderEventDetail } from '@ionic/angular';
+import { ItemReorderEventDetail } from '@ionic/angular/lazy';
 import { Subject, Subscription, catchError, concat, distinctUntilChanged, of, switchMap, tap } from 'rxjs';
 import { BIReport, ReportDataConfig } from 'src/app/interfaces/options-interface';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -22,6 +22,7 @@ const ACE_THEME_DARK = 'ace/theme/tomorrow_night';
 	selector: 'app-report-config',
 	templateUrl: './report-config.component.html',
 	styleUrls: ['./report-config.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ReportConfigComponent implements OnInit {

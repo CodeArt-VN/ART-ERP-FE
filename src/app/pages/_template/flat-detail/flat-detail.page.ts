@@ -1,7 +1,7 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { NavController, LoadingController, AlertController } from '@ionic/angular';
+import { NavController, LoadingController, AlertController } from '@ionic/angular/lazy';
 
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
@@ -12,6 +12,7 @@ import { BRA_BranchProvider, WMS_ZoneProvider } from 'src/app/services/static/se
 	selector: 'app-flat-detail',
 	templateUrl: './flat-detail.page.html',
 	styleUrls: ['./flat-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class FlatDetailPage extends PageBase {

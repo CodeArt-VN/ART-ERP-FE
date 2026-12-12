@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, NavParams } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, NavParams } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -8,6 +8,7 @@ import { EnvService } from 'src/app/services/core/env.service';
 	selector: 'app-pos-notify-modal',
 	templateUrl: './pos-notify-modal.page.html',
 	styleUrls: ['./pos-notify-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSNotifyModalPage extends PageBase {

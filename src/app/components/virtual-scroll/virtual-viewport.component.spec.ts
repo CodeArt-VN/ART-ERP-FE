@@ -1,4 +1,5 @@
-import { ElementRef, NgZone, fakeAsync, tick } from '@angular/core';
+import { ElementRef, NgZone } from '@angular/core';
+import { fakeAsync, tick } from '@angular/core/testing';
 import { VirtualViewportComponent } from './virtual-viewport.component';
 
 function makeViewport() {

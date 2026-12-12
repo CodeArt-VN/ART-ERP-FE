@@ -11,7 +11,14 @@
 		<ion-refresher-content></ion-refresher-content>
 	</ion-refresher>
 
-	<app-page-title class="ion-padding safe-max-width" [icon]="pageConfig.pageIcon" [color]="pageConfig.pageColor" [title]="pageConfig.pageTitle" [remark]="fleetLine" [pageName]="pageConfig.pageName"></app-page-title>
+	<app-page-title
+		class="ion-padding safe-max-width"
+		[icon]="pageConfig.pageIcon"
+		[color]="pageConfig.pageColor"
+		[title]="pageConfig.pageTitle"
+		[remark]="fleetLine"
+		[pageName]="pageConfig.pageName"
+	></app-page-title>
 
 	<div class="safe-max-width">
 		<app-data-table
@@ -34,12 +41,9 @@
 						<a class="bold" [routerLink]="['/' + pageConfig.pageName + '/' + i.Id]">
 							<ion-text color="dark">{{ i.Name }}</ion-text>
 						</a>
-						<app-branch-breadcrumbs
-							class="medium"
-							*ngFor="let bid of branchIds(i)"
-							[Id]="bid"
-							[Items]="env.branchList"
-						></app-branch-breadcrumbs>
+						@for (bid of branchIds(i); track bid) {
+						<app-branch-breadcrumbs class="medium" [Id]="bid" [Items]="env.branchList"></app-branch-breadcrumbs>
+						}
 					</div>
 				</ng-template>
 			</datatable-column>
@@ -48,7 +52,9 @@
 					<span class="en-stt" [class.on]="isOnline(i)" [class.off]="!isOnline(i)">
 						<span class="dot"></span>
 						<strong>{{ (isOnline(i) ? 'Online' : 'Offline') | translate }}</strong>
-						<span class="en-time" *ngIf="statusMeta(i)">{{ statusMeta(i) }}</span>
+						@if (statusMeta(i)) {
+						<span class="en-time">{{ statusMeta(i) }}</span>
+						}
 					</span>
 					<span class="en-runtime" [class.is-empty]="inferLabel(i) === '—'" [attr.data-kind]="inferLabel(i)">{{ inferLabel(i) }}</span>
 				</ng-template>
@@ -56,24 +62,31 @@
 			<datatable-column class="col-metric col-cameras" name="Cameras" property="CamerasWatching">
 				<ng-template let-i="row" datatable-cell-template>
 					<span class="show-small-inline en-lbl">{{ 'Cameras' | translate }}</span>
-					<span class="en-val" *ngIf="i.CamerasWatching != null" [class.warn]="cameraWarn(i)">{{ i.CamerasOnline ?? 0 }}/{{ i.CamerasWatching }}</span>
-					<span class="en-val is-empty" *ngIf="i.CamerasWatching == null">—</span>
+					@if (i.CamerasWatching != null) {
+					<span class="en-val" [class.warn]="cameraWarn(i)">{{ i.CamerasOnline ?? 0 }}/{{ i.CamerasWatching }}</span>
+					} @if (i.CamerasWatching == null) {
+					<span class="en-val is-empty">—</span>
+					}
 				</ng-template>
 			</datatable-column>
 			<datatable-column class="col-metric col-person" name="Person" property="PersonMapped">
 				<ng-template let-i="row" datatable-cell-template>
 					<span class="show-small-inline en-lbl">{{ 'Person' | translate }}</span>
-					<span class="en-val" *ngIf="i.PersonMapped != null || i.PersonUnmapped != null">
-						<span class="en-ok">{{ i.PersonMapped ?? 0 }}</span>/<span class="en-warn">{{ i.PersonUnmapped ?? 0 }}</span>
-					</span>
-					<span class="en-val is-empty" *ngIf="i.PersonMapped == null && i.PersonUnmapped == null">—</span>
+					@if (i.PersonMapped != null || i.PersonUnmapped != null) {
+					<span class="en-val"> <span class="en-ok">{{ i.PersonMapped ?? 0 }}</span>/<span class="en-warn">{{ i.PersonUnmapped ?? 0 }}</span> </span>
+					} @if (i.PersonMapped == null && i.PersonUnmapped == null) {
+					<span class="en-val is-empty">—</span>
+					}
 				</ng-template>
 			</datatable-column>
 			<datatable-column class="col-metric col-outbox" name="Outbox" property="OutboxPending">
 				<ng-template let-i="row" datatable-cell-template>
 					<span class="show-small-inline en-lbl">{{ 'Outbox' | translate }}</span>
-					<span class="en-val" *ngIf="i.OutboxPending != null" [class.warn]="i.OutboxPending > 0">{{ i.OutboxPending }}</span>
-					<span class="en-val is-empty" *ngIf="i.OutboxPending == null">—</span>
+					@if (i.OutboxPending != null) {
+					<span class="en-val" [class.warn]="i.OutboxPending > 0">{{ i.OutboxPending }}</span>
+					} @if (i.OutboxPending == null) {
+					<span class="en-val is-empty">—</span>
+					}
 				</ng-template>
 			</datatable-column>
 			<datatable-column class="col-icon large" name="" property="IsDisabled" [canSort]="false" [canFilter]="false">

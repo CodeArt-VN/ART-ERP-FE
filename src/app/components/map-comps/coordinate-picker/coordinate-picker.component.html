@@ -8,24 +8,13 @@
 				{{ formGroup.controls.Long.value || ('Longitude' | translate) }}
 			</small>
 		</label>
-		<google-map
-			class="c-input marker"
-			width="100%"
-			height="100%"
-			*ngIf="center"
-			[options]="options"
-			[center]="
-				formGroup.controls.Lat.value
-					? {
-							lat: formGroup.controls.Lat.value,
-							lng: formGroup.controls.Long.value,
-						}
-					: center
-			"
-		>
-			<map-marker
-				#somemarker="mapMarker"
-				[position]="
+		@if (center) {
+			<google-map
+				class="c-input marker"
+				width="100%"
+				height="100%"
+				[options]="options"
+				[center]="
 					formGroup.controls.Lat.value
 						? {
 								lat: formGroup.controls.Lat.value,
@@ -33,18 +22,34 @@
 							}
 						: center
 				"
-				[title]="formGroup.controls.Contact.value"
-				[options]="markerOptions"
-				(mapDragend)="changePosition(somemarker)"
-			></map-marker>
-		</google-map>
+			>
+				<map-marker
+					#somemarker="mapMarker"
+					[position]="
+						formGroup.controls.Lat.value
+							? {
+									lat: formGroup.controls.Lat.value,
+									lng: formGroup.controls.Long.value,
+								}
+							: center
+					"
+					[title]="formGroup.controls.Contact.value"
+					[options]="markerOptions"
+					(mapDragend)="changePosition(somemarker)"
+				></map-marker>
+			</google-map>
+		}
 		<label class="c-label coordinate">
 			<div>
-				<ion-button color="primary" size="small" *ngIf="markerOptions.draggable" (click)="findCoordinate()">{{ 'Find coordinates by address' | translate }}</ion-button>
+				@if (markerOptions.draggable) {
+					<ion-button color="primary" size="small" (click)="findCoordinate()">{{ 'Find coordinates by address' | translate }}</ion-button>
+				}
 
-				<ion-button color="primary" size="small" *ngIf="markerOptions.draggable" (click)="GetCurrentPosition()" fill="outline">
-					{{ 'Get current coordinates' | translate }}
-				</ion-button>
+				@if (markerOptions.draggable) {
+					<ion-button color="primary" size="small" (click)="GetCurrentPosition()" fill="outline">
+						{{ 'Get current coordinates' | translate }}
+					</ion-button>
+				}
 			</div>
 		</label>
 	</div>

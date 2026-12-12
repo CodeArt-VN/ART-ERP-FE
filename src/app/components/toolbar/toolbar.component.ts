@@ -1,6 +1,6 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ViewChild, SimpleChanges } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ViewChild, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { ModalController, PopoverController } from '@ionic/angular';
+import { ModalController, PopoverController } from '@ionic/angular/lazy';
 import { TranslateService } from '@ngx-translate/core';
 import { AdvanceFilterModalComponent } from 'src/app/modals/advance-filter-modal/advance-filter-modal.component';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -11,6 +11,7 @@ import { DataTableMobileFilterService } from '../data-table/data-table-mobile-fi
 	selector: 'app-toolbar',
 	templateUrl: './toolbar.component.html',
 	styleUrls: ['./toolbar.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ToolbarComponent implements OnInit, OnDestroy {
@@ -181,8 +182,8 @@ export class ToolbarComponent implements OnInit, OnDestroy {
 			const { data } = await modal.onWillDismiss();
 
 			if (data && data.data) {
-								// ----------- ĐỆ QUY PARSE FILTER -----------
-				const parseFilterRecursive = (node: any, q: any)=> {
+				// ----------- ĐỆ QUY PARSE FILTER -----------
+				const parseFilterRecursive = (node: any, q: any) => {
 					// Nếu node là một điều kiện (có Dimension & Operator)
 					if (node.Dimension && node.Operator && node.Operator !== 'AND' && node.Operator !== 'OR') {
 						// Ví dụ: node = { Dimension: "IDBusinessPartner", Operator: "=", Value: "421" }
@@ -195,7 +196,7 @@ export class ToolbarComponent implements OnInit, OnDestroy {
 							parseFilterRecursive(child, q);
 						}
 					}
-				}
+				};
 				let rs = data.data;
 				if (rs.TimeFrame && rs.TimeFrame.Dimension) {
 					const dim = rs.TimeFrame.Dimension; // InvoiceDate, OrderDate, v.v.
@@ -233,12 +234,7 @@ export class ToolbarComponent implements OnInit, OnDestroy {
 				// this.page.query[data.data.TimeFrame.Dimension + 'To'] = data.data.TimeFrame.To.Value;
 
 				this.page.export();
-
-		
 			}
 		}
 	}
-	
-
-	
 }

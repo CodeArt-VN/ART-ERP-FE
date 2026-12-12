@@ -1,7 +1,7 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -11,10 +11,10 @@ import { vw_SYS_LogDetailProvider } from 'src/app/services/static/services.servi
 	selector: 'app-system-log-detail',
 	templateUrl: './system-log-detail.page.html',
 	styleUrls: ['./system-log-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SystemLogDetailPage extends PageBase {
-
 	constructor(
 		public pageProvider: vw_SYS_LogDetailProvider,
 		public env: EnvService,
@@ -24,7 +24,7 @@ export class SystemLogDetailPage extends PageBase {
 		public alertCtrl: AlertController,
 		public navParams: NavParams,
 		public formBuilder: FormBuilder,
-		public cdr: ChangeDetectorRef,
+		public cdr: ChangeDetectorRef
 	) {
 		super();
 		this.pageConfig.isDetailPage = true;
@@ -36,5 +36,4 @@ export class SystemLogDetailPage extends PageBase {
 		}
 		super.preLoadData(event);
 	}
-	
 }

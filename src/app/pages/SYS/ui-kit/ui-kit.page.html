@@ -3,33 +3,28 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="scrollx left ui-kit-page" [ngClass]="{ withFeature: pageConfig.isShowFeature }">
-	<ion-fab *ngIf="pageConfig.isShowFeature" [ngClass]="{ 'ion-hide-md-down': pageConfig.isSubActive }" class="feature no-print" vertical="bottom" horizontal="start" slot="fixed">
+	@if (pageConfig.isShowFeature) {
+	<ion-fab [ngClass]="{ 'ion-hide-md-down': pageConfig.isSubActive }" class="feature no-print" vertical="bottom" horizontal="start" slot="fixed">
 		<ion-list>
 			<ion-list-header>
 				<ion-label color="dark">{{ 'Components' | translate }}</ion-label>
 			</ion-list-header>
 			<ion-item lines="none" class="ui-kit-search-item">
-				<ion-searchbar
-					[(ngModel)]="sectionQuery"
-					(ionInput)="onSectionSearch($event)"
-					debounce="150"
-					placeholder="{{ 'Search components' | translate }}"
-				></ion-searchbar>
+				<ion-searchbar [(ngModel)]="sectionQuery" (ionInput)="onSectionSearch($event)" debounce="150" placeholder="{{ 'Search components' | translate }}"></ion-searchbar>
 			</ion-item>
-			<ion-item
-				*ngFor="let s of filteredSections"
-				[color]="s.id === activeSectionId ? 'primary' : ''"
-				[button]="true"
-				(click)="selectSection(s.id)"
-			>
+			@for (s of filteredSections; track s) {
+			<ion-item [color]="s.id === activeSectionId ? 'primary' : ''" [button]="true" (click)="selectSection(s.id)">
 				<ion-icon slot="start" [name]="s.icon || 'cube-outline'" [color]="s.id === activeSectionId ? '' : 'medium'"></ion-icon>
 				<ion-label>{{ s.title | translate }}</ion-label>
 			</ion-item>
-			<ion-item *ngIf="!filteredSections.length" lines="none">
+			} @if (!filteredSections.length) {
+			<ion-item lines="none">
 				<ion-label color="medium">{{ 'No data' | translate }}</ion-label>
 			</ion-item>
+			}
 		</ion-list>
 	</ion-fab>
+	}
 
 	<app-page-title class="ion-padding safe-max-width" [pageConfig]="pageConfig"></app-page-title>
 
@@ -47,7 +42,8 @@
 						</ion-segment-button>
 					</ion-segment>
 				</div>
-				<div class="control-group" *ngIf="activeSectionId === 'app-toolbar'">
+				@if (activeSectionId === 'app-toolbar') {
+				<div class="control-group">
 					<span class="control-label">{{ 'Toolbar context' | translate }}</span>
 					<ion-segment [value]="toolbarContext" (ionChange)="setToolbarContext($event.detail.value)">
 						<ion-segment-button value="list">
@@ -58,7 +54,8 @@
 						</ion-segment-button>
 					</ion-segment>
 				</div>
-				<div class="control-group" *ngIf="activeSectionId === 'side-menu'">
+				} @if (activeSectionId === 'side-menu') {
+				<div class="control-group">
 					<span class="control-label">{{ 'Menu item state' | translate }}</span>
 					<ion-segment [value]="menuItemState" (ionChange)="setMenuItemState($event.detail.value)">
 						<ion-segment-button value="default">
@@ -69,28 +66,36 @@
 						</ion-segment-button>
 					</ion-segment>
 				</div>
+				}
 			</div>
 
-			<div class="canvas-heading" *ngIf="activeSection as sec">
+			@if (activeSection; as sec) {
+			<div class="canvas-heading">
 				<h2>{{ sec.title | translate }}</h2>
 			</div>
+			}
 
 			<!-- Foundations -->
-			<div class="canvas-section" *ngIf="activeSectionId === 'foundations'">
+			@if (activeSectionId === 'foundations') {
+			<div class="canvas-section">
 				<p class="section-hint">{{ 'CSS variables from the live theme.' | translate }}</p>
 				<div class="swatch-grid">
-					<div class="swatch" *ngFor="let c of colorTokens">
+					@for (c of colorTokens; track c) {
+					<div class="swatch">
 						<div class="swatch-chip" [style.background]="'var(' + c.varName + ')'"></div>
 						<div class="swatch-meta">
 							<strong>{{ c.name | translate }}</strong>
 							<code>{{ c.varName }}</code>
 						</div>
 					</div>
+					}
 				</div>
 			</div>
+			}
 
 			<!-- Toolbar Icon Buttons -->
-			<div class="canvas-section" *ngIf="activeSectionId === 'toolbar-icons'">
+			@if (activeSectionId === 'toolbar-icons') {
+			<div class="canvas-section">
 				<p class="section-hint">{{ 'Icon-only toolbar buttons, not text pills.' | translate }}</p>
 				<div>
 					<ion-toolbar class="demo-toolbar">
@@ -117,9 +122,11 @@
 					</ion-toolbar>
 				</div>
 			</div>
+			}
 
 			<!-- App Toolbar -->
-			<div class="canvas-section" *ngIf="activeSectionId === 'app-toolbar'">
+			@if (activeSectionId === 'app-toolbar') {
+			<div class="canvas-section">
 				<p class="section-hint">{{ 'Live app-toolbar — List vs Detail.' | translate }}</p>
 				<div class="toolbar-shell">
 					<ion-header>
@@ -127,9 +134,11 @@
 					</ion-header>
 				</div>
 			</div>
+			}
 
 			<!-- Side Menu -->
-			<div class="canvas-section" *ngIf="activeSectionId === 'side-menu'">
+			@if (activeSectionId === 'side-menu') {
+			<div class="canvas-section">
 				<p class="section-hint">{{ 'Side menu markup pattern from #app-menu.' | translate }}</p>
 				<div class="ui-kit-menu-demo" [style.width.px]="sizes.menuWidth">
 					<div class="app-logo-wrapper">
@@ -167,14 +176,18 @@
 					</div>
 				</div>
 			</div>
+			}
 
 			<!-- Page Title -->
-			<div class="canvas-section" *ngIf="activeSectionId === 'page-title'">
+			@if (activeSectionId === 'page-title') {
+			<div class="canvas-section">
 				<app-page-title class="ion-padding" [pageConfig]="pageConfig"></app-page-title>
 			</div>
+			}
 
 			<!-- Form controls -->
-			<div class="canvas-section" *ngIf="activeSectionId === 'form-controls'">
+			@if (activeSectionId === 'form-controls') {
+			<div class="canvas-section">
 				<p class="section-hint">{{ 'Form inputs with measured height and radius.' | translate }}</p>
 				<form [formGroup]="sampleForm" class="form-sample">
 					<ion-grid fixed>
@@ -192,9 +205,11 @@
 					</ion-grid>
 				</form>
 			</div>
+			}
 
 			<!-- Modal chrome — copy of currency-detail popup -->
-			<div class="canvas-section" *ngIf="activeSectionId === 'modal-chrome'">
+			@if (activeSectionId === 'modal-chrome') {
+			<div class="canvas-section">
 				<p class="section-hint">{{ 'Popup chrome from currency-detail.' | translate }}</p>
 				<div class="modal-chrome-demo">
 					<ion-header [translucent]="true" collapse="fade">
@@ -235,9 +250,11 @@
 					</ion-footer>
 				</div>
 			</div>
+			}
 
 			<!-- Data table sample -->
-			<div class="canvas-section" *ngIf="activeSectionId === 'data-table'">
+			@if (activeSectionId === 'data-table') {
+			<div class="canvas-section">
 				<p class="section-hint">{{ 'Static table styled like app list rows.' | translate }}</p>
 				<div class="table-sample">
 					<div class="table-header row">
@@ -246,17 +263,21 @@
 						<div class="col-name flex-break">{{ 'Name' | translate }}</div>
 						<div class="col-status">{{ 'Status' | translate }}</div>
 					</div>
-					<div class="table-row row" *ngFor="let r of tableRows">
+					@for (r of tableRows; track r) {
+					<div class="table-row row">
 						<div class="col-id">{{ r.Id }}</div>
 						<div class="col-code">{{ r.Code }}</div>
 						<div class="col-name flex-break">{{ r.Name }}</div>
 						<div class="col-status">{{ r.Status }}</div>
 					</div>
+					}
 				</div>
 			</div>
+			}
 
 			<!-- Layout shells -->
-			<div class="canvas-section" *ngIf="activeSectionId === 'layout-shells'">
+			@if (activeSectionId === 'layout-shells') {
+			<div class="canvas-section">
 				<div class="shells-row">
 					<div class="shell desktop-shell">
 						<div class="shell-label">{{ 'Desktop list shell' | translate }}</div>
@@ -272,7 +293,9 @@
 								<div class="shell-page">
 									<div class="shell-title-bar"></div>
 									<div class="shell-rows">
-										<div class="shell-row" *ngFor="let i of [1, 2, 3, 4]"></div>
+										@for (i of [1, 2, 3, 4]; track i) {
+										<div class="shell-row"></div>
+										}
 									</div>
 								</div>
 							</div>
@@ -285,13 +308,16 @@
 							<div class="shell-page">
 								<div class="shell-title-bar"></div>
 								<div class="shell-rows">
-									<div class="shell-row" *ngFor="let i of [1, 2, 3]"></div>
+									@for (i of [1, 2, 3]; track i) {
+									<div class="shell-row"></div>
+									}
 								</div>
 							</div>
 						</div>
 					</div>
 				</div>
 			</div>
+			}
 		</div>
 	</div>
 

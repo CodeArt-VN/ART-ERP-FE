@@ -1,30 +1,35 @@
 <!-- App Color -->
-<div class="ion-padding" *ngIf="segmentView == 's1'">
-	<div class="color-swatch-grid ion-text-center">
-		<button
-			type="button"
-			class="color-swatch"
-			*ngFor="let r of palette"
-			[class.no-color]="!r.Code"
-			[class.selected]="(!r.Code && !color) || (!!r.Code && color === r.Code)"
-			[attr.aria-label]="r.Name"
-			[style.background]="r.Code ? 'var(--ion-color-' + r.Code + ')' : 'transparent'"
-			(click)="onSelected(r)"
-		>
-			<ion-icon *ngIf="!r.Code" name="ban-outline" color="medium"></ion-icon>
-			<ion-icon
-				*ngIf="r.Code && color === r.Code"
-				name="checkmark"
-				[style.color]="'var(--ion-color-' + r.Code + '-contrast)'"
-			></ion-icon>
-		</button>
-	</div>
-</div>
-<!-- Palettes -->
-<div *ngIf="segmentView == 's2'">
-	<div>
-		<div>
-			<input type="color" value="#3880ff" />
+@if (segmentView == 's1') {
+	<div class="ion-padding">
+		<div class="color-swatch-grid ion-text-center">
+			@for (r of palette; track r) {
+				<button
+					type="button"
+					class="color-swatch"
+					[class.no-color]="!r.Code"
+					[class.selected]="(!r.Code && !color) || (!!r.Code && color === r.Code)"
+					[attr.aria-label]="r.Name"
+					[style.background]="r.Code ? 'var(--ion-color-' + r.Code + ')' : 'transparent'"
+					(click)="onSelected(r)"
+				>
+					@if (!r.Code) {
+						<ion-icon name="ban-outline" color="medium"></ion-icon>
+					}
+					@if (r.Code && color === r.Code) {
+						<ion-icon name="checkmark" [style.color]="'var(--ion-color-' + r.Code + '-contrast)'"></ion-icon>
+					}
+				</button>
+			}
 		</div>
 	</div>
-</div>
+}
+<!-- Palettes -->
+@if (segmentView == 's2') {
+	<div>
+		<div>
+			<div>
+				<input type="color" value="#3880ff" />
+			</div>
+		</div>
+	</div>
+}

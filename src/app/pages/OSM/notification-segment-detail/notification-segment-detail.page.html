@@ -3,7 +3,8 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
-	<div class="main-view" *ngIf="item && pageConfig.showSpinner==false">
+	@if (item && pageConfig.showSpinner==false) {
+	<div class="main-view">
 		<ion-grid fixed>
 			<form [formGroup]="formGroup">
 				<ion-row class="hr-group">
@@ -20,7 +21,6 @@
 				</ion-row>
 			</form>
 		</ion-grid>
-
 		<div class="row-full shadow full-screen">
 			<ion-toolbar color="primary">
 				<ion-segment scrollable="true" (ionChange)="segmentChanged($event)" [value]="segmentView">
@@ -32,8 +32,8 @@
 					</ion-segment-button>
 				</ion-segment>
 			</ion-toolbar>
-
-			<div class="ion-padding" *ngIf="segmentView == 's1'">
+			@if (segmentView == 's1') {
+			<div class="ion-padding">
 				<ion-grid fixed>
 					<form [formGroup]="formGroup">
 						<!-- Other information -->
@@ -60,7 +60,6 @@
 										(change)="changeSchema($event)"
 									></app-form-control>
 								</ng-container>
-
 								<app-form-control
 									[field]="{
 								id: 'Dimension',
@@ -73,21 +72,19 @@
 								form: $any(formGroup.controls._Config.get('TimeFrame')),
 							}"
 								></app-form-control>
-
+								@if (formGroup.controls._Config.get('TimeFrame')?.get('Dimension')?.value) {
 								<app-form-control
-									*ngIf="formGroup.controls._Config.get('TimeFrame')?.get('Dimension')?.value"
 									[field]="{
 								id: 'From',
 								secondaryId: 'To',
 								type: 'time-frame',
 								label: 'Time range',
 								form: $any(formGroup.controls._Config.get('TimeFrame')),
-								condition: formGroup.get('_Config')?.get('TimeFrame')?.get('Dimension')?.value,
+								condition: $safeNavigationMigration(formGroup.get('_Config')?.get('TimeFrame')?.get('Dimension')?.value),
 							}"
 								></app-form-control>
-
+								} @if (formGroup.controls._Config.get('TimeFrame')?.get('Dimension')?.value) {
 								<app-form-control
-									*ngIf="formGroup.controls._Config.get('TimeFrame')?.get('Dimension')?.value"
 									[field]="{
 								id: 'CompareTo',
 								type: 'date-compare-to',
@@ -95,14 +92,13 @@
 								form: $any(formGroup.controls._Config),
 							}"
 								></app-form-control>
-
+								}
 								<ng-container>
 									<div class="c-control">
 										<label class="c-label">{{ 'Time interval for the chart' | translate }}</label>
 										<span class="c-input btns">
 											<ion-button fill="clear" size="small" (click)="presentPopover($event, formGroup.controls._Config.get('Interval'), 'Interval')">
 												<ion-icon color="dark" slot="start" name="bar-chart-outline"></ion-icon>
-
 												{{ formGroup.controls._Config.get('Interval')?.get('Title')?.value ||
 												formGroup.controls._Config.get('Interval')?.get('Property')?.value }}
 												<ion-text color="dark">&nbsp; {{ 'by' | translate }} &nbsp;</ion-text>
@@ -111,74 +107,66 @@
 										</span>
 									</div>
 								</ng-container>
-
 								<ng-container>
 									<div class="c-control">
 										<label class="c-label">{{ 'Compare By' | translate }}</label>
 										<span class="c-input" style="flex-wrap: wrap; height: auto">
-											<ion-chip
-												color="blue"
-												*ngFor="let c of $any(formGroup.get('_Config').get('CompareBy')).controls"
-												style="height: auto; margin: 0; margin-right: 2px"
-											>
+											@for (c of $any(formGroup.get('_Config').get('CompareBy')).controls; track c) {
+											<ion-chip color="blue" style="height: auto; margin: 0; margin-right: 2px">
 												<ion-label (click)="presentPopover($event, c, 'CompareBy')">{{ c.get('Title')?.value || c.get('Property')?.value }}</ion-label>
 												<ion-icon name="close" (click)="removeForm($event, c, $any(formGroup.get('_Config').get('CompareBy')))"></ion-icon>
 											</ion-chip>
+											}
 											<ion-button fill="clear" size="small" (click)="addNewForm($event, 'CompareBy')"
 												><ion-icon name="add-circle-outline"></ion-icon
 											></ion-button>
 										</span>
 									</div>
 								</ng-container>
-
-								<ng-container >
+								<ng-container>
 									<div class="c-control">
 										<label class="c-label">{{ 'Measure By' | translate }}</label>
 										<span class="c-input" style="flex-wrap: wrap; height: auto">
-											<ion-chip
-												color="warning"
-												*ngFor="let c of $any(formGroup.get('_Config').get('MeasureBy')).controls"
-												style="height: auto; margin: 0; margin-right: 2px"
-											>
+											@for (c of $any(formGroup.get('_Config').get('MeasureBy')).controls; track c) {
+											<ion-chip color="warning" style="height: auto; margin: 0; margin-right: 2px">
 												<ion-label (click)="presentPopover($event, c, 'MeasureBy')">{{ c.get('Title')?.value || c.get('Property')?.value }}</ion-label>
 												<ion-icon name="close" (click)="removeForm($event, c, formGroup.controls._Config.get('MeasureBy'))"></ion-icon>
 											</ion-chip>
+											}
 											<ion-button fill="clear" size="small" (click)="addNewForm($event, 'MeasureBy')"
 												><ion-icon name="add-circle-outline"></ion-icon
 											></ion-button>
 										</span>
 									</div>
 								</ng-container>
-								<ng-container *ngIf="selectedSchema">
-									<div class="c-control">
-										<label class="c-label">{{ 'Query builder' | translate }}</label>
-										<!-- <span class="c-input" style="flex-wrap: wrap;height: auto;"></span> -->
-										<app-filter
-											[smallWidth]="true"
-											[item]="formGroup.controls._Config.get('Transform.Filter')?.value"
-											#appFilter
-											[schema]="selectedSchema"
-											(change)="appFilter.onFormSubmit($event)"
-											(submit)="setTransform($event)"
-										></app-filter>
-									</div>
-								</ng-container>
-
-
+								@if (selectedSchema) {
+								<div class="c-control">
+									<label class="c-label">{{ 'Query builder' | translate }}</label>
+									<!-- <span class="c-input" style="flex-wrap: wrap;height: auto;"></span> -->
+									<app-filter
+										[smallWidth]="true"
+										[item]="$safeNavigationMigration(formGroup.controls._Config.get('Transform.Filter')?.value)"
+										#appFilter
+										[schema]="selectedSchema"
+										(change)="appFilter.onFormSubmit($event)"
+										(submit)="setTransform($event)"
+									></app-filter>
+								</div>
+								}
 								<ion-popover class="w300" #popoverPub [isOpen]="isOpenPopover" (didDismiss)="dismissPopover()">
 									<ng-template>
 										<ion-content class="ion-padding">
-											<ng-container *ngIf="pickerGroupName == 'Interval'">
-												<app-form-control
-													[field]="{
+											@if (pickerGroupName == 'Interval') {
+											<app-form-control
+												[field]="{
 														id: 'Title',
 														label: 'Title',
 														type: 'text',
 														form: formPopover,
 													}"
-												></app-form-control>
-												<app-form-control
-													[field]="{
+											></app-form-control>
+											<app-form-control
+												[field]="{
 														id: 'Property',
 														label: 'Property',
 														type: 'ng-select',
@@ -187,9 +175,9 @@
 														bindLabel: 'Name',
 														form: formPopover,
 													}"
-												></app-form-control>
-												<app-form-control
-													[field]="{
+											></app-form-control>
+											<app-form-control
+												[field]="{
 														id: 'Type',
 														label: 'Type',
 														type: 'ng-select',
@@ -198,19 +186,18 @@
 														bindLabel: 'Name',
 														form: formPopover,
 													}"
-												></app-form-control>
-											</ng-container>
-											<ng-container *ngIf="pickerGroupName == 'CompareBy'">
-												<app-form-control
-													[field]="{
+											></app-form-control>
+											} @if (pickerGroupName == 'CompareBy') {
+											<app-form-control
+												[field]="{
 														id: 'Title',
 														label: 'Title',
 														type: 'text',
 														form: formPopover,
 													}"
-												></app-form-control>
-												<app-form-control
-													[field]="{
+											></app-form-control>
+											<app-form-control
+												[field]="{
 														id: 'Property',
 														label: 'Property',
 														type: 'ng-select',
@@ -219,19 +206,18 @@
 														bindLabel: 'Name',
 														form: formPopover,
 													}"
-												></app-form-control>
-											</ng-container>
-											<ng-container *ngIf="pickerGroupName == 'MeasureBy'">
-												<app-form-control
-													[field]="{
+											></app-form-control>
+											} @if (pickerGroupName == 'MeasureBy') {
+											<app-form-control
+												[field]="{
 														id: 'Title',
 														label: 'Title',
 														type: 'text',
 														form: formPopover,
 													}"
-												></app-form-control>
-												<app-form-control
-													[field]="{
+											></app-form-control>
+											<app-form-control
+												[field]="{
 														id: 'Property',
 														label: 'Property',
 														type: 'ng-select',
@@ -240,9 +226,9 @@
 														bindLabel: 'Name',
 														form: formPopover,
 													}"
-												></app-form-control>
-												<app-form-control
-													[field]="{
+											></app-form-control>
+											<app-form-control
+												[field]="{
 														id: 'Method',
 														label: 'Method',
 														type: 'ng-select',
@@ -251,60 +237,60 @@
 														bindLabel: 'Code',
 														form: formPopover,
 													}"
-												></app-form-control>
-											</ng-container>
-											<ng-container *ngIf="pickerGroupName == 'CompareTo'">
-												<app-form-control
-													[field]="{
+											></app-form-control>
+											} @if (pickerGroupName == 'CompareTo') {
+											<app-form-control
+												[field]="{
 														id: 'Type',
 														label: 'Type',
 														type: 'text',
 														form: formPopover,
 													}"
-												></app-form-control>
-												<app-form-control
-													[field]="{
+											></app-form-control>
+											<app-form-control
+												[field]="{
 														id: 'IsPastDate',
 														label: 'IsPastDate',
 														type: 'text',
 														form: formPopover,
 													}"
-												></app-form-control>
-												<app-form-control
-													[field]="{
+											></app-form-control>
+											<app-form-control
+												[field]="{
 														id: 'Period',
 														label: 'Period',
 														type: 'text',
 														form: formPopover,
 													}"
-												></app-form-control>
-												<app-form-control
-													[field]="{
+											></app-form-control>
+											<app-form-control
+												[field]="{
 														id: 'Amount',
 														label: 'Amount',
 														type: 'number',
 														form: formPopover,
 													}"
-												></app-form-control>
-											</ng-container>
-							
+											></app-form-control>
+											}
 											<ion-button size="small" expand="block" (click)="dismissPopover(true)">Apply</ion-button>
 										</ion-content>
 									</ng-template>
 								</ion-popover>
 							</ion-col>
-						</ion-row></form
-				></ion-grid>
-
+						</ion-row>
+					</form></ion-grid
+				>
 				<!-- <div class="ion-padding" slot="content" style="background: transparent"></div> -->
 			</div>
-
+			}
 			<!-- Order information -->
-			<div *ngIf="segmentView == 's2'">
+			@if (segmentView == 's2') {
+			<div>
 				<ion-grid fixed>
 					<form [formGroup]="formGroup">
 						<!-- Other information -->
-						<ion-row class="hr-group" *ngIf="item.Id">
+						@if (item.Id) {
+						<ion-row class="hr-group">
 							<ion-col size-xs="12" size-sm="12" size-md="12" size-lg="12" size-xl="3">
 								<ion-list-header class="ion-no-padding">
 									<ion-label color="primary">{{'Other information' | translate}}</ion-label>
@@ -323,10 +309,13 @@
 								<app-form-control [field]="{id: 'Remark', type: 'textarea', form: formGroup }" (change)="saveChange()"></app-form-control>
 							</ion-col>
 						</ion-row>
+						}
 					</form>
 				</ion-grid>
 			</div>
+			}
 		</div>
 	</div>
+	}
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

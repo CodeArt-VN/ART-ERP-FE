@@ -1,7 +1,7 @@
 import { HRM_StaffService } from 'src/app/pages/HRM/.services/hrm-staff.service';
 import { BI_SchemaService } from 'src/app/pages/BI/.services/bi-schema.service';
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ModalController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { HRM_UDFProvider } from 'src/app/services/static/services.service';
 import { environment } from 'src/environments/environment';
@@ -9,6 +9,7 @@ import { environment } from 'src/environments/environment';
 	selector: 'app-staff-advance-export-modal',
 	templateUrl: './staff-advance-export-modal.component.html',
 	styleUrls: ['./staff-advance-export-modal.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class StaffAdvanceExportModalComponent implements OnInit {

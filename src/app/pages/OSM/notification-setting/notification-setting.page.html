@@ -6,18 +6,22 @@
 
 	<div class="safe-max-width">
 		<ion-accordion-group [multiple]="true">
-			<ion-accordion *ngFor="let i of items"  [value]="i.Id">
+			@for (i of items; track i) {
+			<ion-accordion [value]="i.Id">
 				<ion-item slot="header" color="light">
 					<ion-label>{{i.Name}}</ion-label>
 				</ion-item>
 				<div class="ion-padding" slot="content">
 					<ion-list>
-						<ion-item *ngFor="let j of i.UserSubcriptionDetail">
+						@for (j of i.UserSubcriptionDetail; track j) {
+						<ion-item>
 							<ion-toggle [checked]="j.IsEnabled" (ionChange)="changeEnabled(j,$event)">{{j.Channel}}</ion-toggle>
 						</ion-item>
+						}
 					</ion-list>
 				</div>
 			</ion-accordion>
+			}
 		</ion-accordion-group>
 	</div>
 </ion-content>

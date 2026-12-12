@@ -1,10 +1,11 @@
-import { Component, Input } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { ModalController } from '@ionic/angular/lazy';
 import { PartnerProfileExtraAction } from './partner-profile.util';
 
 @Component({
 	selector: 'app-partner-profile-modal',
 	templateUrl: './partner-profile-modal.page.html',
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PartnerProfileModalPage {

@@ -1,5 +1,13 @@
-<ion-icon class="min-btn" *ngIf="!column.headerTemplate && column.property && filterValue && filterValue[column?.property]" name="search" color="danger"></ion-icon>
-<span *ngIf="!column.headerTemplate" (click)="onSort()" class="clickable">{{ name | translate }}</span>
-<ion-icon class="min-btn" *ngIf="!column.headerTemplate && column.property && sortOrder" [name]="sortOrder == 'ASC' ? 'arrow-down' : 'arrow-up'"></ion-icon>
+@if (!column.headerTemplate && column.property && filterValue && filterValue[column?.property]) {
+	<ion-icon class="min-btn" name="search" color="danger"></ion-icon>
+}
+@if (!column.headerTemplate) {
+	<span (click)="onSort()" class="clickable">{{ name | translate }}</span>
+}
+@if (!column.headerTemplate && column.property && sortOrder) {
+	<ion-icon class="min-btn" [name]="sortOrder == 'ASC' ? 'arrow-down' : 'arrow-up'"></ion-icon>
+}
 
-<ng-template *ngIf="column.headerTemplate" [ngTemplateOutlet]="column.headerTemplate" [ngTemplateOutletContext]="_column"></ng-template>
+@if (column.headerTemplate) {
+	<ng-template [ngTemplateOutlet]="column.headerTemplate" [ngTemplateOutletContext]="_column"></ng-template>
+}

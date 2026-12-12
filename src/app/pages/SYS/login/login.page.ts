@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { PageBase } from 'src/app/page-base';
-import { LoadingController, NavController } from '@ionic/angular';
+import { LoadingController, NavController } from '@ionic/angular/lazy';
 import { AuthenticationService } from '../../../services/auth/authentication.service';
 import { UserProfileService } from '../../../services/auth/user-profile.service';
 import { ExternalAuthService } from '../../../services/auth/external-auth.service';
@@ -22,6 +22,7 @@ var URLSearchParams: any;
 	selector: 'app-login',
 	templateUrl: './login.page.html',
 	styleUrls: ['./login.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class LoginPage extends PageBase {
@@ -51,7 +52,7 @@ export class LoginPage extends PageBase {
 		public route: ActivatedRoute,
 		public commonService: CommonService,
 		private router: Router,
-		private biometricAuth: BiometricAuthService,
+		private biometricAuth: BiometricAuthService
 	) {
 		super();
 
@@ -141,7 +142,6 @@ export class LoginPage extends PageBase {
 		void this.navigateAfterAuth();
 	}
 
-
 	async refreshBiometricOption() {
 		try {
 			this.biometricAvailable = await this.biometricAuth.canUseBiometricLogin();
@@ -181,13 +181,7 @@ export class LoginPage extends PageBase {
 			}
 
 			const label = await this.biometricAuth.biometryLabel();
-			await this.env.showPrompt(
-				{ code: 'Enable {type} for faster sign-in next time?', type: label },
-				null,
-				label,
-				'Enable',
-				'Not now',
-			);
+			await this.env.showPrompt({ code: 'Enable {type} for faster sign-in next time?', type: label }, null, label, 'Enable', 'Not now');
 
 			const ok = await this.biometricAuth.enable(username, password);
 			if (ok) {
@@ -269,7 +263,7 @@ export class LoginPage extends PageBase {
 
 				this.externalAuthService
 					.getLinkedProviders()
-					.then((data: [any]) => {
+					.then((data: any) => {
 						var it = data.filter((ite) => ite.Name == 'Facebook');
 						if (it.length) {
 							let ExternalLoginURL = environment.appDomain + it[0].Url;
@@ -294,7 +288,7 @@ export class LoginPage extends PageBase {
 
 				this.externalAuthService
 					.getLinkedProviders()
-					.then((data: [any]) => {
+					.then((data: any) => {
 						var it = data.filter((ite) => ite.Name == 'Google');
 						if (it.length) {
 							let ExternalLoginURL = environment.appDomain + it[0].Url;

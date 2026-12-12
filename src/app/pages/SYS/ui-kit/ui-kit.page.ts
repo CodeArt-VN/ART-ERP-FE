@@ -1,24 +1,18 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Location } from '@angular/common';
-import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
+import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular/lazy';
 
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
-import {
-	UI_KIT_MEASURED_SIZES,
-	UI_KIT_SECTIONS,
-	UiKitAppearance,
-	UiKitSection,
-	applyUiKitAppearance,
-	filterUiKitSections,
-} from './ui-kit.helper';
+import { UI_KIT_MEASURED_SIZES, UI_KIT_SECTIONS, UiKitAppearance, UiKitSection, applyUiKitAppearance, filterUiKitSections } from './ui-kit.helper';
 // UiKitSection used by activeSection getter
 
 @Component({
 	selector: 'app-ui-kit',
 	templateUrl: 'ui-kit.page.html',
 	styleUrls: ['ui-kit.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class UiKitPage extends PageBase implements OnDestroy {

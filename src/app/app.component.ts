@@ -1,8 +1,8 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router, NavigationEnd } from '@angular/router';
-import { ToastController } from '@ionic/angular';
-import { MenuController, ModalController, NavController, PopoverController, IonRouterOutlet } from '@ionic/angular';
+import { ToastController } from '@ionic/angular/lazy';
+import { MenuController, ModalController, NavController, PopoverController, IonRouterOutlet } from '@ionic/angular/lazy';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar } from '@capacitor/status-bar';
 import { ActionPerformed, PushNotifications, Token } from '@capacitor/push-notifications';
@@ -67,6 +67,7 @@ export interface ComponentUI {
 	selector: 'app-root',
 	templateUrl: 'app.component.html',
 	styleUrls: ['app.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class AppComponent implements OnInit {

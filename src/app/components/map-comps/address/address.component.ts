@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectorRef, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, LoadingController, NavController } from '@ionic/angular';
+import { AlertController, LoadingController, NavController } from '@ionic/angular/lazy';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import { PageBase } from 'src/app/page-base';
@@ -14,6 +14,7 @@ import { CRM_PartnerAddressProvider, LIST_AddressSubdivisionProvider } from 'src
 	selector: 'app-address',
 	templateUrl: './address.component.html',
 	styleUrls: ['./address.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class AddressComponent extends PageBase {

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { FormArray, ReactiveFormsModule } from '@angular/forms';
-import { IonicModule, ItemReorderEventDetail } from '@ionic/angular';
+import { IonicModule, ItemReorderEventDetail } from '@ionic/angular/lazy';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject, of } from 'rxjs';
 import { BIReport } from 'src/app/interfaces/options-interface';

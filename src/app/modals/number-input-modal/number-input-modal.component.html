@@ -10,7 +10,9 @@
 				[value]="displayed"
 				(input)="onUserInput($event)"
 			/>
-			<div class="message" *ngIf="message">{{ message }}</div>
+			@if (message) {
+				<div class="message">{{ message }}</div>
+			}
 		</div>
 
 		<div class="keypad">

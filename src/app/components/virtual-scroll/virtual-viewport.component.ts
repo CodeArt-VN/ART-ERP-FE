@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription, fromEvent } from 'rxjs';
 import { auditTime } from 'rxjs/operators';
 import { VirtualEngineItem, VirtualScrollEngine } from './virtual-scroll.engine';
@@ -34,6 +34,7 @@ type IonContentEl = HTMLElement & { getScrollElement?: () => Promise<HTMLElement
 	selector: 'app-virtual-viewport',
 	exportAs: 'virtualViewport',
 	templateUrl: './virtual-viewport.component.html',
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class VirtualViewportComponent<T = any> implements OnInit, AfterViewInit, OnChanges, OnDestroy {
@@ -587,9 +588,7 @@ export class VirtualViewportComponent<T = any> implements OnInit, AfterViewInit,
 			return;
 		}
 
-		const syncScrollEl =
-			(ionContent.shadowRoot?.querySelector('.inner-scroll') as HTMLElement | null) ||
-			(ionContent.querySelector('.inner-scroll') as HTMLElement | null);
+		const syncScrollEl = (ionContent.shadowRoot?.querySelector('.inner-scroll') as HTMLElement | null) || (ionContent.querySelector('.inner-scroll') as HTMLElement | null);
 
 		if (syncScrollEl) {
 			this.attachScroll(syncScrollEl);

@@ -4,7 +4,8 @@
 
 <ion-content [fullscreen]="true" appScrollbarTheme>
 	<div class="safe-max-width main-view">
-		<div class="one-col profile-hero" *ngIf="env.user">
+		@if (env.user) {
+		<div class="one-col profile-hero">
 			<div class="ion-text-center">
 				<ion-avatar class="avatar" slot="start">
 					<ion-img #img [src]="env.user.Avatar || 'assets/avartar-empty.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
@@ -14,42 +15,47 @@
 			</div>
 			<ion-button color="primary" class="logout shadow" (click)="logout()" expand="block">{{ 'Account sign - out' | translate }} </ion-button>
 		</div>
+		}
 
 		<div class="row-full shadow full-screen">
 			<div class="ion-padding profile-body">
 				<ion-grid fixed>
 					<!-- Face ID / biometrics -->
-					<ion-row class="hr-group" *ngIf="showBiometricSection">
+					@if (showBiometricSection) {
+					<ion-row class="hr-group">
 						<ion-col size="12" size-sm="12" size-md="4" size-xl="4">
 							<ion-list lines="none">
 								<ion-list-header class="ion-no-padding">
 									<ion-label color="primary">{{ biometricLabel | translate }}</ion-label>
 								</ion-list-header>
 								<ion-item class="ion-no-padding">
-									<ion-label color="medium" class="ion-text-wrap">
-										{{ 'Sign in with Face ID / Touch ID on this phone' | translate }}
-									</ion-label>
+									<ion-label color="medium" class="ion-text-wrap"> {{ 'Sign in with Face ID / Touch ID on this phone' | translate }} </ion-label>
 								</ion-item>
 							</ion-list>
 						</ion-col>
 						<ion-col size="12" size-sm size-md="8" size-xl="6">
-							<div class="c-control" *ngIf="biometricSupported && !biometricEnabled">
+							@if (biometricSupported && !biometricEnabled) {
+							<div class="c-control">
 								<p>{{ 'Not enabled on this device' | translate }}</p>
 								<ion-button size="small" color="primary" (click)="enableBiometricLogin()">
 									{{ 'Enable {{type}}' | translate: { type: (biometricLabel | translate) } }}
 								</ion-button>
 							</div>
-							<div class="c-control" *ngIf="biometricSupported && biometricEnabled">
+							} @if (biometricSupported && biometricEnabled) {
+							<div class="c-control">
 								<p>{{ 'Enabled on this device' | translate }}</p>
 								<ion-button size="small" color="danger" fill="outline" (click)="disableBiometricLogin()">
 									{{ 'Disable {{type}}' | translate: { type: (biometricLabel | translate) } }}
 								</ion-button>
 							</div>
-							<div class="c-control" *ngIf="!biometricSupported">
+							} @if (!biometricSupported) {
+							<div class="c-control">
 								<p>{{ biometricStatusMessage | translate: biometricStatusParams }}</p>
 							</div>
+							}
 						</ion-col>
 					</ion-row>
+					}
 
 					<!-- Change password -->
 					<form [formGroup]="ui.changePasswordForm">
@@ -81,37 +87,28 @@
 							<ion-col size="12" size-sm size-md="8" size-xl="6">
 								<div class="c-control">
 									<label class="c-label" for="oldPassword"
-										>{{ 'Input old password' | translate }}
-										<span
-											*ngIf="!ui.changePasswordForm.controls.oldPassword.valid && !ui.changePasswordForm.controls.oldPassword.pending && (ui.changePasswordForm.controls.oldPassword.dirty || ui.submitAttempt)"
-											ion-text
-											color="danger"
-											>(*)</span
-										>
+										>{{ 'Input old password' | translate }} @if (!ui.changePasswordForm.controls.oldPassword.valid &&
+										!ui.changePasswordForm.controls.oldPassword.pending && (ui.changePasswordForm.controls.oldPassword.dirty || ui.submitAttempt)) {
+										<span ion-text color="danger">(*)</span>
+										}
 									</label>
 									<input class="c-input" id="oldPassword" formControlName="oldPassword" [type]="ui.passwordViewType" />
 								</div>
 								<div class="c-control">
 									<label class="c-label" for="newPassword"
-										>{{ 'Enter password' | translate }}
-										<span
-											*ngIf="!ui.changePasswordForm.controls.newPassword.valid && !ui.changePasswordForm.controls.newPassword.pending && (ui.changePasswordForm.controls.newPassword.dirty || ui.submitAttempt)"
-											ion-text
-											color="danger"
-											>(*)</span
-										>
+										>{{ 'Enter password' | translate }} @if (!ui.changePasswordForm.controls.newPassword.valid &&
+										!ui.changePasswordForm.controls.newPassword.pending && (ui.changePasswordForm.controls.newPassword.dirty || ui.submitAttempt)) {
+										<span ion-text color="danger">(*)</span>
+										}
 									</label>
 									<input class="c-input" id="newPassword" formControlName="newPassword" [type]="ui.passwordViewType" />
 								</div>
 								<div class="c-control">
 									<label class="c-label" for="confirmPassword"
-										>{{ 'Confirm password' | translate }}
-										<span
-											*ngIf="!ui.changePasswordForm.controls.confirmPassword.valid && !ui.changePasswordForm.controls.confirmPassword.pending && (ui.changePasswordForm.controls.confirmPassword.dirty || ui.submitAttempt)"
-											ion-text
-											color="danger"
-											>(*)</span
-										>
+										>{{ 'Confirm password' | translate }} @if (!ui.changePasswordForm.controls.confirmPassword.valid &&
+										!ui.changePasswordForm.controls.confirmPassword.pending && (ui.changePasswordForm.controls.confirmPassword.dirty || ui.submitAttempt)) {
+										<span ion-text color="danger">(*)</span>
+										}
 									</label>
 									<input class="c-input" id="confirmPassword" formControlName="confirmPassword" [type]="ui.passwordViewType" />
 								</div>
@@ -139,7 +136,8 @@
 							</ion-list>
 						</ion-col>
 						<ion-col size="12" size-sm size-md="8" size-xl="6">
-							<ion-list lines="full" *ngIf="ui.userSetting && ui.userSetting.isLoaded">
+							@if (ui.userSetting && ui.userSetting.isLoaded) {
+							<ion-list lines="full">
 								<ion-item class="ion-no-padding">
 									<ion-label class="ion-text-wrap">
 										<ion-text color="dark">
@@ -151,7 +149,6 @@
 									</ion-label>
 									<ion-toggle (click)="updateUserSetting(ui.userSetting.IsCompactMenu)" slot="end" [checked]="ui.userSetting.IsCompactMenu.Value"> </ion-toggle>
 								</ion-item>
-
 								<ion-radio-group [value]="ui.userSetting.Theme.Value" (ionChange)="updateTheme($event); changeTheme()">
 									<ion-item>
 										<ion-icon color="primary" name="contrast" slot="start"></ion-icon>
@@ -167,6 +164,7 @@
 									</ion-item>
 								</ion-radio-group>
 							</ion-list>
+							}
 						</ion-col>
 					</ion-row>
 				</ion-grid>

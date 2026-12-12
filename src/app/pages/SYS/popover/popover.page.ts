@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { NavController, NavParams, PopoverController } from '@ionic/angular';
+import { NavController, NavParams, PopoverController } from '@ionic/angular/lazy';
 import { TranslateService } from '@ngx-translate/core';
 import { concat, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
@@ -13,6 +13,7 @@ import { HRM_StaffProvider } from 'src/app/services/static/services.service';
 	selector: 'app-popover',
 	templateUrl: './popover.page.html',
 	styleUrls: ['./popover.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PopoverPage {
@@ -51,7 +52,7 @@ export class PopoverPage {
 		public navCtrl: NavController,
 		public navParams: NavParams,
 		public popoverCtrl: PopoverController,
-		public translate: TranslateService,
+		public translate: TranslateService
 	) {
 		this.formGroup = this.formBuilder.group({
 			IDBranch: [''],
@@ -101,7 +102,7 @@ export class PopoverPage {
 				Name: translateResult,
 				IDParent: null,
 			});
-			rawBrandList.find(x => x.Code === 'Root').IDParent = 'Root';
+			rawBrandList.find((x) => x.Code === 'Root').IDParent = 'Root';
 			lib.buildFlatTree(rawBrandList, [], true).then((resp: any) => {
 				this.branchList = resp;
 			});

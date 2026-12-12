@@ -1,5 +1,5 @@
 import { CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { FilterConfig, Schema } from 'src/app/interfaces/options-interface';
 import { lib } from 'src/app/services/static/global-functions';
@@ -8,6 +8,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-filter',
 	templateUrl: './filter.component.html',
 	styleUrls: ['./filter.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class FilterComponent implements OnInit {

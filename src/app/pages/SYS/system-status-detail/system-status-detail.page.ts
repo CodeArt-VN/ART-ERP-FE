@@ -1,7 +1,7 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -12,6 +12,7 @@ import { SYS_StatusProvider } from 'src/app/services/static/services.service';
 	selector: 'app-system-status-detail',
 	templateUrl: './system-status-detail.page.html',
 	styleUrls: ['./system-status-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SystemStatusDetailPage extends PageBase {

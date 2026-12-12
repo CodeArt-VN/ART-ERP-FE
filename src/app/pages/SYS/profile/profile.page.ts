@@ -1,6 +1,6 @@
-import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { AlertController, LoadingController, NavController } from '@ionic/angular';
+import { AlertController, LoadingController, NavController } from '@ionic/angular/lazy';
 
 import { PageBase } from 'src/app/page-base';
 import { ACCOUNT_ApplicationUserProvider } from 'src/app/services/custom/custom.service';
@@ -29,6 +29,7 @@ interface ProfileUI {
 	selector: 'app-profile',
 	templateUrl: 'profile.page.html',
 	styleUrls: ['profile.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ProfilePage extends PageBase {
@@ -69,7 +70,7 @@ export class ProfilePage extends PageBase {
 		public alertCtrl: AlertController,
 		public loadingController: LoadingController,
 		public commonService: CommonService,
-		private biometricAuth: BiometricAuthService,
+		private biometricAuth: BiometricAuthService
 	) {
 		super();
 
@@ -204,7 +205,6 @@ export class ProfilePage extends PageBase {
 
 			this.ui.submitAttempt = false;
 			this.env.user.UserSetting = this.ui.userSetting;
-		
 		});
 	}
 
@@ -250,20 +250,13 @@ export class ProfilePage extends PageBase {
 		const label = this.biometricLabel;
 		let password: string;
 		try {
-			const data: any = await this.env.showPrompt(
-				{ code: 'Enter your password to enable {type} on this device', type: label },
-				null,
-				label,
-				'Enable',
-				'Cancel',
-				[
-					{
-						name: 'password',
-						type: 'password',
-						placeholder: 'Password',
-					},
-				],
-			);
+			const data: any = await this.env.showPrompt({ code: 'Enter your password to enable {type} on this device', type: label }, null, label, 'Enable', 'Cancel', [
+				{
+					name: 'password',
+					type: 'password',
+					placeholder: 'Password',
+				},
+			]);
 			password = (data?.password || '').trim();
 		} catch {
 			return;
@@ -296,13 +289,7 @@ export class ProfilePage extends PageBase {
 
 	async disableBiometricLogin() {
 		try {
-			await this.env.showPrompt(
-				{ code: 'Disable {type} sign-in on this device?', type: this.biometricLabel },
-				null,
-				this.biometricLabel,
-				'Disable',
-				'Cancel',
-			);
+			await this.env.showPrompt({ code: 'Disable {type} sign-in on this device?', type: this.biometricLabel }, null, this.biometricLabel, 'Disable', 'Cancel');
 		} catch {
 			return;
 		}

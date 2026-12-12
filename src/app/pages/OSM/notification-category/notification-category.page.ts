@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 
 import { SortConfig } from 'src/app/interfaces/options-interface';
 import { PageBase } from 'src/app/page-base';
@@ -12,6 +12,7 @@ import { NotificationCategoryDetailPage } from '../notification-category-detail/
 	selector: 'app-notification-category',
 	templateUrl: 'notification-category.page.html',
 	styleUrls: ['notification-category.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class NotificationCategoryPage extends PageBase {
@@ -58,5 +59,4 @@ export class NotificationCategoryPage extends PageBase {
 		};
 		this.showModal(newItem);
 	}
-
 }

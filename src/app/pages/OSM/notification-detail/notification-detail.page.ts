@@ -1,7 +1,7 @@
-import { Component, ChangeDetectorRef, ViewChildren, QueryList, ElementRef } from '@angular/core';
+import { Component, ChangeDetectorRef, ViewChildren, QueryList, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, Validators, FormControl, FormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { NavController, LoadingController, AlertController } from '@ionic/angular';
+import { NavController, LoadingController, AlertController } from '@ionic/angular/lazy';
 
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
@@ -16,6 +16,7 @@ declare var Quill: any;
 	selector: 'app-notification-detail',
 	templateUrl: './notification-detail.page.html',
 	styleUrls: ['./notification-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class NotificationDetailPage extends PageBase {
@@ -61,7 +62,7 @@ export class NotificationDetailPage extends PageBase {
 
 		this.formGroup = formBuilder.group({
 			IDBranch: [this.env.selectedBranch],
-			IDTemplate: ['',Validators.required],
+			IDTemplate: ['', Validators.required],
 			Id: new FormControl({ value: '', disabled: true }),
 			Code: [''],
 			Name: ['', Validators.required],
@@ -83,8 +84,8 @@ export class NotificationDetailPage extends PageBase {
 			Link: [''],
 			ClickAction: [''],
 			Group: [''],
-			Channel : ['',Validators.required],
-			Form : ['']
+			Channel: ['', Validators.required],
+			Form: [''],
 		});
 	}
 	segmentView = 's1';
@@ -93,7 +94,7 @@ export class NotificationDetailPage extends PageBase {
 	}
 
 	preLoadData(event?: any): void {
-		Promise.all([this.templateProvider.read(),this.env.getType('OSMChannel')]).then((values: any) => {
+		Promise.all([this.templateProvider.read(), this.env.getType('OSMChannel')]).then((values: any) => {
 			this.templateList = values[0].data;
 			this.channelList = values[1];
 			super.preLoadData(event);

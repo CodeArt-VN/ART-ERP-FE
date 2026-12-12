@@ -1,6 +1,6 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ModalController } from '@ionic/angular';
+import { ModalController } from '@ionic/angular/lazy';
 import { ReportDataConfig } from 'src/app/interfaces/options-interface';
 import { EnvService } from 'src/app/services/core/env.service';
 import { ReportService } from 'src/app/services/custom/report.service';
@@ -11,6 +11,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-advance-filter-modal',
 	templateUrl: './advance-filter-modal.component.html',
 	styleUrls: ['./advance-filter-modal.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class AdvanceFilterModalComponent implements OnInit {
@@ -75,10 +76,7 @@ export class AdvanceFilterModalComponent implements OnInit {
 		this.buildForm(this._AdvanceConfig);
 		if (!this.selectedSchema) {
 			this.env
-				.showLoading(
-					'Please wait for a few moments',
-					this.schemaService.getSchemaByCode({ Code: this._AdvanceConfig.Schema.Code, Type: this._AdvanceConfig.Schema.Type })
-				)
+				.showLoading('Please wait for a few moments', this.schemaService.getSchemaByCode({ Code: this._AdvanceConfig.Schema.Code, Type: this._AdvanceConfig.Schema.Type }))
 				.then((data: any) => {
 					if (data) {
 						this.selectedSchema = data;
@@ -177,7 +175,7 @@ export class AdvanceFilterModalComponent implements OnInit {
 				Value: [c.CompareTo?.Value],
 			}),
 			Interval: this.formBuilder.group({
-				Property: [c.Interval?.Property,Validators.required],
+				Property: [c.Interval?.Property, Validators.required],
 				Type: [c.Interval?.Type],
 				Title: [c.Interval?.Title],
 			}),
@@ -192,19 +190,19 @@ export class AdvanceFilterModalComponent implements OnInit {
 		});
 		let filter = c.Transform?.Filter;
 		if (filter) this.form.get('Transform.Filter').setValue(filter);
-		if(this.renderGroup){
-			if(this.renderGroup.Filter ){
-				this.renderGroup.Filter.forEach(i=>{
+		if (this.renderGroup) {
+			if (this.renderGroup.Filter) {
+				this.renderGroup.Filter.forEach((i) => {
 					this.renderGroup.Filter[i] = true;
-				})
+				});
 			}
-			
-			if(this.renderGroup.Select){
-					this.renderGroup.Select.forEach(i=>{
+
+			if (this.renderGroup.Select) {
+				this.renderGroup.Select.forEach((i) => {
 					this.renderGroup.Select[i] = true;
-				})
+				});
 			}
-		} 
+		}
 	}
 
 	setTransform(filter) {

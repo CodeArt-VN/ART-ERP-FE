@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Location } from '@angular/common';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -11,6 +11,7 @@ import { OSM_CategoryProvider, OSM_UserSubcriptionDetailProvider } from 'src/app
 	selector: 'app-notification-setting',
 	templateUrl: 'notification-setting.page.html',
 	styleUrls: ['notification-setting.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class NotificationSettingPage extends PageBase {
@@ -38,7 +39,7 @@ export class NotificationSettingPage extends PageBase {
 		console.log(this.items);
 	}
 
-	changeEnabled(item,event) {
+	changeEnabled(item, event) {
 		item.IsEnabled = event.detail.checked;
 		this.userSubcriptionDetailProvider.save(item).then((result) => {});
 	}

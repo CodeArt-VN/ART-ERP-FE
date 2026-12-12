@@ -1,7 +1,7 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -12,6 +12,7 @@ import { BI_SchemaService } from 'src/app/pages/BI/.services/bi-schema.service';
 	selector: 'app-integration-trigger-action-modal',
 	templateUrl: './integration-trigger-action-modal.page.html',
 	styleUrls: ['./integration-trigger-action-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class IntegrationTriggerActionModalPage extends PageBase {
@@ -97,11 +98,11 @@ export class IntegrationTriggerActionModalPage extends PageBase {
 						if (data.IDSchema) querySchema.Id = data.IDSchema;
 
 						this.schemaService.getSchemaWithProvider(querySchema).then((data: any) => {
-								if (data) {
-									this.schemaDetailDataSource = data.Fields;
-									if (this.varibles) this.patchFieldsValue();
-								}
-							});
+							if (data) {
+								this.schemaDetailDataSource = data.Fields;
+								if (this.varibles) this.patchFieldsValue();
+							}
+						});
 					}
 				});
 			}
@@ -264,7 +265,9 @@ export class IntegrationTriggerActionModalPage extends PageBase {
 				IDProvider: this.formGroup.get('IDProvider').value,
 			};
 			this.schemaDetailDataSource = [];
-			this.schemaService.getSchemaWithProvider(query).then((data: any) => {
+			this.schemaService
+				.getSchemaWithProvider(query)
+				.then((data: any) => {
 					if (data) {
 						this.schemaDetailDataSource = data.Fields;
 						this.clearTriggerActionMapping();

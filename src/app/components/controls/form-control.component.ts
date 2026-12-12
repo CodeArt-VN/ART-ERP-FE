@@ -1,4 +1,4 @@
-import { Component, ContentChild, EventEmitter, inject, Input, OnInit, Output, TemplateRef } from '@angular/core';
+import { Component, ContentChild, EventEmitter, inject, Input, OnInit, Output, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 import { InputControlField } from './controls.interface';
 import { FormGroup } from '@angular/forms';
 import { InputControlTempateDirective } from './input-control-template.directive';
@@ -7,6 +7,7 @@ import { HistoryService } from 'src/app/services/custom/history.service';
 @Component({
 	selector: 'app-form-control',
 	templateUrl: './form-control.component.html',
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class FormControlComponent implements OnInit {

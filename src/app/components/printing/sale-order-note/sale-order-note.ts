@@ -1,7 +1,7 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
+import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular/lazy';
 import QRCode from 'qrcode';
 
 import { PageBase } from 'src/app/page-base';
@@ -13,6 +13,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-so-note',
 	templateUrl: 'sale-order-note.html',
 	styleUrls: ['sale-order-note.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SaleOrderNoteComponent extends PageBase {

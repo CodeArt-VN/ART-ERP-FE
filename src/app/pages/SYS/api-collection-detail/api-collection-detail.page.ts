@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, ModalController, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -16,6 +16,7 @@ declare var ace: any;
 	selector: 'app-api-collection-detail',
 	templateUrl: './api-collection-detail.page.html',
 	styleUrls: ['./api-collection-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class APICollectionDetailPage extends PageBase {
@@ -548,7 +549,8 @@ export class APICollectionDetailPage extends PageBase {
 		let obj = {
 			ids: [this.item.Id],
 		};
-		this.pageProvider.exportJson(obj)
+		this.pageProvider
+			.exportJson(obj)
 			.then((response: any) => {
 				const blob = new Blob([JSON.stringify(response, null, 2)], {
 					type: 'application/json',
@@ -648,10 +650,7 @@ export class APICollectionDetailPage extends PageBase {
 	runRequest() {
 		this.env.getStorage('Variables').then((result) => {
 			this.env
-				.showLoading(
-					'Please wait for a few moments',
-					this.pageProvider.run({ Id: this.item.Id, Variables: result })
-				)
+				.showLoading('Please wait for a few moments', this.pageProvider.run({ Id: this.item.Id, Variables: result }))
 				.then((res: any) => {
 					this.env.showMessage('Running completed!', 'success');
 					this.env.setStorage('Variables', res.Variables);

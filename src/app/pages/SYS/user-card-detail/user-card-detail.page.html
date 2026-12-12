@@ -1,8 +1,10 @@
 <ion-header [translucent]="true">
 	<ion-toolbar>
-		<ion-buttons slot="start" *ngIf="!navParams?.data?.isModal">
+		@if (!navParams?.data?.isModal) {
+		<ion-buttons slot="start">
 			<ion-back-button defaultHref="/sys/user-card"></ion-back-button>
 		</ion-buttons>
+		}
 		<ion-title>{{ 'Other card' | translate }}</ion-title>
 		<ion-buttons slot="end">
 			<ion-button (click)="closeModal()" title="{{ 'Close' | translate }}">
@@ -22,9 +24,7 @@
 			</ion-avatar>
 			<ion-label class="ion-text-wrap">
 				<p>{{ 'Avatar helps you find the card faster' | translate }}</p>
-				<ion-button fill="outline" size="small" (click)="changeAvatar()">
-					{{ 'Change avatar' | translate }}
-				</ion-button>
+				<ion-button fill="outline" size="small" (click)="changeAvatar()"> {{ 'Change avatar' | translate }} </ion-button>
 			</ion-label>
 		</ion-item>
 
@@ -36,8 +36,14 @@
 					</ion-list-header>
 				</ion-col>
 				<ion-col size="12" size-sm size-xl="4">
-					<app-form-control [field]="{ id: 'CardType', label: 'Card type', type: 'ng-select', dataSource: cardTypeOptions, bindValue: 'value', bindLabel: 'label', form: formGroup }" (change)="formGroup.markAsDirty()"></app-form-control>
-					<app-form-control [field]="{ id: 'Title', label: 'Title', type: 'text', form: formGroup, placeholder: 'Enter title' }" (change)="formGroup.markAsDirty()"></app-form-control>
+					<app-form-control
+						[field]="{ id: 'CardType', label: 'Card type', type: 'ng-select', dataSource: cardTypeOptions, bindValue: 'value', bindLabel: 'label', form: formGroup }"
+						(change)="formGroup.markAsDirty()"
+					></app-form-control>
+					<app-form-control
+						[field]="{ id: 'Title', label: 'Title', type: 'text', form: formGroup, placeholder: 'Enter title' }"
+						(change)="formGroup.markAsDirty()"
+					></app-form-control>
 					<ion-item lines="none">
 						<ion-label position="stacked">{{ 'Attached image' | translate }}</ion-label>
 					</ion-item>
@@ -45,12 +51,24 @@
 						<ion-icon name="image-outline" slot="start"></ion-icon>
 						{{ 'Add image' | translate }}
 					</ion-button>
-					<app-form-control [field]="{ id: 'Description', label: 'Description', type: 'textarea', form: formGroup, placeholder: 'Enter description' }" (change)="formGroup.markAsDirty()"></app-form-control>
+					<app-form-control
+						[field]="{ id: 'Description', label: 'Description', type: 'textarea', form: formGroup, placeholder: 'Enter description' }"
+						(change)="formGroup.markAsDirty()"
+					></app-form-control>
 					<ion-item lines="none">
 						<ion-label position="stacked">{{ 'Card color' | translate }}</ion-label>
 					</ion-item>
 					<ion-buttons class="ion-margin-bottom color-picker">
-						<ion-button *ngFor="let c of cardColors" fill="solid" size="small" class="color-circle" [class.selected]="formGroup.get('Color').value === c.value" [style.--background]="c.hex" (click)="selectColor(c.value)"></ion-button>
+						@for (c of cardColors; track c) {
+						<ion-button
+							fill="solid"
+							size="small"
+							class="color-circle"
+							[class.selected]="formGroup.get('Color').value === c.value"
+							[style.--background]="c.hex"
+							(click)="selectColor(c.value)"
+						></ion-button>
+						}
 					</ion-buttons>
 				</ion-col>
 			</ion-row>
@@ -60,8 +78,6 @@
 
 <ion-footer>
 	<ion-toolbar>
-		<ion-button expand="block" (click)="saveChange()" [disabled]="!formGroup.dirty || submitAttempt">
-			{{ 'Save' | translate }}
-		</ion-button>
+		<ion-button expand="block" (click)="saveChange()" [disabled]="!formGroup.dirty || submitAttempt"> {{ 'Save' | translate }} </ion-button>
 	</ion-toolbar>
 </ion-footer>

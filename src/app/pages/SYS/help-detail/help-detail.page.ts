@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef, Input, Output, EventEmitter, ViewChildren, ElementRef, QueryList } from '@angular/core';
-import { NavController, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, Input, Output, EventEmitter, ViewChildren, ElementRef, QueryList, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -17,6 +17,7 @@ declare var Quill: any;
 	selector: 'app-help-detail',
 	templateUrl: './help-detail.page.html',
 	styleUrls: ['./help-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class HelpDetailComponent extends PageBase {

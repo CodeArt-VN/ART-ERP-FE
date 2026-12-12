@@ -6,7 +6,7 @@ export declare class NFCWeb extends WebPlugin {
     }>;
     startScan(_options?: StartScanOptions): Promise<void>;
     cancelScan(): Promise<void>;
-    writeNDEF<T extends PayloadType = number[]>(_options: NDEFWriteOptions<T>): Promise<void>;
+    writeNDEF<T extends PayloadType = number[]>(_options: NDEFWriteOptions<T>): Promise<never>;
     cancelWriteAndroid(): Promise<void>;
     getStatus(): Promise<{
         status: NfcStatus;

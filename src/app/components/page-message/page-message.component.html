@@ -1,26 +1,33 @@
-
-<div
-	class="message-container"
-	*ngIf="showSpinner || !itemsLength"
-	[ngStyle]="{'min-height': minHeight}"
->
-	<div *ngIf="showSpinner" class="page-loading">
-		<ion-spinner name="dots"></ion-spinner>
-	</div>
-	<div class="empty-message" *ngIf="!itemsLength && showSpinner == false">
-		<div class="icon" *ngIf="showImg">
-			<img appSvgImage style="width: 51vw; max-width: 300px" [src]="_imgSrc" />
-		</div>
-		<div class="message">
-			<div class="title" *ngIf="message">
-				{{ message | translate }}
+@if (showSpinner || !itemsLength) {
+	<div class="message-container" [ngStyle]="{ 'min-height': minHeight }">
+		@if (showSpinner) {
+			<div class="page-loading">
+				<ion-spinner name="dots"></ion-spinner>
 			</div>
-			<div class="detail">
-				<ion-text *ngIf="subMessage">
-					{{ subMessage | translate }}
-				</ion-text>
-				<ng-content></ng-content>
+		}
+		@if (!itemsLength && showSpinner == false) {
+			<div class="empty-message">
+				@if (showImg) {
+					<div class="icon">
+						<img appSvgImage style="width: 51vw; max-width: 300px" [src]="_imgSrc" />
+					</div>
+				}
+				<div class="message">
+					@if (message) {
+						<div class="title">
+							{{ message | translate }}
+						</div>
+					}
+					<div class="detail">
+						@if (subMessage) {
+							<ion-text>
+								{{ subMessage | translate }}
+							</ion-text>
+						}
+						<ng-content></ng-content>
+					</div>
+				</div>
 			</div>
-		</div>
+		}
 	</div>
-</div>
+}

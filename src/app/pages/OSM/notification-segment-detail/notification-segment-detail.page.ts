@@ -1,7 +1,7 @@
-import { Component, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, ChangeDetectorRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { NavController, LoadingController, AlertController } from '@ionic/angular';
+import { NavController, LoadingController, AlertController } from '@ionic/angular/lazy';
 
 import { ReportDataConfig } from 'src/app/interfaces/options-interface';
 import { PageBase } from 'src/app/page-base';
@@ -13,6 +13,7 @@ import { SYS_SchemaProvider, SYS_SegmentProvider } from 'src/app/services/static
 	selector: 'app-notification-segment-detail',
 	templateUrl: './notification-segment-detail.page.html',
 	styleUrls: ['./notification-segment-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class NotificationSegmentDetailPage extends PageBase {

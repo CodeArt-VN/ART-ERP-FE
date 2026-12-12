@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 
 import { Schema } from 'src/app/interfaces/options-interface';
 import { PageBase } from 'src/app/page-base';
@@ -11,6 +11,7 @@ import { BRA_BranchProvider, SYS_SchemaProvider, WMS_ZoneProvider } from 'src/ap
 	selector: 'app-schema',
 	templateUrl: 'schema.page.html',
 	styleUrls: ['schema.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SchemaPage extends PageBase {

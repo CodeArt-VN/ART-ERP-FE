@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { ActionSheetController, NavController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ActionSheetController, NavController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 
@@ -7,6 +7,7 @@ import { PageBase } from 'src/app/page-base';
 	selector: 'app-setting',
 	templateUrl: './setting.page.html',
 	styleUrls: ['./setting.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SettingPage extends PageBase {

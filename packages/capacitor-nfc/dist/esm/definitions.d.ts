@@ -29,7 +29,11 @@ export interface NFCPluginBasic {
     }>;
     startScan(options?: StartScanOptions): Promise<void>;
     cancelScan(): Promise<void>;
-    writeNDEF<T extends PayloadType = number[]>(options: NDEFWriteOptions<T>): Promise<void>;
+    /**
+     * Native may resolve with write metadata (iOS keeps the call open until the sheet finishes).
+     * Android usually resolves immediately and emits `nfcWriteSuccess` instead.
+     */
+    writeNDEF<T extends PayloadType = number[]>(options: NDEFWriteOptions<T>): Promise<NFCWriteResult | void>;
     cancelWriteAndroid(): Promise<void>;
     addListener(eventName: 'nfcTag', listenerFunc: (data: NDEFMessages) => void): Promise<PluginListenerHandle> & PluginListenerHandle;
     addListener(eventName: 'nfcWriteSuccess', listenerFunc: (data: NFCWriteResult) => void): Promise<PluginListenerHandle> & PluginListenerHandle;
@@ -83,7 +87,7 @@ export type NDEFMessagesTransformable = {
 };
 export type TagResultListenerFunc = (data: NDEFMessagesTransformable) => void;
 export interface NFCPlugin extends Omit<NFCPluginBasic, 'writeNDEF' | 'addListener'> {
-    writeNDEF: <T extends PayloadType = Uint8Array>(record?: NDEFWriteOptions<T>) => Promise<void>;
+    writeNDEF: <T extends PayloadType = Uint8Array>(record?: NDEFWriteOptions<T>) => Promise<NFCWriteResult | void>;
     wrapperListeners: TagResultListenerFunc[];
     onRead: (listenerFunc: TagResultListenerFunc) => () => void;
     onWrite: (listenerFunc: (data?: NFCWriteResult) => void) => () => void;

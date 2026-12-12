@@ -1,6 +1,6 @@
-import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, Input, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { ModalController } from '@ionic/angular';
+import { ModalController } from '@ionic/angular/lazy';
 import { CRM_ContactService } from 'src/app/pages/CRM/.services/contact.service';
 import { APPROVAL_RequestService } from 'src/app/pages/APPROVAL/.services/approval-request.service';
 import { PR_ProgramService } from 'src/app/pages/PR/.services/pr-program.service';
@@ -18,6 +18,7 @@ import QRCode from 'qrcode';
 	selector: 'app-payment-modal',
 	templateUrl: './payment-modal.component.html',
 	styleUrls: ['./payment-modal.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PaymentModalComponent implements OnInit {
@@ -132,7 +133,7 @@ export class PaymentModalComponent implements OnInit {
 
 	async back() {
 		if (this.formGroup.get('Type').value == 'Card' && this._defaultREFID) {
-			return this.step = 1;
+			return (this.step = 1);
 		}
 		if (!(await this.releasePendingGotitVouchers())) return;
 		this.step--;
@@ -156,7 +157,6 @@ export class PaymentModalComponent implements OnInit {
 			childList: true,
 			subtree: true,
 		});
-
 	}
 
 	/** Bill template uses `.payment-qr`; keep `.qr-section` as fallback for older templates. */
@@ -245,7 +245,6 @@ export class PaymentModalComponent implements OnInit {
 		const defaultBusinessPartnerId = Number(this.item.DefaultBusinessPartnerId) || 0;
 		this.isDefaultCustomer = defaultBusinessPartnerId && Number(this.item.IDCustomer) === defaultBusinessPartnerId;
 	}
-
 
 	private async loadPoint(contactId): Promise<boolean> {
 		this.item.Point = 0;
@@ -535,7 +534,7 @@ export class PaymentModalComponent implements OnInit {
 		this.formGroup.get('InputPoint').setValue(0);
 		if (type == 'Card' && this._defaultREFID) {
 			let e = this.edccList.find((d) => String(d.REF_ID) == String(this._defaultREFID));
-			if(!e) return this.env.showMessage('Payment terminal is not connected', 'warning');
+			if (!e) return this.env.showMessage('Payment terminal is not connected', 'warning');
 			return this.changeEDCC(e);
 		}
 		this.next();
@@ -646,9 +645,7 @@ export class PaymentModalComponent implements OnInit {
 				this.submitAttempt = false;
 				return;
 			}
-			const usedVouchers = new Map<string, any>(
-				(gotitRes.data || []).map((voucher): [string, any] => [String(voucher.code || '').trim(), voucher])
-			);
+			const usedVouchers = new Map<string, any>((gotitRes.data || []).map((voucher): [string, any] => [String(voucher.code || '').trim(), voucher]));
 
 			obj['PaymentDetails'] = (this.listVoucherUsed || [])
 				.filter((voucher) => usedVouchers.has(voucher.code))
@@ -662,8 +659,7 @@ export class PaymentModalComponent implements OnInit {
 				});
 
 			const hasInvalidPaymentDetail =
-				obj.PaymentDetails.length !== this.listVoucherUsed.length ||
-				obj.PaymentDetails.some((detail) => !detail.Code || !detail.IDProgram || Number(detail.Amount) <= 0);
+				obj.PaymentDetails.length !== this.listVoucherUsed.length || obj.PaymentDetails.some((detail) => !detail.Code || !detail.IDProgram || Number(detail.Amount) <= 0);
 			if (hasInvalidPaymentDetail) {
 				this.env.showMessage('GotIt voucher payment data is incomplete', 'danger');
 				this.submitAttempt = false;
@@ -684,12 +680,11 @@ export class PaymentModalComponent implements OnInit {
 				Type: 'LoyaltyPoint',
 				OriginalAmount: obj.Point,
 				Amount: obj.Point,
-			}
+			};
 			this.saleOrderDeductionProvider.save(deduction).then(async (res: any) => {
 				this.submitAttempt = false;
 			});
-		}
-		else {
+		} else {
 			this.incomingPaymentProvider
 				.save(obj)
 				.then(async (res: any) => {

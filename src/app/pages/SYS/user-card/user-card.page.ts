@@ -1,7 +1,6 @@
-import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonicModule, ModalController, NavController } from '@ionic/angular';
+import { IonicModule, ModalController, NavController } from '@ionic/angular/lazy';
 import { TranslateModule } from '@ngx-translate/core';
 import QRCode from 'qrcode';
 import { PageBase } from 'src/app/page-base';
@@ -18,7 +17,8 @@ type CardFilterMode = 'all' | 'profile' | 'other';
 	templateUrl: 'user-card.page.html',
 	styleUrls: ['user-card.page.scss'],
 	standalone: true,
-	imports: [CommonModule, FormsModule, IonicModule, TranslateModule, ShareModule],
+	changeDetection: ChangeDetectionStrategy.Eager,
+	imports: [FormsModule, IonicModule, TranslateModule, ShareModule],
 })
 export class UserCardPage extends PageBase {
 	filterMode: CardFilterMode = 'all';
@@ -30,7 +30,7 @@ export class UserCardPage extends PageBase {
 		// { id: 'mock-voucher', title: 'Mã giảm giá GEM', type: 'voucher', color: 'purple', icon: 'pricetag-outline', qrContent: 'GEM-2024-SALE20', remark: 'Giảm 20%' },
 		// { id: 'mock-voucher', title: 'Cashvoucher 500k', type: 'voucher', color: 'blue', icon: 'pricetag-outline', qrContent: 'GEM-2024-SALE20', remark: 'Giảm 20%' },
 		// { id: 'mock-insurance', title: 'Bảo hiểm xe máy', type: 'insurance', color: 'bluegreen', icon: 'shield-outline', qrContent: 'INS-MOTOR-001', remark: 'Bảo hiểm TNDS' },
-	]; 
+	];
 	cards: CardItem[] = [];
 
 	filteredCards: CardItem[] = [];
@@ -69,7 +69,7 @@ export class UserCardPage extends PageBase {
 			color: 'blue',
 			imageUrl: u.Avatar || 'assets/avartar-empty.jpg',
 			fullName: u.FullName || u.UserName || '',
-			email: u.Email || u.UserName || ''
+			email: u.Email || u.UserName || '',
 		};
 	}
 

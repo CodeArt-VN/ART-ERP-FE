@@ -1,9 +1,9 @@
 import { APP_BASE_HREF } from '@angular/common';
-import { HttpClient, provideHttpClient, withInterceptorsFromDi, withJsonpSupport } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptorsFromDi, withJsonpSupport, withXhr } from '@angular/common/http';
 import { APP_INITIALIZER, CUSTOM_ELEMENTS_SCHEMA, NgModule, isDevMode } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
-import { IonicModule } from '@ionic/angular';
+import { IonicModule } from '@ionic/angular/lazy';
 import { IonicStorageModule } from '@ionic/storage-angular';
 import { NgOptionHighlightDirective } from '@ng-select/ng-option-highlight';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -49,8 +49,6 @@ export function createTranslateLoader(http: HttpClient, storage: CacheManagement
 	return new DynamicTranslateLoaderService(http, storage);
 }
 
-
-
 @NgModule({
 	schemas: [CUSTOM_ELEMENTS_SCHEMA],
 	declarations: [
@@ -79,7 +77,7 @@ export function createTranslateLoader(http: HttpClient, storage: CacheManagement
 		NfcQrcodeScannerModalComponent,
 		BillPreviewComponent,
 		AdvanceFilterModalComponent,
-		StaffAdvanceExportModalComponent
+		StaffAdvanceExportModalComponent,
 	],
 	exports: [],
 	bootstrap: [AppComponent],
@@ -126,8 +124,8 @@ export function createTranslateLoader(http: HttpClient, storage: CacheManagement
 		//{ provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
 		//{ provide: LocationStrategy, useClass: HashLocationStrategy },
 		{ provide: APP_BASE_HREF, useValue: `/` },
-		provideHttpClient(withInterceptorsFromDi(), withJsonpSupport()),
-		
+		provideHttpClient(withXhr(), withInterceptorsFromDi(), withJsonpSupport()),
+
 		// // APP_INITIALIZER - Initialize storage first
 		// {
 		// 	provide: APP_INITIALIZER,
@@ -135,7 +133,7 @@ export function createTranslateLoader(http: HttpClient, storage: CacheManagement
 		// 	deps: [StorageService],
 		// 	multi: true
 		// },
-		
+
 		// APP_INITIALIZER - Then initialize environment
 		// {
 		// 	provide: APP_INITIALIZER,

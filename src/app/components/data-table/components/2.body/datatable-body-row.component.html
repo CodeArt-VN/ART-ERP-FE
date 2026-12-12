@@ -1,13 +1,14 @@
-<datatable-body-cell
-	class="cell"
-	[class]="column.class"
-	[ngClass]="{ 'col-checkbox': column.checkbox, 'col-sticky': column.sticky }"
-	[column]="column"
-	[row]="row"
-	[rowIndex]="rowIndex"
-	[isSelected]="isSelected"
-	[editable]="editable"
-	(activate)="onActivate($event, idx)"
-	(cellChange)="onCellChange($event)"
-	*ngFor="let column of columns; let idx = index"
-></datatable-body-cell>
+@for (column of columns; track column; let idx = $index) {
+	<datatable-body-cell
+		class="cell"
+		[class]="column.class"
+		[ngClass]="{ 'col-checkbox': column.checkbox, 'col-sticky': column.sticky }"
+		[column]="column"
+		[row]="row"
+		[rowIndex]="rowIndex"
+		[isSelected]="isSelected"
+		[editable]="editable"
+		(activate)="onActivate($event, idx)"
+		(cellChange)="onCellChange($event)"
+	></datatable-body-cell>
+}

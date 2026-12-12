@@ -1,39 +1,40 @@
-<ng-container *ngFor="let column of columns">
-	<datatable-header-cell
-		*ngIf="!isFilter"
-		class="cell"
-		[class]="column.class"
-		[ngClass]="{
-			'col-checkbox': column.checkbox,
-			'col-sticky': column.sticky,
-		}"
-		[column]="column"
-		[filterValue]="_filterValue"
-		[sortOrder]="getSortOrder(column)"
-		(sort)="onSort($event)"
-	></datatable-header-cell>
-
-	<datatable-filter-cell
-		*ngIf="isFilter"
-		[field]="{
-			form: column.filterControlType == 'time-frame' ? formGroup.controls[column.property + 'TimeFrame'] : formGroup,
-			type: column.filterControlType,
-			id: column.filterControlType == 'time-frame' ? 'From' : column.property,
-			secondaryId: column.filterControlType == 'time-frame' ? 'To' : null,
-			placeholder: column.name,
-			dataSource: column.filterDataSource,
-			bindValue: column.filterBindValue,
-			bindLabel: column.filterBindLabel,
-			noCheckDirty: true,
-		}"
-		class="cell"
-		[class]="column.class"
-		[ngClass]="{
-			'col-checkbox': column.checkbox,
-			'col-sticky': column.sticky,
-		}"
-		[column]="column"
-		(filterInputChange)="onFilterInputChange($event)"
-		(filterFieldReset)="onFilterFieldReset()"
-	></datatable-filter-cell>
-</ng-container>
+@for (column of columns; track column) {
+	@if (!isFilter) {
+		<datatable-header-cell
+			class="cell"
+			[class]="column.class"
+			[ngClass]="{
+				'col-checkbox': column.checkbox,
+				'col-sticky': column.sticky,
+			}"
+			[column]="column"
+			[filterValue]="_filterValue"
+			[sortOrder]="getSortOrder(column)"
+			(sort)="onSort($event)"
+		></datatable-header-cell>
+	}
+	@if (isFilter) {
+		<datatable-filter-cell
+			[field]="{
+				form: column.filterControlType == 'time-frame' ? formGroup.controls[column.property + 'TimeFrame'] : formGroup,
+				type: column.filterControlType,
+				id: column.filterControlType == 'time-frame' ? 'From' : column.property,
+				secondaryId: column.filterControlType == 'time-frame' ? 'To' : null,
+				placeholder: column.name,
+				dataSource: column.filterDataSource,
+				bindValue: column.filterBindValue,
+				bindLabel: column.filterBindLabel,
+				noCheckDirty: true,
+			}"
+			class="cell"
+			[class]="column.class"
+			[ngClass]="{
+				'col-checkbox': column.checkbox,
+				'col-sticky': column.sticky,
+			}"
+			[column]="column"
+			(filterInputChange)="onFilterInputChange($event)"
+			(filterFieldReset)="onFilterFieldReset()"
+		></datatable-filter-cell>
+	}
+}

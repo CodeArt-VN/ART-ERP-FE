@@ -23,43 +23,61 @@
 			<div class="scan-visual">
 				<div class="scan-ring" [class.is-active]="!errorMessage && !result && !wasCancelled"></div>
 				<div class="scan-icon">
-					<ion-spinner *ngIf="isLoading" name="crescent"></ion-spinner>
-					<ion-icon *ngIf="!isLoading" [name]="statusIcon"></ion-icon>
+					@if (isLoading) {
+						<ion-spinner name="crescent"></ion-spinner>
+					}
+					@if (!isLoading) {
+						<ion-icon [name]="statusIcon"></ion-icon>
+					}
 				</div>
 			</div>
 
 			<div class="scan-copy">
 				<h2>{{ statusTitle | translate }}</h2>
-				<p *ngIf="errorMessage" class="scan-message error">{{ errorMessage | translate }}</p>
-				<p *ngIf="errorDetail" class="scan-message error detail">{{ errorDetail }}</p>
-				<p *ngIf="!errorMessage && statusMessage" class="scan-message">{{ statusMessage | translate }}</p>
+				@if (errorMessage) {
+					<p class="scan-message error">{{ errorMessage | translate }}</p>
+				}
+				@if (errorDetail) {
+					<p class="scan-message error detail">{{ errorDetail }}</p>
+				}
+				@if (!errorMessage && statusMessage) {
+					<p class="scan-message">{{ statusMessage | translate }}</p>
+				}
 			</div>
 
-			<div class="scan-preview" *ngIf="scanPreview">
-				<span class="preview-label">{{ (isMode('QR') ? 'Scanned content' : 'Card content') | translate }}</span>
-				<code>{{ scanPreview }}</code>
-				<div class="preview-actions">
-					<ion-button size="small" fill="outline" color="medium" (click)="copyScannedContent()">
-						<ion-icon slot="start" name="copy-outline"></ion-icon>
-						{{ 'Copy' | translate }}
-					</ion-button>
+			@if (scanPreview) {
+				<div class="scan-preview">
+					<span class="preview-label">{{ (isMode('QR') ? 'Scanned content' : 'Card content') | translate }}</span>
+					<code>{{ scanPreview }}</code>
+					<div class="preview-actions">
+						<ion-button size="small" fill="outline" color="medium" (click)="copyScannedContent()">
+							<ion-icon slot="start" name="copy-outline"></ion-icon>
+							{{ 'Copy' | translate }}
+						</ion-button>
+					</div>
 				</div>
-			</div>
+			}
 
-			<div class="scan-preview secondary" *ngIf="parsedIdbp">
-				<span class="preview-label">{{ 'Parsed IDBP' | translate }}</span>
-				<code>{{ parsedIdbp }}</code>
-			</div>
+			@if (parsedIdbp) {
+				<div class="scan-preview secondary">
+					<span class="preview-label">{{ 'Parsed IDBP' | translate }}</span>
+					<code>{{ parsedIdbp }}</code>
+				</div>
+			}
 
-			<div class="scan-preview secondary" *ngIf="lastTagUid">
-				<span class="preview-label">{{ 'Tag UID' | translate }} / MemberCard.Code</span>
-				<code>{{ lastTagUid }}</code>
-			</div>
+			@if (lastTagUid) {
+				<div class="scan-preview secondary">
+					<span class="preview-label">{{ 'Tag UID' | translate }} / MemberCard.Code</span>
+					<code>{{ lastTagUid }}</code>
+				</div>
+			}
 
-			<div class="scan-preview secondary" *ngIf="foundContactPreview">
-				<span class="preview-label">{{ 'API contact' | translate }}</span>
-				<code>{{ foundContactPreview }}</code>
-			</div>
+			@if (foundContactPreview) {
+				<div class="scan-preview secondary">
+					<span class="preview-label">{{ 'API contact' | translate }}</span>
+					<code>{{ foundContactPreview }}</code>
+				</div>
+			}
 		</div>
 	</div>
 </div>
@@ -67,23 +85,14 @@
 <ion-footer [translucent]="true" collapse="fade">
 	<ion-toolbar>
 		<div slot="end" class="footer-actions" [class.single-mode]="!canShowQrButton">
-			<ion-button
-				[fill]="isMode('NFC') ? 'solid' : 'outline'"
-				[strong]="isMode('NFC')"
-				color="primary"
-				(click)="changeMode('NFC')"
-			>
+			<ion-button [fill]="isMode('NFC') ? 'solid' : 'outline'" [strong]="isMode('NFC')" color="primary" (click)="changeMode('NFC')">
 				{{ 'Scan card' | translate }}
 			</ion-button>
-			<ion-button
-				*ngIf="canShowQrButton"
-				[fill]="isMode('QR') ? 'solid' : 'outline'"
-				[strong]="isMode('QR')"
-				color="primary"
-				(click)="changeMode('QR')"
-			>
-				{{ 'Scan QR code' | translate }}
-			</ion-button>
+			@if (canShowQrButton) {
+				<ion-button [fill]="isMode('QR') ? 'solid' : 'outline'" [strong]="isMode('QR')" color="primary" (click)="changeMode('QR')">
+					{{ 'Scan QR code' | translate }}
+				</ion-button>
+			}
 		</div>
 	</ion-toolbar>
 </ion-footer>

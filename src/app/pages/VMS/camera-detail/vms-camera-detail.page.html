@@ -4,9 +4,9 @@
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
 	<div id="vms-camera-detail-page" style="position: absolute; z-index: 30005"></div>
-	<div class="main-view" *ngIf="item && pageConfig.showSpinner == false">
+	@if (item && pageConfig.showSpinner == false) {
+	<div class="main-view">
 		<app-page-title class="ion-padding safe-max-width" [pageConfig]="pageConfig"></app-page-title>
-
 		<ion-grid fixed>
 			<form [formGroup]="formGroup">
 				<ion-row class="hr-group">
@@ -17,8 +17,8 @@
 					</ion-col>
 					<ion-col size="12" size-sm size-xl="4">
 						<app-form-control [field]="{ id: 'Id', label: 'Id', type: 'number', form: formGroup }"></app-form-control>
+						@if (!item?.IDNvr) {
 						<app-form-control
-							*ngIf="!item?.IDNvr"
 							(change)="saveChange()"
 							[field]="{
 								branchConfig: { selectedBranch: env.selectedBranch },
@@ -32,6 +32,7 @@
 								appendTo: '#vms-camera-detail-page'
 							}"
 						></app-form-control>
+						}
 						<app-form-control [field]="{ id: 'Code', label: 'Code', type: 'text', form: formGroup }" (change)="saveChange()"></app-form-control>
 						<app-form-control [field]="{ id: 'Name', label: 'Name', type: 'text', form: formGroup }" (change)="saveChange()"></app-form-control>
 						<app-form-control
@@ -57,7 +58,6 @@
 						<app-form-control [field]="{ id: 'AiEnabled', label: 'AI enabled', type: 'checkbox', form: formGroup }" (change)="saveChange()"></app-form-control>
 					</ion-col>
 				</ion-row>
-
 				<ion-row class="hr-group">
 					<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 						<ion-list-header class="ion-no-padding">
@@ -67,37 +67,29 @@
 					<ion-col size="12" size-sm size-xl="8">
 						<app-form-control [field]="{ id: 'RtspMain', label: 'RTSP main', type: 'text', form: formGroup }" (change)="saveChange()"></app-form-control>
 						<app-form-control [field]="{ id: 'RtspSub', label: 'RTSP sub (LAN)', type: 'text', form: formGroup }" (change)="saveChange()"></app-form-control>
-						<p class="ion-padding-start" style="opacity: 0.7; font-size: 12px">{{ 'Edge prefers RtspSub when available, otherwise RtspMain. Web live view uses the NVR Host/Port.' | translate }}</p>
+						<p class="ion-padding-start" style="opacity: 0.7; font-size: 12px">
+							{{ 'Edge prefers RtspSub when available, otherwise RtspMain. Web live view uses the NVR Host/Port.' | translate }}
+						</p>
 						<app-form-control [field]="{ id: 'RoiJson', label: 'ROI JSON', type: 'textarea', form: formGroup }" (change)="saveChange()"></app-form-control>
 					</ion-col>
 				</ion-row>
-
-				<ion-row class="hr-group" *ngIf="item.Id">
+				@if (item.Id) {
+				<ion-row class="hr-group">
 					<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 						<ion-list-header class="ion-no-padding">
 							<ion-label color="primary">{{ 'Permissions' | translate }}</ion-label>
 						</ion-list-header>
 					</ion-col>
 					<ion-col size="12" size-sm size-xl="8">
-						<app-data-table
-							class="box-shadow responsive"
-							[rows]="permissions"
-							[trackBy]="'Id'"
-							[showSpinner]="false"
-							[isQueryLocalOnly]="true"
-							[virtualScroll]="false"
-						>
-							<datatable-empty-message
-								message="No permissions"
-								subMessage="Please click add new to start..."
-								[showImg]="false"
-								minHeight="125px"
-							>
+						<app-data-table class="box-shadow responsive" [rows]="permissions" [trackBy]="'Id'" [showSpinner]="false" [isQueryLocalOnly]="true" [virtualScroll]="false">
+							<datatable-empty-message message="No permissions" subMessage="Please click add new to start..." [showImg]="false" minHeight="125px">
 								<ng-template datatable-empty-message-template>
-									<ion-button *ngIf="canManagePermission" size="small" type="button" (click)="addPermission()">
+									@if (canManagePermission) {
+									<ion-button size="small" type="button" (click)="addPermission()">
 										<ion-icon slot="start" name="add-circle-outline"></ion-icon>
 										{{ 'Add permission' | translate }}
 									</ion-button>
+									}
 								</ng-template>
 							</datatable-empty-message>
 							<datatable-column class="col-code" name="Type" property="SubjectType"></datatable-column>
@@ -105,16 +97,18 @@
 							<datatable-column class="col-status" name="View" property="CanView"></datatable-column>
 							<datatable-column class="col-status" name="Manage" property="CanManage"></datatable-column>
 						</app-data-table>
-						<div class="table-actions" *ngIf="canManagePermission && permissions?.length">
+						@if (canManagePermission && permissions?.length) {
+						<div class="table-actions">
 							<ion-button fill="clear" size="small" type="button" (click)="addPermission()">
 								<ion-icon slot="start" name="add-outline"></ion-icon>
 								{{ 'Add permission' | translate }}
 							</ion-button>
 						</div>
+						}
 					</ion-col>
 				</ion-row>
-
-				<ion-row class="hr-group" *ngIf="item.Id">
+				} @if (item.Id) {
+				<ion-row class="hr-group">
 					<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 						<ion-list-header class="ion-no-padding">
 							<ion-label color="primary">{{ 'Other information' | translate }}</ion-label>
@@ -127,14 +121,14 @@
 						<app-form-control [field]="{ id: 'ModifiedDate', type: 'span-datetime', label: 'Last modified date', form: formGroup }"></app-form-control>
 					</ion-col>
 					<ion-col size="12" size-sm size-xl="4">
-						<app-form-control
-							[field]="{ id: 'IDBranch', type: 'branch-breadcrumbs', label: 'Branch', form: formGroup, dataSource: env.branchList }"
-						></app-form-control>
+						<app-form-control [field]="{ id: 'IDBranch', type: 'branch-breadcrumbs', label: 'Branch', form: formGroup, dataSource: env.branchList }"></app-form-control>
 						<app-form-control [field]="{ id: 'Remark', label: 'Remark', type: 'textarea', form: formGroup }" (change)="saveChange()"></app-form-control>
 					</ion-col>
 				</ion-row>
+				}
 			</form>
 		</ion-grid>
 	</div>
+	}
 	<app-page-message [itemsLength]="item ? 1 : 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

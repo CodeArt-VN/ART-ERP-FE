@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, LoadingController, NavController } from '@ionic/angular';
+import { AlertController, LoadingController, NavController } from '@ionic/angular/lazy';
 import { firstValueFrom } from 'rxjs';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -34,6 +34,7 @@ import { VMS_AVATAR_FALLBACK, vmsApplyAvatarFallback } from '../vms-image.util';
 	selector: 'app-vms-person-detail',
 	templateUrl: './vms-person-detail.page.html',
 	styleUrls: ['./vms-person-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class VmsPersonDetailPage extends PageBase {
@@ -176,9 +177,7 @@ export class VmsPersonDetailPage extends PageBase {
 		}
 		const label = personDisplayName(this.item) || personId;
 		this.env
-			.actionConfirm('delete', 1, label, this.pageConfig.pageTitle, () =>
-				firstValueFrom(this.vmsApi.deletePerson({ person_ids: [personId] }))
-			)
+			.actionConfirm('delete', 1, label, this.pageConfig.pageTitle, () => firstValueFrom(this.vmsApi.deletePerson({ person_ids: [personId] })))
 			.then(() => {
 				this.env.showMessage('DELETE_RESULT_SUCCESS', 'success');
 				this.env.publishEvent({
@@ -321,9 +320,7 @@ export class VmsPersonDetailPage extends PageBase {
 			const rs: any = await firstValueFrom(this.vmsApi.listPersonVisits(this.item.Id, this.visitsSkip, this.visitsTake));
 			const page = personVisitsPage(rs);
 			if (reset || !this.visits.length) {
-				this.visitStats = visitPeriodCounts(
-					rs?.VisitStats || rs?.visitStats || this.item?.VisitStats || this.item?.visitStats
-				);
+				this.visitStats = visitPeriodCounts(rs?.VisitStats || rs?.visitStats || this.item?.VisitStats || this.item?.visitStats);
 			}
 			this.visitsTotal = page.total;
 			this.visits = reset ? page.data : [...this.visits, ...page.data];
@@ -536,9 +533,7 @@ export class VmsPersonDetailPage extends PageBase {
 				return;
 			}
 
-			const contact = ev?.Id
-				? ev
-				: this._contactDataSource.selected?.find((c) => c.Id === contactId) || { Id: contactId };
+			const contact = ev?.Id ? ev : this._contactDataSource.selected?.find((c) => c.Id === contactId) || { Id: contactId };
 			const eventId = String(this.item?.LatestEventId || '').trim();
 			if (!eventId) {
 				this.env.showMessage('No event to assign BP for this person', 'warning');
@@ -559,15 +554,11 @@ export class VmsPersonDetailPage extends PageBase {
 
 			const survivorId = Number(rs.id) || 0;
 			const mergedAway =
-				rs.merged === true ||
-				(!!rs.personId && !!prevPersonId && rs.personId !== prevPersonId) ||
-				(survivorId > 0 && prevNumericId > 0 && survivorId !== prevNumericId);
+				rs.merged === true || (!!rs.personId && !!prevPersonId && rs.personId !== prevPersonId) || (survivorId > 0 && prevNumericId > 0 && survivorId !== prevNumericId);
 
 			if (rs.edgeError) {
 				this.env.showMessage(
-					mergedAway
-						? 'Merged into {{name}}. Edge has not enrolled yet: {{error}}'
-						: 'Assigned {{name}}. Edge has not enrolled yet: {{error}}',
+					mergedAway ? 'Merged into {{name}}. Edge has not enrolled yet: {{error}}' : 'Assigned {{name}}. Edge has not enrolled yet: {{error}}',
 					'warning',
 					{ name: rs.displayName, error: rs.edgeError }
 				);

@@ -94,6 +94,7 @@ ios/**/*
 !ios/App/
 !ios/App/App/
 !ios/App/App/Info.plist
+!ios/App/App/App.entitlements
 
 
 

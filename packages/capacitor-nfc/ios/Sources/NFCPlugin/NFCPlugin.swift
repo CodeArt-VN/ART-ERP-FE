@@ -11,7 +11,8 @@ public class NFCPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "cancelWriteAndroid", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "startScan", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cancelScan", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "writeNDEF", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "writeNDEF", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getStatus", returnType: CAPPluginReturnPromise)
     ]
 
     private let reader = NFCReader()
@@ -20,6 +21,11 @@ public class NFCPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func isSupported(_ call: CAPPluginCall) {
         call.resolve(["supported": NFCNDEFReaderSession.readingAvailable])
+    }
+
+    @objc func getStatus(_ call: CAPPluginCall) {
+        let status = NFCNDEFReaderSession.readingAvailable ? "ENABLED" : "NOT_SUPPORTED"
+        call.resolve(["status": status])
     }
 
     @objc func cancelWriteAndroid(_ call: CAPPluginCall) {

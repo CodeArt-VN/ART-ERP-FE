@@ -57,7 +57,8 @@ export const NFC = {
     wrapperListeners: [],
     async writeNDEF(options) {
         const ndefMessage = encodeWriteRecords(options);
-        await NFCPlug.writeNDEF(ndefMessage);
+        // Preserve native resolve payload (iOS returns tagInfo/success; Android may be empty).
+        return NFCPlug.writeNDEF(ndefMessage);
     },
     getStatus: NFCPlug.getStatus.bind(NFCPlug),
 };

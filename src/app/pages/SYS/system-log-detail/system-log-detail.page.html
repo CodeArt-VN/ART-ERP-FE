@@ -1,6 +1,8 @@
 <ion-header [translucent]="true">
 	<ion-toolbar>
-		<ion-title *ngIf="item">{{item.LoggedBy}} - <small>{{item.Date | date: 'yyyy-MM-dd HH:mm'}}</small></ion-title>
+		@if (item) {
+		<ion-title>{{item.LoggedBy}} - <small>{{item.Date | date: 'yyyy-MM-dd HH:mm'}}</small></ion-title>
+		}
 
 		<ion-buttons slot="primary">
 			<ion-button title="{{'Close' | translate}}" color="secondary" (click)="closeModal()">
@@ -10,5 +12,7 @@
 	</ion-toolbar>
 </ion-header>
 <ion-content appScrollbarTheme class="scrollx" [fullscreen]="true">
-	<app-json-viewer *ngIf="item" [item]="item" [isCompare]="false"> </app-json-viewer>
+	@if (item) {
+	<app-json-viewer [item]="item" [isCompare]="false"> </app-json-viewer>
+	}
 </ion-content>

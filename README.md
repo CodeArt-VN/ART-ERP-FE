@@ -1,8 +1,8 @@
 # ART-ERP-FE
 
-Ionic + Angular 20 **NgModule** ERP (Capacitor). Hash router (`useHash: true`). Routes look like `http://localhost:8100/#/...`.
+Ionic + Angular **NgModule** ERP (Capacitor). Hash router (`useHash: true`). Routes look like `http://localhost:8100/#/...`.
 
-Generic Angular 20 advice does not apply here. Do not convert pages to standalone, signals, `@if` / `@for`, or OnPush unless the file already uses them.
+Keep NgModules (`standalone: false`). Do not convert pages to standalone, signals, or OnPush unless the file already uses them. Templates use block control flow (`@if` / `@for` / `@switch`), not `*ngIf` / `*ngFor`.
 
 | Agent config | What it covers |
 | --- | --- |
@@ -17,8 +17,8 @@ Start the app from the workspace [README](../README.md). Do not use `npm start` 
 
 | Piece | This repo |
 | --- | --- |
-| Angular | 20, NgModules, `standalone: false` |
-| UI | Ionic 8 + ionicons |
+| Angular | Current major (see `package.json`), NgModules, `standalone: false`, `@if`/`@for` |
+| UI | Ionic (see `package.json`) + ionicons |
 | Router | `useHash: true` |
 | Pages | Extend `PageBase` (`src/app/page-base.ts`) |
 | Forms | Reactive `FormGroup` + `app-form-control` |

@@ -1,16 +1,20 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this" AcceptFile=".json">
-		<ion-button fill="clear" title="Export Json" (click)="export()" *ngIf="pageConfig.canExport && formGroup.get('Type').value == 'Collection'">
+		@if (pageConfig.canExport && formGroup.get('Type').value == 'Collection') {
+		<ion-button fill="clear" title="Export Json" (click)="export()">
 			<ion-icon color="warning" slot="icon-only" name="cloud-download-outline"></ion-icon>
 		</ion-button>
-		<ion-button *ngIf="formGroup.get('Type').value == 'Request' && formGroup.get('Id').value != 0" title="{{ 'Run request' | translate }}" (click)="runRequest()">
+		} @if (formGroup.get('Type').value == 'Request' && formGroup.get('Id').value != 0) {
+		<ion-button title="{{ 'Run request' | translate }}" (click)="runRequest()">
 			<ion-icon color="success" slot="icon-only" name="play-circle-outline"></ion-icon>
 		</ion-button>
+		}
 	</app-toolbar>
 	<!-- *ngIf="pageConfig.canExport" -->
 </ion-header>
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
-	<div class="main-view" *ngIf="item && pageConfig.showSpinner==false">
+	@if (item && pageConfig.showSpinner==false) {
+	<div class="main-view">
 		<ion-grid fixed>
 			<form [formGroup]="formGroup">
 				<ion-row class="hr-group">
@@ -19,12 +23,12 @@
 							<ion-label color="primary">{{'API collection' | translate}}</ion-label>
 						</ion-list-header>
 					</ion-col>
-
 					<ion-col size="12" size-sm size-xl="4">
 						<app-form-control [field]="{id:'Name', label: 'Name', type : 'text', form : formGroup }" (change)="saveChange()">
-							<small label *ngIf="item?.Id">Id: {{item.Id}}</small>
+							@if (item?.Id) {
+							<small label>Id: {{item.Id}}</small>
+							}
 						</app-form-control>
-
 						<div class="c-control">
 							<label class="c-label" for="IDProvider">{{'Provider' | translate}}</label>
 							<ng-select
@@ -40,26 +44,25 @@
 								appendTo="#ng-select-holder"
 							>
 								<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-									<div *ngIf="i">
+									@if (i) {
+									<div>
 										<ion-avatar><ion-img #img [src]="i.Icon" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img></ion-avatar>
 										<span [ngOptionHighlight]="search">{{ i.Name }}</span><br />
 										<small
 											>#<b><span class="important" [ngOptionHighlight]="search">{{ i.Id }} - {{ i.Code }}</span></b>
 										</small>
 									</div>
+									}
 								</ng-template>
 							</ng-select>
 						</div>
-
-						<div class="c-control" *ngIf="formGroup.get('Type').value != 'Collection'">
+						@if (formGroup.get('Type').value != 'Collection') {
+						<div class="c-control">
 							<label class="c-label" for="IDBranch"
-								>{{'Parent' | translate}}
-								<span
-									*ngIf="!formGroup.controls.IDParent.valid && !formGroup.controls.IDParent.pending && (formGroup.controls.IDParent.dirty || submitAttempt)"
-									ion-text
-									color="danger"
-									>(*)</span
-								>
+								>{{'Parent' | translate}} @if (!formGroup.controls.IDParent.valid && !formGroup.controls.IDParent.pending && (formGroup.controls.IDParent.dirty ||
+								submitAttempt)) {
+								<span ion-text color="danger">(*)</span>
+								}
 							</label>
 							<ng-select
 								class="c-input no-check-dirty"
@@ -73,39 +76,43 @@
 								placeholder="{{'Search...' | translate}}"
 							>
 								<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-									<div *ngIf="i">
+									@if (i) {
+									<div>
 										<div>
-											<span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span>
-											<ion-icon *ngIf="i.Type == 'Folder'" name="folder-outline"></ion-icon>
-											<ion-icon *ngIf="i.Type == 'Collection'" name="keypad-outline"></ion-icon>
+											@for (l of i.levels; track l) {
+											<span>&nbsp;&nbsp;&nbsp;</span>
+											} @if (i.Type == 'Folder') {
+											<ion-icon name="folder-outline"></ion-icon>
+											} @if (i.Type == 'Collection') {
+											<ion-icon name="keypad-outline"></ion-icon>
+											}
 											<span [ngOptionHighlight]="search">{{i.Name}}</span>
 										</div>
 									</div>
+									}
 								</ng-template>
 							</ng-select>
 						</div>
+						}
 					</ion-col>
-
 					<ion-col size="12" size-sm size-xl="4">
 						<app-form-control [field]="{id:'Code', label: 'Code', type : 'text', form : formGroup }" (change)="saveChange()"></app-form-control>
 						<app-form-control
 							[field]="{id:'Type', label: 'Type', dataSource: typeList, type : 'ng-select',bindValue:'Code',bindLabel:'Code', form : formGroup }"
 							(change)="changeType()"
 						></app-form-control>
-
+						@if (formGroup.get('Type').value == 'Request' ) {
 						<app-form-control
-							*ngIf="formGroup.get('Type').value == 'Request' "
 							[field]="{id:'Method', label: 'Method', dataSource: methodList, type : 'ng-select',bindValue:'Code',bindLabel:'Code', form : formGroup }"
 							(change)="saveChange()"
 						></app-form-control>
+						}
 					</ion-col>
 					<ion-col size="12" size-sm="12" size-md="12" size-xl="3"></ion-col>
 					<ion-col size="12" size-sm size-xl="8">
-						<app-form-control
-							*ngIf="formGroup.get('Type').value == 'Request' "
-							[field]="{id:'_URL', label: 'URL', type : 'text', form : formGroup }"
-							(change)="changeURL()"
-						></app-form-control>
+						@if (formGroup.get('Type').value == 'Request' ) {
+						<app-form-control [field]="{id:'_URL', label: 'URL', type : 'text', form : formGroup }" (change)="changeURL()"></app-form-control>
+						}
 					</ion-col>
 					<ion-col size="12" size-sm="12" size-md="12" size-xl="3"></ion-col>
 					<ion-col size="12" size-sm size-xl="4">
@@ -113,10 +120,11 @@
 							<label class="c-label"> {{'Reference requests' | translate}} </label>
 							<div class="col-name">
 								<div class="c-input disable">
-									<ng-container *ngFor="let id of item.ListIdUsingRequest; let j = index">
-										<a [routerLink]="['/api-collection', id]" target="_blank" rel="noopener noreferrer">{{id}}</a>
-										<span *ngIf="j != item.ListIdUsingRequest.length-1"> | </span>
-									</ng-container>
+									@for (id of item.ListIdUsingRequest; track id; let j = $index) {
+									<a [routerLink]="['/api-collection', id]" target="_blank" rel="noopener noreferrer">{{id}}</a>
+									@if (j != item.ListIdUsingRequest.length-1) {
+									<span> | </span>
+									} }
 								</div>
 							</div>
 						</div>
@@ -126,10 +134,11 @@
 							<label class="c-label"> {{'Reference actions' | translate}} </label>
 							<div class="col-name">
 								<div class="c-input disable">
-									<ng-container *ngFor="let id of item.ListActionUsingRequest; let j = index">
-										<a [routerLink]="['/integration-action/', id]">{{id}}</a>
-										<span *ngIf="j != item.ListActionUsingRequest.length-1"> | </span>
-									</ng-container>
+									@for (id of item.ListActionUsingRequest; track id; let j = $index) {
+									<a [routerLink]="['/integration-action/', id]">{{id}}</a>
+									@if (j != item.ListActionUsingRequest.length-1) {
+									<span> | </span>
+									} }
 								</div>
 							</div>
 						</div>
@@ -140,28 +149,34 @@
 		<div class="row-full shadow full-screen">
 			<ion-toolbar color="primary">
 				<ion-segment scrollable="true" (ionChange)="segmentChanged($event)" [value]="segmentView">
-					<ion-segment-button value="s1" *ngIf="formGroup.get('Type').value == 'Request'">
+					@if (formGroup.get('Type').value == 'Request') {
+					<ion-segment-button value="s1">
 						<ion-label>{{'Params' | translate }}</ion-label>
 					</ion-segment-button>
+					}
 					<ion-segment-button value="s2">
 						<ion-label>{{'Authorization' | translate }}</ion-label>
 					</ion-segment-button>
-					<ion-segment-button value="s3" *ngIf="formGroup.get('Type').value == 'Request'">
+					@if (formGroup.get('Type').value == 'Request') {
+					<ion-segment-button value="s3">
 						<ion-label>{{'Header' | translate }}</ion-label>
 					</ion-segment-button>
-					<ion-segment-button value="s4" *ngIf="formGroup.get('Type').value == 'Request'">
+					} @if (formGroup.get('Type').value == 'Request') {
+					<ion-segment-button value="s4">
 						<ion-label>{{'Body' | translate }}</ion-label>
 					</ion-segment-button>
-
+					}
 					<ion-segment-button value="s5">
 						<ion-label>{{'Before request script' | translate }}</ion-label>
 					</ion-segment-button>
 					<ion-segment-button value="s6">
 						<ion-label>{{'After response script' | translate }}</ion-label>
 					</ion-segment-button>
-					<ion-segment-button value="s7" *ngIf="formGroup.get('Type').value == 'Collection'">
+					@if (formGroup.get('Type').value == 'Collection') {
+					<ion-segment-button value="s7">
 						<ion-label>{{'Varibles' | translate }}</ion-label>
 					</ion-segment-button>
+					}
 					<ion-segment-button value="s8">
 						<ion-label>{{'Setting' | translate }}</ion-label>
 					</ion-segment-button>
@@ -170,10 +185,10 @@
 					</ion-segment-button>
 				</ion-segment>
 			</ion-toolbar>
-
 			<!-- Params -->
 			<ion-grid fixed>
-				<div class="table-contain ion-padding" *ngIf="segmentView == 's1' && formGroup.get('Type').value == 'Request'">
+				@if (segmentView == 's1' && formGroup.get('Type').value == 'Request') {
+				<div class="table-contain ion-padding">
 					<section class="table responsive">
 						<header class="bold">
 							<div class="col-checkbox cell"></div>
@@ -184,51 +199,43 @@
 							</div>
 						</header>
 						<app-page-message [itemsLength]="formGroup.get('_Params')['controls']" [showSpinner]="pageConfig.showSpinner"></app-page-message>
-						<ng-container *ngIf="!pageConfig.showSpinner">
-							<div *ngFor="let c of formGroup.get('_Params')['controls'] ;let j = index" class="row" [ngClass]="{odd: j % 2 != 0}">
-								<ng-container [formGroup]="c">
-									<div class="col-checkbox cell">
-										<input class="c-checkbox" type="checkbox" [checked]="!c.get('Disabled').value" (change)="changeDisabled(c,'Params', true)" />
-										<!-- <app-input-control [field]="{id:'Disabled', type : 'checkbox', form : $any(c) }" (change)="changeDisabled(c,'Params', true)"></app-input-control> -->
-									</div>
-									<div class="col-name cell">
-										<app-input-control
-											[field]="{id:'Key', type : 'text', form : c, }"
-											(change)="renderURL(); saveChangeJson('Params', true)"
-										></app-input-control>
-									</div>
-
-									<div class="col-name cell">
-										<app-input-control
-											[field]="{id:'Value', type : 'text', form : c, }"
-											(change)="renderURL(); saveChangeJson('Params', true)"
-										></app-input-control>
-									</div>
-
-									<div class="col-icon cell clickable">
-										<ion-icon
-											color="danger"
-											*ngIf="pageConfig.canEdit && pageConfig.canDelete"
-											(click)="removeField(j,'Params');renderURL()"
-											name="trash"
-										></ion-icon>
-									</div>
-								</ng-container>
-							</div>
-							<div class="row">
-								<div class="col-name cell">
-									<ion-button fill="clear" size="small" (click)="newField($event,'Params')">
-										<ion-icon slot="start" name="add-circle-outline"></ion-icon>
-										{{'Add' | translate}}
-									</ion-button>
+						@if (!pageConfig.showSpinner) { @for (c of formGroup.get('_Params')['controls'] ; track c; let j = $index) {
+						<div class="row" [ngClass]="{odd: j % 2 != 0}">
+							<ng-container [formGroup]="c">
+								<div class="col-checkbox cell">
+									<input class="c-checkbox" type="checkbox" [checked]="!c.get('Disabled').value" (change)="changeDisabled(c,'Params', true)" />
+									<!-- <app-input-control [field]="{id:'Disabled', type : 'checkbox', form : $any(c) }" (change)="changeDisabled(c,'Params', true)"></app-input-control> -->
 								</div>
+								<div class="col-name cell">
+									<app-input-control [field]="{id:'Key', type : 'text', form : c, }" (change)="renderURL(); saveChangeJson('Params', true)"></app-input-control>
+								</div>
+								<div class="col-name cell">
+									<app-input-control [field]="{id:'Value', type : 'text', form : c, }" (change)="renderURL(); saveChangeJson('Params', true)"></app-input-control>
+								</div>
+								<div class="col-icon cell clickable">
+									@if (pageConfig.canEdit && pageConfig.canDelete) {
+									<ion-icon color="danger" (click)="removeField(j,'Params');renderURL()" name="trash"></ion-icon>
+									}
+								</div>
+							</ng-container>
+						</div>
+						}
+						<div class="row">
+							<div class="col-name cell">
+								<ion-button fill="clear" size="small" (click)="newField($event,'Params')">
+									<ion-icon slot="start" name="add-circle-outline"></ion-icon>
+									{{'Add' | translate}}
+								</ion-button>
 							</div>
-						</ng-container>
+						</div>
+						}
 					</section>
 				</div>
+				}
 			</ion-grid>
 			<!-- Authorization -->
-			<ion-grid fixed *ngIf="segmentView == 's2'">
+			@if (segmentView == 's2') {
+			<ion-grid fixed>
 				<form [formGroup]="$any(formGroup.get('_Authorization'))">
 					<ion-row class="hr-group ion-padding">
 						<ion-col size="12" size-sm size-xl="4">
@@ -237,13 +244,15 @@
 								(change)="saveChangeJson('Authorization')"
 							></app-form-control>
 						</ion-col>
-						<ion-col size="12" size-sm size-xl="6" *ngIf="formGroup.get('_Authorization').get('Type').value == 'Bearer'">
+						@if (formGroup.get('_Authorization').get('Type').value == 'Bearer') {
+						<ion-col size="12" size-sm size-xl="6">
 							<app-form-control
 								[field]="{id:'Token', type : 'text', label: 'Token', form : $any(formGroup.get('_Authorization')) }"
 								(change)="saveChangeJson('Authorization')"
 							></app-form-control>
 						</ion-col>
-						<ion-col size="12" size-sm size-xl="6" *ngIf="formGroup.get('_Authorization').get('Type').value == 'Basic'">
+						} @if (formGroup.get('_Authorization').get('Type').value == 'Basic') {
+						<ion-col size="12" size-sm size-xl="6">
 							<app-form-control
 								[field]="{id:'Username', type : 'text', label: 'Username', form : $any(formGroup.get('_Authorization')) }"
 								(change)="saveChangeJson('Authorization')"
@@ -253,11 +262,14 @@
 								(change)="saveChangeJson('Authorization')"
 							></app-form-control>
 						</ion-col>
+						}
 					</ion-row>
 				</form>
 			</ion-grid>
+			}
 			<!-- Header -->
-			<ion-grid fixed *ngIf="segmentView == 's3' && formGroup.get('Type').value == 'Request'">
+			@if (segmentView == 's3' && formGroup.get('Type').value == 'Request') {
+			<ion-grid fixed>
 				<div class="table-contain ion-padding">
 					<section class="table responsive">
 						<header class="bold">
@@ -270,44 +282,46 @@
 							</div>
 						</header>
 						<app-page-message [itemsLength]="formGroup.get('_Header')['controls']" [showSpinner]="pageConfig.showSpinner"></app-page-message>
-						<ng-container *ngIf="!pageConfig.showSpinner">
-							<div *ngFor="let c of formGroup.get('_Header')['controls'] ;let j = index" class="row" [ngClass]="{odd: j % 2 != 0}">
-								<div class="col-checkbox cell">
-									<input class="c-checkbox" type="checkbox" [checked]="!(c.get('Disabled')?.value ?? false)" (change)="changeDisabled(c,'Header', false, 'Value')" />
-								</div>
-								<div class="col-name cell">
-									<app-input-control [field]="{id:'Key', type : 'text', form : $any(c) }" (change)="saveChangeJson('Header',true)"></app-input-control>
-								</div>
-
-								<div class="col-name cell">
-									<app-input-control [field]="{id:'Value', type : 'text', form : $any(c) }" (change)="saveChangeJson('Header',true)"></app-input-control>
-								</div>
-
-								<div class="col-name cell">
-									<app-input-control
-										[field]="{id:'Description', label:'Remark', type : 'text', form : $any(c) }"
-										(change)="saveChangeJson('Header',true)"
-									></app-input-control>
-								</div>
-
-								<div class="col-icon cell clickable" (click)="removeField(j,'Header')">
-									<ion-icon color="danger" *ngIf="pageConfig.canEdit && pageConfig.canDelete" name="trash"></ion-icon>
-								</div>
+						@if (!pageConfig.showSpinner) { @for (c of formGroup.get('_Header')['controls'] ; track c; let j = $index) {
+						<div class="row" [ngClass]="{odd: j % 2 != 0}">
+							<div class="col-checkbox cell">
+								<input class="c-checkbox" type="checkbox" [checked]="!(c.get('Disabled')?.value ?? false)" (change)="changeDisabled(c,'Header', false, 'Value')" />
 							</div>
-							<div class="row">
-								<div class="col-name cell">
-									<ion-button fill="clear" size="small" (click)="newField($event,'Header')">
-										<ion-icon slot="start" name="add-circle-outline"></ion-icon>
-										{{'Add' | translate}}
-									</ion-button>
-								</div>
+							<div class="col-name cell">
+								<app-input-control [field]="{id:'Key', type : 'text', form : $any(c) }" (change)="saveChangeJson('Header',true)"></app-input-control>
 							</div>
-						</ng-container>
+							<div class="col-name cell">
+								<app-input-control [field]="{id:'Value', type : 'text', form : $any(c) }" (change)="saveChangeJson('Header',true)"></app-input-control>
+							</div>
+							<div class="col-name cell">
+								<app-input-control
+									[field]="{id:'Description', label:'Remark', type : 'text', form : $any(c) }"
+									(change)="saveChangeJson('Header',true)"
+								></app-input-control>
+							</div>
+							<div class="col-icon cell clickable" (click)="removeField(j,'Header')">
+								@if (pageConfig.canEdit && pageConfig.canDelete) {
+								<ion-icon color="danger" name="trash"></ion-icon>
+								}
+							</div>
+						</div>
+						}
+						<div class="row">
+							<div class="col-name cell">
+								<ion-button fill="clear" size="small" (click)="newField($event,'Header')">
+									<ion-icon slot="start" name="add-circle-outline"></ion-icon>
+									{{'Add' | translate}}
+								</ion-button>
+							</div>
+						</div>
+						}
 					</section>
 				</div>
 			</ion-grid>
+			}
 			<!-- Body -->
-			<ion-grid fixed *ngIf="segmentView == 's4' && formGroup.get('Type').value == 'Request'">
+			@if (segmentView == 's4' && formGroup.get('Type').value == 'Request') {
+			<ion-grid fixed>
 				<ion-row class="hr-group ion-padding">
 					<ion-col size="12" size-sm size-xl="4">
 						<app-form-control
@@ -315,14 +329,17 @@
 							(change)="changeBodyType()"
 						></app-form-control>
 					</ion-col>
-					<ion-col size="12" size-sm size-xl="4" *ngIf="formGroup.get('_Body').get('BodyType').value =='raw'">
+					@if (formGroup.get('_Body').get('BodyType').value =='raw') {
+					<ion-col size="12" size-sm size-xl="4">
 						<app-form-control
 							[field]="{id:'DataType', type : 'ng-select', dataSource: dataType, bindLabel:'Name', bindValue:'Code', label: 'Data type', form : $any(formGroup.get('_Body')) }"
 							(change)="saveChangeJson('Body')"
 						></app-form-control>
 					</ion-col>
+					}
 				</ion-row>
-				<ion-row class="hr-group ion-padding" *ngIf="formGroup.get('_Body').get('BodyType').value !='x-www-form-urlencoded'">
+				@if (formGroup.get('_Body').get('BodyType').value !='x-www-form-urlencoded') {
+				<ion-row class="hr-group ion-padding">
 					<ion-col size="12">
 						<ion-accordion-group [value]="'body'" multiple="true">
 							<ion-accordion value="body" fixed style="background: transparent">
@@ -339,7 +356,8 @@
 						</ion-accordion-group>
 					</ion-col>
 				</ion-row>
-				<div class="table-contain ion-padding" *ngIf="formGroup.get('_Body').get('BodyType').value =='x-www-form-urlencoded'">
+				} @if (formGroup.get('_Body').get('BodyType').value =='x-www-form-urlencoded') {
+				<div class="table-contain ion-padding">
 					<section class="table responsive">
 						<header class="bold">
 							<div class="col-checkbox cell"></div>
@@ -356,24 +374,24 @@
 								></ion-icon>
 							</div>
 						</header>
-						<ng-container *ngIf="!pageConfig.showSpinner">
-							<div *ngFor="let c of formGroup.get('_Body').get('Value')['controls']; let j = index" class="row" [ngClass]="{odd: j % 2 != 0}">
-								<div class="col-checkbox cell">
-									<input class="c-checkbox" type="checkbox" [checked]="!c.get('Disabled').value" (change)="changeDisabled(c,'Body',true, 'Value')" />
-								</div>
-								<div class="col-name cell">
-									<app-input-control [field]="{id:'Key', type : 'text', form : $any(c) }" (change)="saveChangeJson('Body',true, c,'Value')"></app-input-control>
-								</div>
-
-								<div class="col-name cell">
-									<app-input-control [field]="{id:'Value', type : 'text', form : $any(c) }" (change)="saveChangeJson('Body',true, c,'Value')"></app-input-control>
-								</div>
-
-								<div class="col-icon cell clickable" (click)="removeField(j,'Body',true, 'Value')">
-									<ion-icon color="danger" *ngIf="pageConfig.canEdit && pageConfig.canDelete" name="trash"></ion-icon>
-								</div>
+						@if (!pageConfig.showSpinner) { @for (c of formGroup.get('_Body').get('Value')['controls']; track c; let j = $index) {
+						<div class="row" [ngClass]="{odd: j % 2 != 0}">
+							<div class="col-checkbox cell">
+								<input class="c-checkbox" type="checkbox" [checked]="!c.get('Disabled').value" (change)="changeDisabled(c,'Body',true, 'Value')" />
 							</div>
-						</ng-container>
+							<div class="col-name cell">
+								<app-input-control [field]="{id:'Key', type : 'text', form : $any(c) }" (change)="saveChangeJson('Body',true, c,'Value')"></app-input-control>
+							</div>
+							<div class="col-name cell">
+								<app-input-control [field]="{id:'Value', type : 'text', form : $any(c) }" (change)="saveChangeJson('Body',true, c,'Value')"></app-input-control>
+							</div>
+							<div class="col-icon cell clickable" (click)="removeField(j,'Body',true, 'Value')">
+								@if (pageConfig.canEdit && pageConfig.canDelete) {
+								<ion-icon color="danger" name="trash"></ion-icon>
+								}
+							</div>
+						</div>
+						} }
 						<div class="row">
 							<div class="col-name cell">
 								<ion-button fill="clear" size="small" (click)="newField($event,'Body/Value',true)">
@@ -384,9 +402,12 @@
 						</div>
 					</section>
 				</div>
+				}
 			</ion-grid>
+			}
 			<!-- BeforeRequestScript -->
-			<ion-grid fixed *ngIf="segmentView == 's5'">
+			@if (segmentView == 's5') {
+			<ion-grid fixed>
 				<ion-row class="hr-group ion-padding">
 					<ion-col>
 						<ion-accordion-group [value]="'beforeScirpt'" multiple="true">
@@ -407,8 +428,10 @@
 					</ion-col>
 				</ion-row>
 			</ion-grid>
+			}
 			<!-- AfterResponseScript -->
-			<ion-grid fixed *ngIf="segmentView == 's6'">
+			@if (segmentView == 's6') {
+			<ion-grid fixed>
 				<ion-row class="hr-group ion-padding">
 					<ion-col>
 						<ion-accordion-group [value]="'afterScirpt'" multiple="true">
@@ -429,8 +452,10 @@
 					</ion-col>
 				</ion-row>
 			</ion-grid>
+			}
 			<!-- Varibles -->
-			<div class="table-contain ion-padding" *ngIf="segmentView == 's7' && formGroup.get('Type').value == 'Collection'">
+			@if (segmentView == 's7' && formGroup.get('Type').value == 'Collection') {
+			<div class="table-contain ion-padding">
 				<section class="table responsive">
 					<header class="bold">
 						<div class="col-checkbox cell"></div>
@@ -442,42 +467,44 @@
 						</div>
 					</header>
 					<app-page-message [itemsLength]="formGroup.get('_Varibles')['controls']" [showSpinner]="pageConfig.showSpinner"></app-page-message>
-					<ng-container *ngIf="!pageConfig.showSpinner">
-						<div *ngFor="let c of formGroup.get('_Varibles')['controls'] ;let j = index" class="row" [ngClass]="{odd: j % 2 != 0}">
-							<div class="col-checkbox cell">
-								<input class="c-checkbox" type="checkbox" [checked]="!c.get('Disabled').value" (change)="changeDisabled(c,'Varibles', true)" />
-								<!-- <app-input-control [field]="{id:'Disabled', type : 'checkbox', form : $any(c) }" (change)="changeDisabled(c,'Params', true)"></app-input-control> -->
-							</div>
-							<div class="col-name cell">
-								<app-input-control [field]="{id:'Key', type : 'text', form : $any(c) }" (change)="saveChangeJson('Varibles')"></app-input-control>
-							</div>
-
-							<div class="col-name cell">
-								<app-input-control [field]="{id:'InitialValue', type : 'text', form : $any(c) }" (change)="saveChangeJson('Varibles',true)"></app-input-control>
-							</div>
-							<div class="col-name cell">
-								<app-input-control [field]="{id:'CurrentValue', type : 'text', form : $any(c) }" (change)="saveChangeJson('Varibles',true)"></app-input-control>
-							</div>
-
-							<div class="col-icon cell clickable" (click)="removeField(j,'Varibles')">
-								<ion-icon color="danger" *ngIf="pageConfig.canEdit && pageConfig.canDelete" name="trash"></ion-icon>
-							</div>
+					@if (!pageConfig.showSpinner) { @for (c of formGroup.get('_Varibles')['controls'] ; track c; let j = $index) {
+					<div class="row" [ngClass]="{odd: j % 2 != 0}">
+						<div class="col-checkbox cell">
+							<input class="c-checkbox" type="checkbox" [checked]="!c.get('Disabled').value" (change)="changeDisabled(c,'Varibles', true)" />
+							<!-- <app-input-control [field]="{id:'Disabled', type : 'checkbox', form : $any(c) }" (change)="changeDisabled(c,'Params', true)"></app-input-control> -->
 						</div>
-
-						<div class="row">
-							<div class="col-name cell">
-								<ion-button fill="clear" size="small" (click)="newField($event,'Varibles')">
-									<ion-icon slot="start" name="add-circle-outline"></ion-icon>
-									{{'Add' | translate}}
-								</ion-button>
-							</div>
+						<div class="col-name cell">
+							<app-input-control [field]="{id:'Key', type : 'text', form : $any(c) }" (change)="saveChangeJson('Varibles')"></app-input-control>
 						</div>
-					</ng-container>
+						<div class="col-name cell">
+							<app-input-control [field]="{id:'InitialValue', type : 'text', form : $any(c) }" (change)="saveChangeJson('Varibles',true)"></app-input-control>
+						</div>
+						<div class="col-name cell">
+							<app-input-control [field]="{id:'CurrentValue', type : 'text', form : $any(c) }" (change)="saveChangeJson('Varibles',true)"></app-input-control>
+						</div>
+						<div class="col-icon cell clickable" (click)="removeField(j,'Varibles')">
+							@if (pageConfig.canEdit && pageConfig.canDelete) {
+							<ion-icon color="danger" name="trash"></ion-icon>
+							}
+						</div>
+					</div>
+					}
+					<div class="row">
+						<div class="col-name cell">
+							<ion-button fill="clear" size="small" (click)="newField($event,'Varibles')">
+								<ion-icon slot="start" name="add-circle-outline"></ion-icon>
+								{{'Add' | translate}}
+							</ion-button>
+						</div>
+					</div>
+					}
 				</section>
 			</div>
+			}
 			<!-- Setting -->
 			<ion-grid fixed>
-				<div class="table-contain ion-padding" *ngIf="segmentView == 's8'">
+				@if (segmentView == 's8') {
+				<div class="table-contain ion-padding">
 					<section class="table responsive">
 						<header class="bold">
 							<div class="col-checkbox cell"></div>
@@ -489,42 +516,46 @@
 							</div>
 						</header>
 						<app-page-message [itemsLength]="formGroup.get('_Setting')['controls']" [showSpinner]="pageConfig.showSpinner"></app-page-message>
-						<ng-container *ngIf="!pageConfig.showSpinner">
-							<div *ngFor="let c of formGroup.get('_Setting')['controls'] ;let j = index" class="row" [ngClass]="{odd: j % 2 != 0}">
-								<div class="col-checkbox cell">
-									<input class="c-checkbox" type="checkbox" [checked]="!c.get('Disabled').value" (change)="changeDisabled(c,'Setting', true)" />
-								</div>
-								<div class="col-name cell">
-									<app-input-control [field]="{id:'Key', type : 'text', form : $any(c) }" (change)="saveChangeJson('Setting',true)"></app-input-control>
-								</div>
-
-								<div class="col-name cell">
-									<app-input-control [field]="{id:'Value', type : 'text', form : $any(c) }" (change)="saveChangeJson('Setting',true)"></app-input-control>
-								</div>
-								<div class="col-name cell">
-									<app-input-control [field]="{id:'Description', type : 'text', form : $any(c) }" (change)="saveChangeJson('Setting',true)"></app-input-control>
-								</div>
-								<div class="col-icon cell clickable" (click)="removeField(j,'Setting')">
-									<ion-icon color="danger" *ngIf="pageConfig.canEdit && pageConfig.canDelete" name="trash"></ion-icon>
-								</div>
+						@if (!pageConfig.showSpinner) { @for (c of formGroup.get('_Setting')['controls'] ; track c; let j = $index) {
+						<div class="row" [ngClass]="{odd: j % 2 != 0}">
+							<div class="col-checkbox cell">
+								<input class="c-checkbox" type="checkbox" [checked]="!c.get('Disabled').value" (change)="changeDisabled(c,'Setting', true)" />
 							</div>
-
-							<div class="row">
-								<div class="col-name cell">
-									<ion-button fill="clear" size="small" (click)="newField($event,'Setting')">
-										<ion-icon slot="start" name="add-circle-outline"></ion-icon>
-										{{'Add' | translate}}
-									</ion-button>
-								</div>
+							<div class="col-name cell">
+								<app-input-control [field]="{id:'Key', type : 'text', form : $any(c) }" (change)="saveChangeJson('Setting',true)"></app-input-control>
 							</div>
-						</ng-container>
+							<div class="col-name cell">
+								<app-input-control [field]="{id:'Value', type : 'text', form : $any(c) }" (change)="saveChangeJson('Setting',true)"></app-input-control>
+							</div>
+							<div class="col-name cell">
+								<app-input-control [field]="{id:'Description', type : 'text', form : $any(c) }" (change)="saveChangeJson('Setting',true)"></app-input-control>
+							</div>
+							<div class="col-icon cell clickable" (click)="removeField(j,'Setting')">
+								@if (pageConfig.canEdit && pageConfig.canDelete) {
+								<ion-icon color="danger" name="trash"></ion-icon>
+								}
+							</div>
+						</div>
+						}
+						<div class="row">
+							<div class="col-name cell">
+								<ion-button fill="clear" size="small" (click)="newField($event,'Setting')">
+									<ion-icon slot="start" name="add-circle-outline"></ion-icon>
+									{{'Add' | translate}}
+								</ion-button>
+							</div>
+						</div>
+						}
 					</section>
 				</div>
+				}
 			</ion-grid>
 			<!-- Order information -->
 			<ion-grid fixed>
-				<div *ngIf="segmentView == 's9'">
-					<ion-row class="hr-group" *ngIf="item?.Id">
+				@if (segmentView == 's9') {
+				<div>
+					@if (item?.Id) {
+					<ion-row class="hr-group">
 						<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 							<ion-list-header class="ion-no-padding">
 								<ion-label color="primary">{{'Other information' | translate}}</ion-label>
@@ -540,9 +571,12 @@
 							<app-form-control [field]="{id:'Remark', type : 'textarea', label: 'Remark', form : formGroup }" (change)="saveChange()"></app-form-control>
 						</ion-col>
 					</ion-row>
+					}
 				</div>
+				}
 			</ion-grid>
 		</div>
 	</div>
+	}
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

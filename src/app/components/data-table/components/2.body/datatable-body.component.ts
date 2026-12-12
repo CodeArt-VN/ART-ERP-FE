@@ -1,9 +1,5 @@
-import { Component, DoCheck, EventEmitter, inject, Input, NgZone, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import {
-	ScrollProgressEvent,
-	VirtualScrollMode,
-	VirtualViewportComponent,
-} from 'src/app/components/virtual-scroll/virtual-viewport.component';
+import { Component, DoCheck, EventEmitter, inject, Input, NgZone, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ScrollProgressEvent, VirtualScrollMode, VirtualViewportComponent } from 'src/app/components/virtual-scroll/virtual-viewport.component';
 import { buildVirtualItems, DatatableVirtualItem, rowTrackKey, virtualItemTrackBy } from './virtual-items.util';
 import { DATA_TABLE_COMPACT_MQ } from '../../data-table-layout';
 import { DataTableActiveFilter } from '../../interfaces/table-column.interface';
@@ -14,6 +10,7 @@ export type DatatableVirtualScrollMode = VirtualScrollMode;
 @Component({
 	selector: 'datatable-body',
 	templateUrl: './datatable-body.component.html',
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class DataTablBodyComponent implements OnInit, OnDestroy, DoCheck {

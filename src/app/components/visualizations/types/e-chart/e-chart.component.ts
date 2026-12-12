@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { ReportService } from 'src/app/services/custom/report.service';
 import { lib } from 'src/app/services/static/global-functions';
@@ -14,6 +14,7 @@ declare var echarts: any;
 @Component({
 	selector: 'app-e-chart',
 	template: '<div style="height: 100%;" [id]="elId"></div>',
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class EChartComponent implements OnInit, OnDestroy {
@@ -154,31 +155,25 @@ export class EChartComponent implements OnInit, OnDestroy {
 			this.env.showMessage('Invalid chart script syntax', 'danger');
 			return option;
 		}
-		
+
 		// 2. Check blacklist
 		const dangerousCheck = this.containsDangerousCode(js);
 		if (dangerousCheck.found) {
 			const keywords = dangerousCheck.keywords.join(', ');
 			dogF && console.error('Dangerous keywords detected:', dangerousCheck.keywords);
-			this.env.showMessage(
-				`Chart script contains unsafe operations: ${keywords}`,
-				'danger'
-			);
+			this.env.showMessage(`Chart script contains unsafe operations: ${keywords}`, 'danger');
 			return option;
 		}
-		
+
 		// 3. Execute with error handling
 		try {
 			eval(js);
 		} catch (error) {
 			dogF && console.error('Chart script execution error:', error);
 			dogF && console.log('Chart script:', js);
-			this.env.showMessage(
-				`Chart script error: ${error.message}`,
-				'danger'
-			);
+			this.env.showMessage(`Chart script error: ${error.message}`, 'danger');
 		}
-		
+
 		return option;
 	}
 
@@ -191,7 +186,7 @@ export class EChartComponent implements OnInit, OnDestroy {
 			return false;
 		}
 	}
-	
+
 	private containsDangerousCode(code: string): { found: boolean; keywords: string[] } {
 		const blacklistPatterns = [
 			{ pattern: /\bdocument\s*\.\s*cookie\b/gi, name: 'document.cookie' },
@@ -205,20 +200,19 @@ export class EChartComponent implements OnInit, OnDestroy {
 			{ pattern: /\b__proto__\b/gi, name: '__proto__' },
 			{ pattern: /\bconstructor\s*\.\s*constructor\b/gi, name: 'constructor.constructor' },
 			{ pattern: /\beval\b/gi, name: 'eval' },
-
 		];
-		
+
 		const foundKeywords: string[] = [];
-		
+
 		for (const item of blacklistPatterns) {
 			if (item.pattern.test(code)) {
 				foundKeywords.push(item.name);
 			}
 		}
-		
+
 		return {
 			found: foundKeywords.length > 0,
-			keywords: foundKeywords
+			keywords: foundKeywords,
 		};
 	}
 

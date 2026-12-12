@@ -14,7 +14,7 @@ export class NFCWeb extends WebPlugin {
 		/* no-op on web */
 	}
 
-	async writeNDEF<T extends PayloadType = number[]>(_options: NDEFWriteOptions<T>): Promise<void> {
+	async writeNDEF<T extends PayloadType = number[]>(_options: NDEFWriteOptions<T>): Promise<never> {
 		throw this.unimplemented('Web NFC write is not implemented in the Capacitor bridge.');
 	}
 

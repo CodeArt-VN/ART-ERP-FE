@@ -27,16 +27,13 @@
 			<datatable-column class="col-id" name="#" property="Id" [navLink]="pageConfig.pageName"></datatable-column>
 			<datatable-column class="col-name" name="Name" property="Name">
 				<ng-template let-i="row" datatable-cell-template>
-					<div class="cam-person" >
+					<div class="cam-person">
 						<a class="bold" [routerLink]="['/' + pageConfig.pageName + '/' + i.Id]">
 							<ion-text color="dark">{{ i.Name }}</ion-text>
 						</a>
-						<app-branch-breadcrumbs
-							class="medium"
-							*ngIf="i.IDBranch"
-							[Id]="i.IDBranch"
-							[Items]="env.branchList"
-						></app-branch-breadcrumbs>
+						@if (i.IDBranch) {
+						<app-branch-breadcrumbs class="medium" [Id]="i.IDBranch" [Items]="env.branchList"></app-branch-breadcrumbs>
+						}
 					</div>
 				</ng-template>
 			</datatable-column>
@@ -48,7 +45,9 @@
 			</datatable-column>
 			<datatable-column class="col-code" name="Code" property="Code">
 				<ng-template let-i="row" datatable-cell-template>
-					<span *ngIf="i.Code">{{ i.Code }}</span>
+					@if (i.Code) {
+					<span>{{ i.Code }}</span>
+					}
 				</ng-template>
 			</datatable-column>
 		</app-data-table>

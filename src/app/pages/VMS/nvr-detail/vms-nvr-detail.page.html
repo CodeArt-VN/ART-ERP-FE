@@ -1,31 +1,22 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-button
-			*ngIf="item?.Id && pageConfig.canEdit !== false"
-			title="{{ 'Scan cameras' | translate }}"
-			(click)="scanChannels()"
-		>
+		@if (item?.Id && pageConfig.canEdit !== false) {
+		<ion-button title="{{ 'Scan cameras' | translate }}" (click)="scanChannels()">
 			<ion-icon slot="icon-only" name="scan-outline"></ion-icon>
 		</ion-button>
-		<ion-button
-			*ngIf="pageConfig.canEdit !== false && selectedCameras.length"
-			title="{{ (bulkNextInUse() ? 'In use' : 'Stop using') | translate }}"
-			(click)="bulkToggleInUse($event)"
-		>
-			<ion-icon
-				slot="icon-only"
-				[color]="bulkNextInUse() ? 'medium' : 'success'"
-				[name]="bulkNextInUse() ? 'ellipse-outline' : 'checkmark-circle'"
-			></ion-icon>
+		} @if (pageConfig.canEdit !== false && selectedCameras.length) {
+		<ion-button title="{{ (bulkNextInUse() ? 'In use' : 'Stop using') | translate }}" (click)="bulkToggleInUse($event)">
+			<ion-icon slot="icon-only" [color]="bulkNextInUse() ? 'medium' : 'success'" [name]="bulkNextInUse() ? 'ellipse-outline' : 'checkmark-circle'"></ion-icon>
 		</ion-button>
+		}
 	</app-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
 	<div id="vms-nvr-detail-page" style="position: absolute; z-index: 30005"></div>
-	<div class="main-view" *ngIf="item && pageConfig.showSpinner == false">
+	@if (item && pageConfig.showSpinner == false) {
+	<div class="main-view">
 		<app-page-title class="ion-padding safe-max-width" [pageConfig]="pageConfig"></app-page-title>
-
 		<ion-grid fixed>
 			<form [formGroup]="formGroup">
 				<ion-row class="hr-group">
@@ -62,10 +53,7 @@
 					<ion-col size="12" size-sm size-xl="4">
 						<app-form-control [field]="{ id: 'Vendor', label: 'Vendor', type: 'text', form: formGroup }" (change)="saveChange()"></app-form-control>
 						<app-form-control [field]="{ id: 'Username', label: 'Username', type: 'text', form: formGroup }" (change)="saveChange()"></app-form-control>
-						<app-form-control
-							[field]="{ id: 'PasswordEnc', label: 'Password', type: showPassword ? 'text' : 'password', form: formGroup }"
-							(change)="saveChange()"
-						>
+						<app-form-control [field]="{ id: 'PasswordEnc', label: 'Password', type: showPassword ? 'text' : 'password', form: formGroup }" (change)="saveChange()">
 							<a label="" class="show-password" (click)="toggleShowPassword($event)">
 								<ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
 							</a>
@@ -73,8 +61,8 @@
 						<app-form-control [field]="{ id: 'Protocol', label: 'Protocol', type: 'text', form: formGroup }" (change)="saveChange()"></app-form-control>
 					</ion-col>
 				</ion-row>
-
-				<ion-row class="hr-group" *ngIf="item.Id">
+				@if (item.Id) {
+				<ion-row class="hr-group">
 					<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 						<ion-list-header class="ion-no-padding">
 							<ion-label color="primary">{{ 'Available cameras' | translate }}</ion-label>
@@ -90,9 +78,7 @@
 							[isQueryLocalOnly]="true"
 						>
 							<datatable-empty-message>
-								<ng-template datatable-empty-message-template>
-									{{ 'No cameras on this NVR' | translate }}
-								</ng-template>
+								<ng-template datatable-empty-message-template> {{ 'No cameras on this NVR' | translate }} </ng-template>
 							</datatable-empty-message>
 							<datatable-column [checkbox]="true" name="" [canSort]="false" [canFilter]="false">
 								<ng-template datatable-header-template>
@@ -107,8 +93,11 @@
 							</datatable-column>
 							<datatable-column class="col-number col-ch" name="Channel" property="ChannelNo">
 								<ng-template let-i="row" datatable-cell-template>
-									<span *ngIf="i.ChannelNo != null">CH{{ i.ChannelNo }}</span>
-									<span *ngIf="i.ChannelNo == null">—</span>
+									@if (i.ChannelNo != null) {
+									<span>CH{{ i.ChannelNo }}</span>
+									} @if (i.ChannelNo == null) {
+									<span>—</span>
+									}
 								</ng-template>
 							</datatable-column>
 							<datatable-column class="col-name flex-break" name="Name" property="Name"></datatable-column>
@@ -134,21 +123,22 @@
 							</datatable-column>
 							<datatable-column class="col-icon" name="" property="Id" [canSort]="false" [canFilter]="false">
 								<ng-template let-i="row" datatable-cell-template>
+									@if (pageConfig.canEdit !== false && savedInDb(i)) {
 									<ion-icon
-										*ngIf="pageConfig.canEdit !== false && savedInDb(i)"
 										color="danger"
 										class="min-btn clickable"
 										name="trash-outline"
 										[attr.title]="'Remove' | translate"
 										(click)="removeCamera(i, $event)"
 									></ion-icon>
+									}
 								</ng-template>
 							</datatable-column>
 						</app-data-table>
 					</ion-col>
 				</ion-row>
-
-				<ion-row class="hr-group" *ngIf="item.Id">
+				} @if (item.Id) {
+				<ion-row class="hr-group">
 					<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 						<ion-list-header class="ion-no-padding">
 							<ion-label color="primary">{{ 'Other information' | translate }}</ion-label>
@@ -161,14 +151,14 @@
 						<app-form-control [field]="{ id: 'ModifiedDate', type: 'span-datetime', label: 'Last modified date', form: formGroup }"></app-form-control>
 					</ion-col>
 					<ion-col size="12" size-sm size-xl="4">
-						<app-form-control
-							[field]="{ id: 'IDBranch', type: 'branch-breadcrumbs', label: 'Branch', form: formGroup, dataSource: env.branchList }"
-						></app-form-control>
+						<app-form-control [field]="{ id: 'IDBranch', type: 'branch-breadcrumbs', label: 'Branch', form: formGroup, dataSource: env.branchList }"></app-form-control>
 						<app-form-control [field]="{ id: 'Remark', label: 'Remark', type: 'textarea', form: formGroup }" (change)="saveChange()"></app-form-control>
 					</ion-col>
 				</ion-row>
+				}
 			</form>
 		</ion-grid>
 	</div>
+	}
 	<app-page-message [itemsLength]="item ? 1 : 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>
