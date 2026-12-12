@@ -1,20 +1,11 @@
-import {
-	AfterViewInit,
-	ChangeDetectorRef,
-	Component,
-	ElementRef,
-	Input,
-	OnDestroy,
-	OnInit,
-	SimpleChanges,
-	ViewChild,
-} from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, OnDestroy, OnInit, SimpleChanges, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
 	selector: 'app-branch-breadcrumbs',
 	templateUrl: './branch-breadcrumbs.component.html',
 	styleUrls: ['./branch-breadcrumbs.component.scss'],
 	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	host: {
 		'[class.auto-fit]': 'useAutoFit',
 	},

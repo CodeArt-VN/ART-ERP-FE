@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { ActionSheetController, NavController, Platform } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ActionSheetController, NavController, Platform } from '@ionic/angular/lazy';
 
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -8,6 +8,7 @@ import { EnvService } from 'src/app/services/core/env.service';
 	selector: 'app-about',
 	templateUrl: 'about.page.html',
 	styleUrls: ['about.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class AboutPage extends PageBase {

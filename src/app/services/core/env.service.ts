@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Network } from '@capacitor/network';
-import { AlertController, LoadingController, ToastController } from '@ionic/angular';
+import { AlertController, LoadingController, ToastController } from '@ionic/angular/lazy';
 import * as signalR from '@microsoft/signalr';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable, Observer, Subject, fromEvent, merge, firstValueFrom } from 'rxjs';
@@ -329,7 +329,7 @@ export class EnvService {
 	 */
 	showLoading(message, promise) {
 		return new Promise((resolve, reject) => {
-			this.translateResource(message).then((transMessage: string) => {
+			this.translateResource(message).then((transMessage: any) => {
 				this.loadingController.create({ cssClass: 'my-custom-class', message: transMessage }).then((loading) => {
 					loading.present();
 					setTimeout(() => {

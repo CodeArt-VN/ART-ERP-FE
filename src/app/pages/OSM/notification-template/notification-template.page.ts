@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 
 import { SortConfig } from 'src/app/interfaces/options-interface';
 import { PageBase } from 'src/app/page-base';
@@ -11,6 +11,7 @@ import { BRA_BranchProvider, OSM_TemplateProvider } from 'src/app/services/stati
 	selector: 'app-notification-template',
 	templateUrl: 'notification-template.page.html',
 	styleUrls: ['notification-template.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class NotificationTemplatePage extends PageBase {
@@ -32,7 +33,6 @@ export class NotificationTemplatePage extends PageBase {
 
 	preLoadData(event?: any): void {
 		super.preLoadData(event);
-
 	}
 	loadedData(event) {
 		super.loadedData(event);

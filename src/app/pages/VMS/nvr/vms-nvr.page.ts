@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { firstValueFrom } from 'rxjs';
 import { SortConfig } from 'src/app/interfaces/options-interface';
 import { PageBase } from 'src/app/page-base';
@@ -13,6 +13,7 @@ import { nvrApplyCameraCounts, nvrCameraCount, nvrCameraInUse, nvrNeedsCameraCou
 	selector: 'app-vms-nvr',
 	templateUrl: 'vms-nvr.page.html',
 	styleUrls: ['vms-nvr.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class VmsNvrPage extends PageBase {

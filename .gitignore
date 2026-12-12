@@ -94,6 +94,22 @@ ios/**/*
 !ios/App/
 !ios/App/App/
 !ios/App/App/Info.plist
+!ios/App/App/App.entitlements
+!ios/App/App/App.swift
+!ios/App/App/CapacitorView.swift
+!ios/App/App/AppDelegate.swift
+!ios/App/App/SceneDelegate.swift
+!ios/App/App/Assets.xcassets/
+!ios/App/App/Assets.xcassets/**
+!ios/App/App/Base.lproj/
+!ios/App/App/Base.lproj/LaunchScreen.storyboard
+!ios/App/App.xcodeproj/
+!ios/App/App.xcodeproj/project.pbxproj
+!ios/App/CapApp-SPM/
+!ios/App/CapApp-SPM/Package.swift
+!ios/App/CapApp-SPM/Sources/
+!ios/App/CapApp-SPM/Sources/CapApp-SPM/
+!ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift
 
 
 

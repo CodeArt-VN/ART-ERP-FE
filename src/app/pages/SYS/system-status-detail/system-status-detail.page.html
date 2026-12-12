@@ -16,45 +16,39 @@
 				<ion-col size="12" size-sm="12" size-md="6">
 					<div class="c-control">
 						<label class="c-label" for="Name"
-							>{{'Name' | translate}}
-							<span
-								*ngIf="!formGroup.controls.Name.valid && !formGroup.controls.Name.pending && (formGroup.controls.Name.dirty || submitAttempt)"
-								ion-text
-								color="danger"
-								>(*)</span
-							>
+							>{{'Name' | translate}} @if (!formGroup.controls.Name.valid && !formGroup.controls.Name.pending && (formGroup.controls.Name.dirty || submitAttempt)) {
+							<span ion-text color="danger">(*)</span>
+							}
 						</label>
 						<input class="c-input" id="Name" formControlName="Name" type="text" />
 					</div>
 					<div class="c-control">
 						<label class="c-label" for="IDParent"
-							>{{'Belonged to' | translate}}
-							<span
-								*ngIf="!formGroup.controls.IDParent.valid && !formGroup.controls.IDParent.pending && (formGroup.controls.IDParent.dirty || submitAttempt)"
-								ion-text
-								color="danger"
-								>(*)</span
-							>
+							>{{'Belonged to' | translate}} @if (!formGroup.controls.IDParent.valid && !formGroup.controls.IDParent.pending && (formGroup.controls.IDParent.dirty ||
+							submitAttempt)) {
+							<span ion-text color="danger">(*)</span>
+							}
 						</label>
 
 						<select class="c-input c-dropdown" formControlName="IDParent">
-							<option [disabled]="t.Flag" *ngFor="let t of items" [value]="t.Id">{{t.Name}}</option>
+							@for (t of items; track t) {
+							<option [disabled]="t.Flag" [value]="t.Id">{{t.Name}}</option>
+							}
 						</select>
 					</div>
 
 					<div class="c-control">
 						<label class="c-label" for="Color"
-							>{{'Status color' | translate}}
-							<span
-								*ngIf="!formGroup.controls.Color.valid && !formGroup.controls.Color.pending && (formGroup.controls.Color.dirty || submitAttempt)"
-								ion-text
-								color="danger"
-								>(*)</span
-							>
+							>{{'Status color' | translate}} @if (!formGroup.controls.Color.valid && !formGroup.controls.Color.pending && (formGroup.controls.Color.dirty ||
+							submitAttempt)) {
+							<span ion-text color="danger">(*)</span>
+							}
 						</label>
 						<ion-text [color]="formGroup.controls.Color.value">
 							<select class="c-input c-dropdown" formControlName="Color" style="color: inherit">
-								<option *ngFor="let t of colorList" [value]="t.Code">{{t.Code}}</option>
+								@for (t of colorList; track t) {
+								<option [value]="t.Code">{{t.Code}}</option>
+								}
 							</select>
 						</ion-text>
 					</div>
@@ -71,25 +65,18 @@
 
 					<div class="c-control">
 						<label class="c-label" for="Code"
-							>{{'Code' | translate}}
-							<span
-								*ngIf="!formGroup.controls.Code.valid && !formGroup.controls.Code.pending && (formGroup.controls.Code.dirty || submitAttempt)"
-								ion-text
-								color="danger"
-								>(*)</span
-							>
+							>{{'Code' | translate}} @if (!formGroup.controls.Code.valid && !formGroup.controls.Code.pending && (formGroup.controls.Code.dirty || submitAttempt)) {
+							<span ion-text color="danger">(*)</span>
+							}
 						</label>
 						<input class="c-input" id="Code" formControlName="Code" type="text" />
 					</div>
 					<div class="c-control">
 						<label class="c-label" for="Remark"
-							>{{'Description' | translate}}
-							<span
-								*ngIf="!formGroup.controls.Remark.valid && !formGroup.controls.Remark.pending && (formGroup.controls.Remark.dirty || submitAttempt)"
-								ion-text
-								color="danger"
-								>(*)</span
-							>
+							>{{'Description' | translate}} @if (!formGroup.controls.Remark.valid && !formGroup.controls.Remark.pending && (formGroup.controls.Remark.dirty ||
+							submitAttempt)) {
+							<span ion-text color="danger">(*)</span>
+							}
 						</label>
 						<textarea rows="3" class="c-input" id="Remark" formControlName="Remark" type="textarea"></textarea>
 					</div>
@@ -101,15 +88,19 @@
 <ion-footer collapse="fade">
 	<ion-toolbar>
 		<div slot="start">
-			<ion-button fill="outline" *ngIf="item.Id && pageConfig.canDelete" (click)="delete()" color="danger"> {{'Delete' | translate}} </ion-button>
+			@if (item.Id && pageConfig.canDelete) {
+			<ion-button fill="outline" (click)="delete()" color="danger"> {{'Delete' | translate}} </ion-button>
+			}
 		</div>
 
 		<div slot="end">
-			<ion-button fill="outline" *ngIf="!item.Id" color="warning" (click)="closeModal()"> {{'Cancel' | translate}} </ion-button>
-			<ion-button fill="outline" *ngIf="item.Id && pageConfig.canEdit" (click)="refresh()" color="warning" [disabled]="!formGroup.dirty">
-				{{'Discard changes' | translate}}
-			</ion-button>
-			<ion-button [strong]="true" *ngIf="(pageConfig.canAdd || pageConfig.canEdit)" (click)="saveChange()" [disabled]="!formGroup.dirty"> {{'Save' | translate}} </ion-button>
+			@if (!item.Id) {
+			<ion-button fill="outline" color="warning" (click)="closeModal()"> {{'Cancel' | translate}} </ion-button>
+			} @if (item.Id && pageConfig.canEdit) {
+			<ion-button fill="outline" (click)="refresh()" color="warning" [disabled]="!formGroup.dirty"> {{'Discard changes' | translate}} </ion-button>
+			} @if ((pageConfig.canAdd || pageConfig.canEdit)) {
+			<ion-button [strong]="true" (click)="saveChange()" [disabled]="!formGroup.dirty"> {{'Save' | translate}} </ion-button>
+			}
 		</div>
 	</ion-toolbar>
 </ion-footer>

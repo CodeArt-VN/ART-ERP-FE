@@ -1,9 +1,10 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
 	selector: 'app-card-multi-row',
 	templateUrl: './card-multi-row.component.html',
 	styleUrls: ['./card-multi-row.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class CardMultiRowComponent implements OnInit {

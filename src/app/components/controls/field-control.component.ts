@@ -1,223 +1,299 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { lib } from 'src/app/services/static/global-functions';
 
 @Component({
 	selector: 'app-field-control',
 	template: `
-		<div class="c-control" *ngIf="field.data">
-			<ion-item class="ion-no-padding ion-no-margin" lines="none" [disabled]="field.disabled" *ngIf="!(field.type == 'toggle')">
-				<ion-label class="ion-text-wrap ">
-					<label class=" c-label" [attr.for]="field.labelForId">
-						{{ field.label }}
-						<a (click)="reset(field)" class="clickable danger" *ngIf="field.data.ValueObject != null && !field.data._InheritedConfig">[reset]</a>
-						<a (click)="field.showInherited = !field.showInherited" class="clickable success" *ngIf="field.data._InheritedConfig">[Inherit]</a>
-					</label>
-					<p *ngIf="field.remark">{{ field.remark }}</p>
-				</ion-label>
-			</ion-item>
-			<ng-container [ngSwitch]="field.type">
-				<ng-select
-					*ngSwitchCase="'select-staff'"
-					[multiple]="field.multiple"
-					[items]="field.DataSource | async"
-					[typeahead]="field.SearchInput"
-					[loading]="field.SearchLoading"
-					[virtualScroll]="true"
-					(change)="trackChange(field.data)"
-					[(ngModel)]="field.data.ValueObject"
-					[readonly]="field.disabled"
-					class="c-input no-check-dirty"
-					[labelForId]="field.labelForId"
-					[bindLabel]="field.bindLabel ? field.bindLabel : 'Name'"
-					[bindValue]="field.bindValue"
-				>
-					<ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
-						<ion-chip *ngFor="let i of items">
-							<ion-avatar><ion-img #img [src]="field.imgPath + i.Code + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img></ion-avatar>
-							<ion-label>{{ i.FullName }}</ion-label>
-							<ion-icon (click)="clear(i)" name="close-circle"></ion-icon>
-						</ion-chip>
-					</ng-template>
-					<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-						<div *ngIf="i">
-							<ion-avatar><ion-img #img [src]="field.imgPath + i.Code + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img></ion-avatar>
-							<span [ngOptionHighlight]="search">{{ i.FullName }}</span
-							><br />
-							<small
-								>#<b
-									><span class="important" [ngOptionHighlight]="search">{{ i.Id }} - {{ i.Code }}</span></b
-								>
-								<span *ngIf="i.Phone">
-									| điện thoại:
-									<b [ngOptionHighlight]="search">{{ i.Phone }}</b></span
-								></small
-							>
-						</div>
-					</ng-template>
-				</ng-select>
-				<ng-select
-					*ngSwitchCase="'select-contact'"
-					[multiple]="field.multiple"
-					[items]="field.DataSource | async"
-					[typeahead]="field.SearchInput"
-					[loading]="field.SearchLoading"
-					[virtualScroll]="true"
-					(change)="trackChange(field.data)"
-					[(ngModel)]="field.data.ValueObject"
-					[readonly]="field.disabled"
-					class="c-input no-check-dirty"
-					[labelForId]="field.labelForId"
-					[bindLabel]="field.bindLabel ? field.bindLabel : 'Name'"
-					[bindValue]="field.bindValue"
-				>
-					<ng-template ng-label-tmp let-i="item" let-a="item.Address">
-						{{ i.Name }}
-						<small *ngIf="a">
-							<span *ngIf="a.AddressLine1"> | {{ a.AddressLine1 }}</span>
-							<span *ngIf="a.Ward">, {{ a.Ward }}</span>
-							<span *ngIf="a.District">, {{ a.District }}</span>
-							<span *ngIf="a.Province">, {{ a.Province }}</span>
-						</small>
-					</ng-template>
-					<ng-template ng-option-tmp let-i="item" let-a="item.Address" let-search="searchTerm">
-						<div *ngIf="i">
-							<div>
-								<span [ngOptionHighlight]="search">{{ i.Name }}</span>
-								<span *ngIf="i.WorkPhone">
-									|
+		@if (field.data) {
+			<div class="c-control">
+				@if (!(field.type == 'toggle')) {
+					<ion-item class="ion-no-padding ion-no-margin" lines="none" [disabled]="field.disabled">
+						<ion-label class="ion-text-wrap ">
+							<label class=" c-label" [attr.for]="field.labelForId">
+								{{ field.label }}
+								@if (field.data.ValueObject != null && !field.data._InheritedConfig) {
+									<a (click)="reset(field)" class="clickable danger">[reset]</a>
+								}
+								@if (field.data._InheritedConfig) {
+									<a (click)="field.showInherited = !field.showInherited" class="clickable success">[Inherit]</a>
+								}
+							</label>
+							@if (field.remark) {
+								<p>{{ field.remark }}</p>
+							}
+						</ion-label>
+					</ion-item>
+				}
+				@switch (field.type) {
+					@case ('select-staff') {
+						<ng-select
+							[multiple]="field.multiple"
+							[items]="field.DataSource | async"
+							[typeahead]="field.SearchInput"
+							[loading]="field.SearchLoading"
+							[virtualScroll]="true"
+							(change)="trackChange(field.data)"
+							[(ngModel)]="field.data.ValueObject"
+							[readonly]="field.disabled"
+							class="c-input no-check-dirty"
+							[labelForId]="field.labelForId"
+							[bindLabel]="field.bindLabel ? field.bindLabel : 'Name'"
+							[bindValue]="field.bindValue"
+						>
+							<ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+								@for (i of items; track i) {
+									<ion-chip>
+										<ion-avatar><ion-img #img [src]="field.imgPath + i.Code + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img></ion-avatar>
+										<ion-label>{{ i.FullName }}</ion-label>
+										<ion-icon (click)="clear(i)" name="close-circle"></ion-icon>
+									</ion-chip>
+								}
+							</ng-template>
+							<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
+								@if (i) {
+									<div>
+										<ion-avatar><ion-img #img [src]="field.imgPath + i.Code + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img></ion-avatar>
+										<span [ngOptionHighlight]="search">{{ i.FullName }}</span><br />
+										<small
+											>#<b
+												><span class="important" [ngOptionHighlight]="search">{{ i.Id }} - {{ i.Code }}</span></b
+											>
+											@if (i.Phone) {
+												<span>
+													| điện thoại:
+													<b [ngOptionHighlight]="search">{{ i.Phone }}</b></span
+												>
+											}
+										</small>
+									</div>
+								}
+							</ng-template>
+						</ng-select>
+					}
+					@case ('select-contact') {
+						<ng-select
+							[multiple]="field.multiple"
+							[items]="field.DataSource | async"
+							[typeahead]="field.SearchInput"
+							[loading]="field.SearchLoading"
+							[virtualScroll]="true"
+							(change)="trackChange(field.data)"
+							[(ngModel)]="field.data.ValueObject"
+							[readonly]="field.disabled"
+							class="c-input no-check-dirty"
+							[labelForId]="field.labelForId"
+							[bindLabel]="field.bindLabel ? field.bindLabel : 'Name'"
+							[bindValue]="field.bindValue"
+						>
+							<ng-template ng-label-tmp let-i="item" let-a="item.Address">
+								{{ i.Name }}
+								@if (a) {
 									<small>
-										<b [ngOptionHighlight]="search">{{ i.WorkPhone }}</b>
-									</small></span
-								>
-							</div>
-							<small *ngIf="a">
-								<b *ngIf="i.Code"
-									><span class="important" [ngOptionHighlight]="search">{{ i.Code }}</span></b
-								>
-								<span *ngIf="a.AddressLine1"> | {{ a.AddressLine1 }}</span>
-								<span *ngIf="a.Ward">, {{ a.Ward }}</span>
-								<span *ngIf="a.District">, {{ a.District }}</span>
-								<span *ngIf="a.Province">, {{ a.Province }}</span>
-								<br *ngIf="a.AddressLine2 || a.Contact" />
-								<span *ngIf="a.AddressLine2">{{ a.AddressLine2 }}</span>
-								<span *ngIf="a.Contact"> | {{ a.Contact }}</span>
-								<span *ngIf="a.Phone1"> - {{ a.Phone1 }}</span>
-								<span *ngIf="a.Phone2"> - {{ a.Phone2 }}</span>
-							</small>
-						</div>
-					</ng-template>
-
-					<ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
-						<ion-chip *ngFor="let i of items">
-							<ion-label>{{ i.Name }}</ion-label>
-							<ion-icon (click)="clear(i)" name="close-circle"></ion-icon>
-						</ion-chip>
-					</ng-template>
-				</ng-select>
-				<ng-select
-					*ngSwitchCase="'select-branch'"
-					[searchFn]="searchShowAllChildren"
-					[items]="field.items"
-					(change)="trackChange(field.data)"
-					[(ngModel)]="field.data.ValueObject"
-					[readonly]="field.disabled"
-					class="c-input no-check-dirty"
-					[labelForId]="field.labelForId"
-					[bindLabel]="field.bindLabel ? field.bindLabel : 'Name'"
-					[bindValue]="field.bindValue"
-					[virtualScroll]="true"
-					appendTo="#ng-select-holder"
-					placeholder="Chọn đơn vị..."
-				>
-					<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-						<div *ngIf="i">
-							<div>
-								<span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span>
-								<ion-text [color]="i.Type == 'Company' ? 'primary' : 'dark'" [ngOptionHighlight]="search">{{ i.Name }}</ion-text>
-							</div>
-						</div>
-					</ng-template>
-				</ng-select>
-				<ng-select
-					*ngSwitchCase="'select'"
-					[items]="field.items"
-					(change)="trackChange(field.data)"
-					[(ngModel)]="field.data.ValueObject"
-					[readonly]="field.disabled"
-					class="c-input no-check-dirty"
-					[labelForId]="field.labelForId"
-					[bindLabel]="field.bindLabel ? field.bindLabel : 'Name'"
-					[bindValue]="field.bindValue"
-				>
-					<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-						<div *ngIf="i">
-							<div>
-								<span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span>
-								<ion-text [color]="i.Color || 'dark'" [ngOptionHighlight]="search">{{ i[field.bindLabel ? field.bindLabel : 'Name'] }}</ion-text>
-							</div>
-						</div>
-					</ng-template>
-				</ng-select>
-				<input
-					*ngSwitchCase="'string'"
-					[id]="field.labelForId"
-					(change)="trackChange(field.data)"
-					[(ngModel)]="field.data.ValueObject"
-					[readonly]="field.disabled"
-					class="c-input no-check-dirty"
-					type="text"
-				/>
-				<input
-					*ngSwitchCase="'number'"
-					[id]="field.labelForId"
-					(change)="trackChange(field.data)"
-					[(ngModel)]="field.data.ValueObject"
-					[readonly]="field.disabled"
-					class="c-input no-check-dirty"
-					type="number"
-				/>
-				<textarea
-					*ngSwitchCase="'textarea'"
-					[id]="field.labelForId"
-					(change)="trackChange(field.data)"
-					[(ngModel)]="field.data.ValueObject"
-					[readonly]="field.disabled"
-					class="c-input no-check-dirty"
-					rows="3"
-					type="textarea"
-				></textarea>
-			</ng-container>
-			<ion-item class="ion-no-padding" lines="none" *ngIf="field.type == 'toggle'">
-				<ion-label class="ion-text-wrap">
-					<label class="c-label" [attr.for]="field.labelForId">
-						{{ field.label }}
-
-						<a (click)="reset(field)" class="clickable" *ngIf="field.data.ValueObject != null && !field.data._InheritedConfig">[reset]</a>
-						<a (click)="field.showInherited = !field.showInherited" class="clickable" *ngIf="field.data._InheritedConfig">[Inherit]</a>
-					</label>
-					<p *ngIf="field.remark">{{ field.remark }}</p>
-				</ion-label>
-				<ion-toggle
-					[id]="field.labelForId"
-					(click)="trackChange(field.data)"
-					[(ngModel)]="field.data.ValueObject"
-					[disabled]="field.disabled"
-					slot="end"
-					color="primary"
-				></ion-toggle>
-			</ion-item>
-
-			<div *ngIf="field.showInherited && field.data._InheritedConfig" style="opacity: 0.8; margin: 5px 0 32px 0px;">
-				<label class="c-label"> Inherit from </label>
-				<app-branch-breadcrumbs
-					[maxItems]="3"
-					[Id]="field.data._InheritedConfig.IDBranch"
-					[Items]="field.data._InheritedConfig._Branches"
-					class="c-input disable breadcrumbs"
-				></app-branch-breadcrumbs>
+										@if (a.AddressLine1) {
+											<span> | {{ a.AddressLine1 }}</span>
+										}
+										@if (a.Ward) {
+											<span>, {{ a.Ward }}</span>
+										}
+										@if (a.District) {
+											<span>, {{ a.District }}</span>
+										}
+										@if (a.Province) {
+											<span>, {{ a.Province }}</span>
+										}
+									</small>
+								}
+							</ng-template>
+							<ng-template ng-option-tmp let-i="item" let-a="item.Address" let-search="searchTerm">
+								@if (i) {
+									<div>
+										<div>
+											<span [ngOptionHighlight]="search">{{ i.Name }}</span>
+											@if (i.WorkPhone) {
+												<span>
+													|
+													<small>
+														<b [ngOptionHighlight]="search">{{ i.WorkPhone }}</b>
+													</small></span
+												>
+											}
+										</div>
+										@if (a) {
+											<small>
+												@if (i.Code) {
+													<b
+														><span class="important" [ngOptionHighlight]="search">{{ i.Code }}</span></b
+													>
+												}
+												@if (a.AddressLine1) {
+													<span> | {{ a.AddressLine1 }}</span>
+												}
+												@if (a.Ward) {
+													<span>, {{ a.Ward }}</span>
+												}
+												@if (a.District) {
+													<span>, {{ a.District }}</span>
+												}
+												@if (a.Province) {
+													<span>, {{ a.Province }}</span>
+												}
+												@if (a.AddressLine2 || a.Contact) {
+													<br />
+												}
+												@if (a.AddressLine2) {
+													<span>{{ a.AddressLine2 }}</span>
+												}
+												@if (a.Contact) {
+													<span> | {{ a.Contact }}</span>
+												}
+												@if (a.Phone1) {
+													<span> - {{ a.Phone1 }}</span>
+												}
+												@if (a.Phone2) {
+													<span> - {{ a.Phone2 }}</span>
+												}
+											</small>
+										}
+									</div>
+								}
+							</ng-template>
+							<ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+								@for (i of items; track i) {
+									<ion-chip>
+										<ion-label>{{ i.Name }}</ion-label>
+										<ion-icon (click)="clear(i)" name="close-circle"></ion-icon>
+									</ion-chip>
+								}
+							</ng-template>
+						</ng-select>
+					}
+					@case ('select-branch') {
+						<ng-select
+							[searchFn]="searchShowAllChildren"
+							[items]="field.items"
+							(change)="trackChange(field.data)"
+							[(ngModel)]="field.data.ValueObject"
+							[readonly]="field.disabled"
+							class="c-input no-check-dirty"
+							[labelForId]="field.labelForId"
+							[bindLabel]="field.bindLabel ? field.bindLabel : 'Name'"
+							[bindValue]="field.bindValue"
+							[virtualScroll]="true"
+							appendTo="#ng-select-holder"
+							placeholder="Chọn đơn vị..."
+						>
+							<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
+								@if (i) {
+									<div>
+										<div>
+											@for (l of i.levels; track l) {
+												<span>&nbsp;&nbsp;&nbsp;</span>
+											}
+											<ion-text [color]="i.Type == 'Company' ? 'primary' : 'dark'" [ngOptionHighlight]="search">{{ i.Name }}</ion-text>
+										</div>
+									</div>
+								}
+							</ng-template>
+						</ng-select>
+					}
+					@case ('select') {
+						<ng-select
+							[items]="field.items"
+							(change)="trackChange(field.data)"
+							[(ngModel)]="field.data.ValueObject"
+							[readonly]="field.disabled"
+							class="c-input no-check-dirty"
+							[labelForId]="field.labelForId"
+							[bindLabel]="field.bindLabel ? field.bindLabel : 'Name'"
+							[bindValue]="field.bindValue"
+						>
+							<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
+								@if (i) {
+									<div>
+										<div>
+											@for (l of i.levels; track l) {
+												<span>&nbsp;&nbsp;&nbsp;</span>
+											}
+											<ion-text [color]="i.Color || 'dark'" [ngOptionHighlight]="search">{{ i[field.bindLabel ? field.bindLabel : 'Name'] }}</ion-text>
+										</div>
+									</div>
+								}
+							</ng-template>
+						</ng-select>
+					}
+					@case ('string') {
+						<input
+							[id]="field.labelForId"
+							(change)="trackChange(field.data)"
+							[(ngModel)]="field.data.ValueObject"
+							[readonly]="field.disabled"
+							class="c-input no-check-dirty"
+							type="text"
+						/>
+					}
+					@case ('number') {
+						<input
+							[id]="field.labelForId"
+							(change)="trackChange(field.data)"
+							[(ngModel)]="field.data.ValueObject"
+							[readonly]="field.disabled"
+							class="c-input no-check-dirty"
+							type="number"
+						/>
+					}
+					@case ('textarea') {
+						<textarea
+							[id]="field.labelForId"
+							(change)="trackChange(field.data)"
+							[(ngModel)]="field.data.ValueObject"
+							[readonly]="field.disabled"
+							class="c-input no-check-dirty"
+							rows="3"
+							type="textarea"
+						></textarea>
+					}
+				}
+				@if (field.type == 'toggle') {
+					<ion-item class="ion-no-padding" lines="none">
+						<ion-label class="ion-text-wrap">
+							<label class="c-label" [attr.for]="field.labelForId">
+								{{ field.label }}
+								@if (field.data.ValueObject != null && !field.data._InheritedConfig) {
+									<a (click)="reset(field)" class="clickable">[reset]</a>
+								}
+								@if (field.data._InheritedConfig) {
+									<a (click)="field.showInherited = !field.showInherited" class="clickable">[Inherit]</a>
+								}
+							</label>
+							@if (field.remark) {
+								<p>{{ field.remark }}</p>
+							}
+						</ion-label>
+						<ion-toggle
+							[id]="field.labelForId"
+							(click)="trackChange(field.data)"
+							[(ngModel)]="field.data.ValueObject"
+							[disabled]="field.disabled"
+							slot="end"
+							color="primary"
+						></ion-toggle>
+					</ion-item>
+				}
+				@if (field.showInherited && field.data._InheritedConfig) {
+					<div style="opacity: 0.8; margin: 5px 0 32px 0px;">
+						<label class="c-label"> Inherit from </label>
+						<app-branch-breadcrumbs
+							[maxItems]="3"
+							[Id]="field.data._InheritedConfig.IDBranch"
+							[Items]="field.data._InheritedConfig._Branches"
+							class="c-input disable breadcrumbs"
+						></app-branch-breadcrumbs>
+					</div>
+				}
 			</div>
-		</div>
+		}
 	`,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class FieldControlComponent implements OnInit {

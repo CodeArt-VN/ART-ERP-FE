@@ -1,6 +1,6 @@
 <ion-header [translucent]="true" collapse="fade">
 	<ion-toolbar>
-		<ion-title> {{'Data correction: '| translate}} {{model?.type| translate}} </ion-title>
+		<ion-title> {{'Data correction: '| translate}} {{$safeNavigationMigration(model?.type)| translate}} </ion-title>
 		<ion-buttons slot="end">
 			<ion-button (click)="closeModal()">
 				<ion-icon name="close"></ion-icon>
@@ -10,154 +10,136 @@
 </ion-header>
 
 <ion-content appScrollbarTheme class="ion-padding" [fullscreen]="true">
-	<div class="main-view" *ngIf="item && pageConfig.showSpinner==false">
+	@if (item && pageConfig.showSpinner==false) {
+	<div class="main-view">
 		<ion-grid fixed>
 			<ng-container>
 				<ion-row class="hr-group">
-					<ng-container *ngFor="let fg of formArray?.controls">
-						<ion-col
-							[attr.size]="fg.get('cols')?.value?.default"
-							[attr.size-xs]="fg.get('cols')?.value?.xs"
-							[attr.size-sm]="fg.get('cols')?.value?.sm"
-							[attr.size-md]="fg.get('cols')?.value?.md"
-							[attr.size-lg]="fg.get('cols')?.value?.lg"
-							[attr.size-xl]="fg.get('cols')?.value?.xl"
-						>
-							<ion-list-header class="ion-no-padding">
-								<ion-label color="primary">{{fg.get('title')?.value || 'Unknown' | translate}}</ion-label>
-							</ion-list-header>
-						</ion-col>
-						<ion-col
-							class="ion-no-padding"
-							[attr.size]="fg.get('subCols')?.value?.default"
-							[attr.size-xs]="fg.get('subCols')?.value?.xs"
-							[attr.size-sm]="fg.get('subCols')?.value?.sm"
-							[attr.size-md]="fg.get('subCols')?.value?.md"
-							[attr.size-lg]="fg.get('subCols')?.value?.lg"
-							[attr.size-xl]="fg.get('subCols')?.value?.xl"
-						>
-							<ion-row>
-								<ng-container *ngTemplateOutlet="RecursionForm; context:{ fg: fg}"></ng-container>
-							</ion-row>
-						</ion-col>
-					</ng-container>
+					@for (fg of formArray?.controls; track fg) {
+					<ion-col
+						[attr.size]="fg.get('cols')?.value?.default"
+						[attr.size-xs]="fg.get('cols')?.value?.xs"
+						[attr.size-sm]="fg.get('cols')?.value?.sm"
+						[attr.size-md]="fg.get('cols')?.value?.md"
+						[attr.size-lg]="fg.get('cols')?.value?.lg"
+						[attr.size-xl]="fg.get('cols')?.value?.xl"
+					>
+						<ion-list-header class="ion-no-padding">
+							<ion-label color="primary">{{fg.get('title')?.value || 'Unknown' | translate}}</ion-label>
+						</ion-list-header>
+					</ion-col>
+					<ion-col
+						class="ion-no-padding"
+						[attr.size]="fg.get('subCols')?.value?.default"
+						[attr.size-xs]="fg.get('subCols')?.value?.xs"
+						[attr.size-sm]="fg.get('subCols')?.value?.sm"
+						[attr.size-md]="fg.get('subCols')?.value?.md"
+						[attr.size-lg]="fg.get('subCols')?.value?.lg"
+						[attr.size-xl]="fg.get('subCols')?.value?.xl"
+					>
+						<ion-row>
+							<ng-container *ngTemplateOutlet="RecursionForm; context:{ fg: fg}"></ng-container>
+						</ion-row>
+					</ion-col>
+					}
 				</ion-row>
 			</ng-container>
 		</ion-grid>
 	</div>
+	}
 </ion-content>
 
 <ng-template #RecursionForm let-fg="fg">
-	<ng-container *ngIf="fg.get('isGroup')?.value">
-		<ng-container *ngTemplateOutlet="GroupRecursion; context:{ fg: fg}"></ng-container>
-	</ng-container>
-	<ng-container *ngIf="!fg.get('isGroup')?.value">
-		<ng-container *ngFor="let i of getKeys(fg.controls)">
-			<ng-container *ngIf="getControlType(fg.get(i)) as type">
-				<ng-container *ngIf="type === 'control'">
-					<ng-container *ngIf="fg.get(i).field">
-						<ion-col
-							[attr.size]="fg.get(i).field.cols?.default"
-							[attr.size-xs]="fg.get(i).field.cols?.xs"
-							[attr.size-sm]="fg.get(i).field.cols?.sm"
-							[attr.size-md]="fg.get(i).field.cols?.md"
-							[attr.size-lg]="fg.get(i).field.cols?.lg"
-							[attr.size-xl]="fg.get(i).field.cols?.xl"
-						>
-							<app-form-control [field]="getField(fg,fg.get(i).field)"> </app-form-control>
-						</ion-col>
-					</ng-container>
-				</ng-container>
-				<!-- Render Form Group -->
-				<ng-container *ngIf="type === 'group'">
-					<ng-container *ngTemplateOutlet="RecursionForm; context:{ fg: fg.get(i)}"></ng-container>
-				</ng-container>
-				<!-- Render Form Array -->
-				<ng-container *ngIf="type === 'array'">
-					<ion-row class="hr-group" *ngIf="fg.get(i).field.label">
-						<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
-							<ion-list-header class="ion-no-padding">
-								<ion-label color="primary">{{fg.get(i).field.label | translate}}</ion-label>
-							</ion-list-header>
-						</ion-col>
-					</ion-row>
-					<ng-container *ngFor="let a of fg.get(i)['controls']">
-						<!-- <ng-container *ngIf="!fg.get(i).field.component">
-			  </ng-container>
-			-->
-						<!-- {{a.value | json }} -->
-						<ng-container *ngTemplateOutlet="RecursionForm; context:{ fg: a}"> </ng-container>
-						<!-- <ng-container *ngIf="fg.get(i).field.component">
-				<ng-container *ngTemplateOutlet="RenderComponent; context:{ data: a,component:fg.get(i).field.component}">
-				</ng-container>
-			  </ng-container> -->
-					</ng-container>
-				</ng-container>
-
-				<!-- Render Form Array -->
-				<ng-container *ngIf="type === 'addresses-component'">
-					<app-address
-						*ngFor="let addressCtrl of $any(fg.get(i)).controls; let j = index"
-						[address]="addressCtrl.value"
-						[canEdit]="true"
-						[mapLoading]="env.isMapLoaded"
-						(onChange)="changeAddress(addressCtrl, $event)"
-						(onDelete)="removeAddress(addressCtrl,fg,j)"
-					>
-					</app-address>
-
-					<ion-row class="hr-group border">
-						<ion-button (click)="addAddress(fg)"> {{ 'Add address' | translate }} </ion-button>
-					</ion-row>
-					<!-- 					
-						(onChange)="changeAddress($event)"
-							(onDelete)="removeAddress($event)" -->
-				</ng-container>
-
-				<ng-container *ngIf="type === 'tax-infos-component'">
-					<app-tax-info
-						*ngFor="let taxInfo of $any(fg.get(i)).controls; let j = index"
-						[taxInfo]="taxInfo.value"
-						[canEdit]="pageConfig.canEdit"
-						(onChange)="changeTaxInfo(taxInfo,fg,$event)"
-						(onDelete)="removeTaxInfo(taxInfo,fg,j)"
-					></app-tax-info>
-
-					<ion-row class="hr-group border">
-						<ion-button (click)="addTaxInfo(fg)"> {{ 'Add billing information' | translate }} </ion-button>
-					</ion-row>
-					<!-- 					
-						(onChange)="changeAddress($event)"
-							(onDelete)="removeAddress($event)" -->
-				</ng-container>
-			</ng-container>
-		</ng-container>
-	</ng-container>
+	@if (fg.get('isGroup')?.value) {
+	<ng-container *ngTemplateOutlet="GroupRecursion; context:{ fg: fg}"></ng-container>
+	} @if (!fg.get('isGroup')?.value) { @for (i of getKeys(fg.controls); track i) { @if (getControlType(fg.get(i)); as type) { @if (type === 'control') { @if (fg.get(i).field) {
+	<ion-col
+		[attr.size]="fg.get(i).field.cols?.default"
+		[attr.size-xs]="fg.get(i).field.cols?.xs"
+		[attr.size-sm]="fg.get(i).field.cols?.sm"
+		[attr.size-md]="fg.get(i).field.cols?.md"
+		[attr.size-lg]="fg.get(i).field.cols?.lg"
+		[attr.size-xl]="fg.get(i).field.cols?.xl"
+	>
+		<app-form-control [field]="getField(fg,fg.get(i).field)"> </app-form-control>
+	</ion-col>
+	} }
+	<!-- Render Form Group -->
+	@if (type === 'group') {
+	<ng-container *ngTemplateOutlet="RecursionForm; context:{ fg: fg.get(i)}"></ng-container>
+	}
+	<!-- Render Form Array -->
+	@if (type === 'array') { @if (fg.get(i).field.label) {
+	<ion-row class="hr-group">
+		<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
+			<ion-list-header class="ion-no-padding">
+				<ion-label color="primary">{{fg.get(i).field.label | translate}}</ion-label>
+			</ion-list-header>
+		</ion-col>
+	</ion-row>
+	} @for (a of fg.get(i)['controls']; track a) {
+	<!-- <ng-container *ngIf="!fg.get(i).field.component">
+          </ng-container>
+          -->
+	<!-- {{a.value | json }} -->
+	<ng-container *ngTemplateOutlet="RecursionForm; context:{ fg: a}"> </ng-container>
+	<!-- <ng-container *ngIf="fg.get(i).field.component">
+          <ng-container *ngTemplateOutlet="RenderComponent; context:{ data: a,component:fg.get(i).field.component}">
+          </ng-container>
+        </ng-container> -->
+	} }
+	<!-- Render Form Array -->
+	@if (type === 'addresses-component') { @for (addressCtrl of $any(fg.get(i)).controls; track addressCtrl; let j = $index) {
+	<app-address
+		[address]="addressCtrl.value"
+		[canEdit]="true"
+		[mapLoading]="env.isMapLoaded"
+		(onChange)="changeAddress(addressCtrl, $event)"
+		(onDelete)="removeAddress(addressCtrl,fg,j)"
+	>
+	</app-address>
+	}
+	<ion-row class="hr-group border">
+		<ion-button (click)="addAddress(fg)"> {{ 'Add address' | translate }} </ion-button>
+	</ion-row>
+	<!--
+      (onChange)="changeAddress($event)"
+      (onDelete)="removeAddress($event)" -->
+	} @if (type === 'tax-infos-component') { @for (taxInfo of $any(fg.get(i)).controls; track taxInfo; let j = $index) {
+	<app-tax-info [taxInfo]="taxInfo.value" [canEdit]="pageConfig.canEdit" (onChange)="changeTaxInfo(taxInfo,fg,$event)" (onDelete)="removeTaxInfo(taxInfo,fg,j)"></app-tax-info>
+	}
+	<ion-row class="hr-group border">
+		<ion-button (click)="addTaxInfo(fg)"> {{ 'Add billing information' | translate }} </ion-button>
+	</ion-row>
+	<!--
+      (onChange)="changeAddress($event)"
+      (onDelete)="removeAddress($event)" -->
+	} } } }
 </ng-template>
 
 <!-- Ng-TemPlate Switch Component -->
 <!-- <ng-template #RenderComponent let-data="data" let-component="component">
-  <ng-container [ngSwitch]="component">
-    <ng-container *ngSwitchCase="'Address'">
-      <app-address [address]="data.value" [canEdit]="pageConfig.canEdit" [mapLoading]="env.isMapLoaded"
-        (onChange)="changeAddress($event,data)" (onDelete)="removeAddress($event)"></app-address>
-      <ion-row>
-        <ion-col size="12" size-xl="4"
-          *ngIf="formGroup.get('Addresses')?.valid && pageConfig.canEdit">
-          <ion-button (click)="addAddress({})">
-            {{ 'Add address' | translate }}
-          </ion-button>
-        </ion-col>
-      </ion-row>
-    </ng-container>
-
-    <ng-container *ngSwitchCase="'TaxAddress'">
-      <app-bp-tax-address [bpId]="item.Id" [canEdit]="pageConfig.canEdit" *ngIf="item.Id"></app-bp-tax-address>
-    </ng-container>
-
+<ng-container [ngSwitch]="component">
+  <ng-container *ngSwitchCase="'Address'">
+    <app-address [address]="data.value" [canEdit]="pageConfig.canEdit" [mapLoading]="env.isMapLoaded"
+    (onChange)="changeAddress($event,data)" (onDelete)="removeAddress($event)"></app-address>
+    <ion-row>
+      <ion-col size="12" size-xl="4"
+        *ngIf="formGroup.get('Addresses')?.valid && pageConfig.canEdit">
+        <ion-button (click)="addAddress({})">
+          {{ 'Add address' | translate }}
+        </ion-button>
+      </ion-col>
+    </ion-row>
   </ng-container>
+
+  <ng-container *ngSwitchCase="'TaxAddress'">
+    <app-bp-tax-address [bpId]="item.Id" [canEdit]="pageConfig.canEdit" *ngIf="item.Id"></app-bp-tax-address>
+  </ng-container>
+
+</ng-container>
 </ng-template>
- -->
+-->
 <ng-template #GroupRecursion let-fg="fg">
 	<ion-row class="hr-group">
 		<ion-col
@@ -182,9 +164,9 @@
 			[attr.size-xl]="fg.get('subCols')?.value?.xl"
 		>
 			<ion-row>
-				<ng-container *ngFor="let control of getKeys(fg.controls)">
-					<ng-container *ngTemplateOutlet="RecursionForm; context:{ fg: control}"></ng-container>
-				</ng-container>
+				@for (control of getKeys(fg.controls); track control) {
+				<ng-container *ngTemplateOutlet="RecursionForm; context:{ fg: control}"></ng-container>
+				}
 			</ion-row>
 		</ion-col>
 	</ion-row>

@@ -1,7 +1,21 @@
-import { Component, ContentChild, ElementRef, EventEmitter, Input, NgZone, OnInit, Output, QueryList, TemplateRef, ViewChild, ViewChildren } from '@angular/core';
+import {
+	Component,
+	ContentChild,
+	ElementRef,
+	EventEmitter,
+	Input,
+	NgZone,
+	OnInit,
+	Output,
+	QueryList,
+	TemplateRef,
+	ViewChild,
+	ViewChildren,
+	ChangeDetectionStrategy,
+} from '@angular/core';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { FormGroup } from '@angular/forms';
-import { ModalController } from '@ionic/angular';
+import { ModalController } from '@ionic/angular/lazy';
 
 import { InputControlField } from './controls.interface';
 import { environment } from 'src/environments/environment';
@@ -19,6 +33,7 @@ import { EnvService } from 'src/app/services/core/env.service';
 @Component({
 	selector: 'app-input-control',
 	templateUrl: './input-control.component.html',
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class InputControlComponent implements OnInit {
@@ -147,8 +162,6 @@ export class InputControlComponent implements OnInit {
 	@Input() mask: string = 'separator.2';
 	@Input() thousandSeparator: string = ',';
 
-	@Input() inputControlTemplate: any;
-
 	//treeConfig
 	@Input() searchFn?: any;
 	@Input() searchFnDefault?: boolean = false;
@@ -200,6 +213,11 @@ export class InputControlComponent implements OnInit {
 
 	get _inputControlTemplate(): TemplateRef<any> {
 		return this._inputControlTemplateInput || this._inputControlTemplateQuery;
+	}
+
+	/** Template alias used by the HTML (also settable via `[inputControlTemplate]`). */
+	get inputControlTemplate(): TemplateRef<any> {
+		return this._inputControlTemplate;
 	}
 	constructor(
 		public monacoProvider: MonacoEditorLoaderService,

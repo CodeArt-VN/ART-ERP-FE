@@ -1,5 +1,5 @@
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
-import { NavController } from '@ionic/angular';
+import { Component, OnInit, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -10,6 +10,7 @@ import { OSM_NotificationReceiverProvider } from 'src/app/services/static/servic
 	selector: 'app-page-notification',
 	templateUrl: './page-notification.component.html',
 	styleUrls: ['./page-notification.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PageNotificationComponent extends PageBase {

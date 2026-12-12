@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { ReportService } from 'src/app/services/custom/report.service';
@@ -9,6 +9,7 @@ import { BRA_BranchProvider } from 'src/app/services/static/services.service';
 	selector: 'app-query-filter',
 	templateUrl: './query-filter.component.html',
 	styleUrls: ['./query-filter.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class QueryFilterComponent extends PageBase {

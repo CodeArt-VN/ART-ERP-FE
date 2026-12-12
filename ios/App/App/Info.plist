@@ -28,6 +28,8 @@
 	<string>public.app-category.business</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NFCReaderUsageDescription</key>
+	<string>Đọc và ghi thẻ thành viên NFC</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Chụp hình checkin và quét QR code</string>
 	<key>NSFaceIDUsageDescription</key>
@@ -46,10 +48,13 @@
 	<string>Dùng để lưu trữ hình ảnh sản phẩm</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Dùng để lấy hình trưng bày, hình đại diện</string>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
-	<key>UIMainStoryboardFile</key>
-	<string>Main</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
 		<string>armv7</string>

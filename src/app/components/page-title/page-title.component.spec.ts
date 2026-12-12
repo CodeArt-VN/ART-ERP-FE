@@ -1,6 +1,6 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { IonicModule } from '@ionic/angular';
+import { IonicModule } from '@ionic/angular/lazy';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { PageTitleComponent } from './page-title.component';
@@ -8,6 +8,7 @@ import { PageTitleComponent } from './page-title.component';
 @Component({
 	selector: 'app-report-chart',
 	template: '',
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 class ReportChartStubComponent {
@@ -18,6 +19,7 @@ class ReportChartStubComponent {
 @Component({
 	selector: 'app-page-notification',
 	template: '',
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 class PageNotificationStubComponent {
@@ -85,25 +87,26 @@ describe('PageTitleComponent', () => {
 	});
 
 	it('renders mini report chart when reportId is set', () => {
-		component.reportId = 5;
+		fixture.componentRef.setInput('reportId', 5);
 		fixture.detectChanges();
+		expect(component.activeReportId).toBe(5);
 		const chart = fixture.nativeElement.querySelector('app-report-chart');
 		expect(chart).toBeTruthy();
 	});
 
 	it('hides report chart when reportIds is empty', () => {
-		component.reportIds = [];
+		fixture.componentRef.setInput('reportIds', []);
 		fixture.detectChanges();
 		const chart = fixture.nativeElement.querySelector('app-report-chart');
 		expect(chart).toBeFalsy();
 	});
 
 	it('shows page dots only when there are multiple reportIds', () => {
-		component.reportIds = [5];
+		fixture.componentRef.setInput('reportIds', [5]);
 		fixture.detectChanges();
 		expect(fixture.nativeElement.querySelector('.report-page-dots')).toBeFalsy();
 
-		component.reportIds = [5, 7];
+		fixture.componentRef.setInput('reportIds', [5, 7]);
 		fixture.detectChanges();
 		const dots = fixture.nativeElement.querySelectorAll('.report-page-dots .dot');
 		expect(dots.length).toBe(2);
@@ -112,7 +115,7 @@ describe('PageTitleComponent', () => {
 	});
 
 	it('cycles next and previous and wraps both ways', () => {
-		component.reportIds = [5, 7, 9];
+		fixture.componentRef.setInput('reportIds', [5, 7, 9]);
 		expect(component.activeReportId).toBe(5);
 
 		component.cycleReport(undefined, 1);
@@ -132,11 +135,13 @@ describe('PageTitleComponent', () => {
 	});
 
 	it('top half goes previous and bottom half goes next', () => {
-		component.reportIds = [5, 7, 9];
+		fixture.componentRef.setInput('reportIds', [5, 7, 9]);
 		fixture.detectChanges();
 
 		const next = fixture.nativeElement.querySelector('.report-page-dots-half.next') as HTMLButtonElement;
 		const prev = fixture.nativeElement.querySelector('.report-page-dots-half.prev') as HTMLButtonElement;
+		expect(next).toBeTruthy();
+		expect(prev).toBeTruthy();
 
 		next.click();
 		fixture.detectChanges();

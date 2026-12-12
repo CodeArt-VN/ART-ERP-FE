@@ -1,7 +1,7 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { NavController, LoadingController, AlertController } from '@ionic/angular';
+import { NavController, LoadingController, AlertController } from '@ionic/angular/lazy';
 
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
@@ -12,6 +12,7 @@ import { BRA_BranchProvider, SYS_IntegrationProviderProvider } from 'src/app/ser
 	selector: 'app-integration-provider-detail',
 	templateUrl: './integration-provider-detail.page.html',
 	styleUrls: ['./integration-provider-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class IntegrationProviderDetailPage extends PageBase {

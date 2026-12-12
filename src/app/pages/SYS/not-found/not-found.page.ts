@@ -1,6 +1,6 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { ActionSheetController, NavController, Platform } from '@ionic/angular';
+import { ActionSheetController, NavController, Platform } from '@ionic/angular/lazy';
 
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -9,6 +9,7 @@ import { EnvService } from 'src/app/services/core/env.service';
 	selector: 'app-not-found',
 	templateUrl: './not-found.page.html',
 	styleUrls: ['./not-found.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class NotFoundPage extends PageBase {
@@ -29,7 +30,7 @@ export class NotFoundPage extends PageBase {
 	}
 
 	get isFromLogin(): boolean {
-		const nav = this.router.lastSuccessfulNavigation;
+		const nav = this.router.lastSuccessfulNavigation();
 		const prevUrl = nav?.previousNavigation?.finalUrl?.toString() ?? '';
 		return prevUrl.includes('/login');
 	}

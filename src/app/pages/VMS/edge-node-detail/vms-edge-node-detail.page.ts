@@ -1,7 +1,7 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, LoadingController, NavController } from '@ionic/angular';
+import { AlertController, LoadingController, NavController } from '@ionic/angular/lazy';
 import { firstValueFrom } from 'rxjs';
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
@@ -15,6 +15,7 @@ import type { EdgeCameraGroup, EdgeCameraRow } from './vms-edge-node-detail.util
 	selector: 'app-vms-edge-node-detail',
 	templateUrl: './vms-edge-node-detail.page.html',
 	styleUrls: ['./vms-edge-node-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class VmsEdgeNodeDetailPage extends PageBase {
@@ -85,7 +86,7 @@ export class VmsEdgeNodeDetailPage extends PageBase {
 					sample_interval_sec: [0.5],
 					hit_cooldown_sec: [8],
 					min_face_px: [80],
-					unknown_min: [0.70],
+					unknown_min: [0.7],
 					det_size: [640],
 					require_crop_verify: [true],
 					min_skin_ratio: [0],

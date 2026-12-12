@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, QueryList, ViewChildren } from '@angular/core';
+import { Component, inject, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
 import { Subject, Subscription, concat, of, distinctUntilChanged, tap, switchMap, catchError, filter, mergeMap, from } from 'rxjs';
 
@@ -17,6 +17,7 @@ import { FormManagementService } from './services/page/form-management.service';
 @Component({
 	template: '',
 	providers: [PopoverPage],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export abstract class PageBase implements OnInit {
@@ -186,13 +187,10 @@ export abstract class PageBase implements OnInit {
 			const prop = key.slice(0, -'TimeFrame'.length);
 			const tf = q[key];
 			if (tf.From && tf.From.IsNull !== true) {
-				q[prop + 'From'] =
-					tf.From.Value ??
-					(tf.From.Type === 'Relative' ? lib.dateFormat(lib.calcTimeValue(tf.From, false), 'yyyy-mm-ddThh:MM:ss') : null);
+				q[prop + 'From'] = tf.From.Value ?? (tf.From.Type === 'Relative' ? lib.dateFormat(lib.calcTimeValue(tf.From, false), 'yyyy-mm-ddThh:MM:ss') : null);
 			}
 			if (tf.To && tf.To.IsNull !== true) {
-				q[prop + 'To'] =
-					tf.To.Value ?? (tf.To.Type === 'Relative' ? lib.dateFormat(lib.calcTimeValue(tf.To, true), 'yyyy-mm-ddThh:MM:ss') : null);
+				q[prop + 'To'] = tf.To.Value ?? (tf.To.Type === 'Relative' ? lib.dateFormat(lib.calcTimeValue(tf.To, true), 'yyyy-mm-ddThh:MM:ss') : null);
 			}
 			delete q[key];
 		});
@@ -428,7 +426,7 @@ export abstract class PageBase implements OnInit {
 
 			const keysToUpdate = new Set(showCommandRules.flatMap((rule) => rule.ShowBtns));
 
-			keysToUpdate.forEach((key: string) => {
+			keysToUpdate.forEach((key: any) => {
 				this.pageConfig[key] = commonButtons.includes(key);
 			});
 		}
@@ -1279,7 +1277,9 @@ export abstract class PageBase implements OnInit {
 		// Strip query/hash so `/hall-booking?view=week` still matches SYS_Form Code `hall-booking`
 		// (otherwise pageTitle stays empty → app-page-title shows Untitled).
 		{
-			const pathOnly = String(pageUrl || '').split('?')[0].split('#')[0];
+			const pathOnly = String(pageUrl || '')
+				.split('?')[0]
+				.split('#')[0];
 			pageUrl = pathOnly.endsWith('/') ? pathOnly : pathOnly + '/';
 			if (pageUrl && !pageUrl.startsWith('/')) pageUrl = '/' + pageUrl;
 		}
@@ -1546,19 +1546,11 @@ export abstract class PageBase implements OnInit {
 		const prevSnapshot = prevStep?.snapshot || {};
 		const entry = currStep.entry;
 
-		const linesKey =
-			this.historyService.findLinesKeyInSnapshot(currSnapshot) ||
-			this.historyService.findLinesKeyInSnapshot(prevSnapshot) ||
-			'OrderLines';
+		const linesKey = this.historyService.findLinesKeyInSnapshot(currSnapshot) || this.historyService.findLinesKeyInSnapshot(prevSnapshot) || 'OrderLines';
 		// Keep deleted lines visible (danger + strikethrough) only on DELETE steps.
 		// Id-promote PUTs (0→real Id) change identity — must not look like a delete.
 		const includeRemoved = (entry.Method || '').toUpperCase() === 'DELETE' || entry._badge === 'delete';
-		const lines = this.historyService.buildViewLinesWithRemoved(
-			prevSnapshot,
-			currSnapshot,
-			linesKey,
-			includeRemoved
-		);
+		const lines = this.historyService.buildViewLinesWithRemoved(prevSnapshot, currSnapshot, linesKey, includeRemoved);
 
 		// Keep display helpers (_Vendor, _Items, …) from live item — snapshot has business fields only.
 		// Wiping them breaks ng-select dataSource.selected / line item pickers.

@@ -1,85 +1,97 @@
 <app-page-message
 	[itemsLength]="rows.length"
 	[showSpinner]="showSpinner"
-	[message]="emptyMessage?.message"
+	[message]="$safeNavigationMigration(emptyMessage?.message)"
 	[subMessage]="
 		activeFilters?.length === 1
 			? 'Try clearing the filter below'
 			: activeFilters?.length
 				? 'Try clearing the filters below'
-				: emptyMessage?.subMessage
+				: $safeNavigationMigration(emptyMessage?.subMessage)
 	"
-	[imgSrc]="emptyMessage?.imgSrc"
-	[minHeight]="emptyMessage?.minHeight"
-	[showImg]="emptyMessage?.showImg"
+	[imgSrc]="$safeNavigationMigration(emptyMessage?.imgSrc)"
+	[minHeight]="$safeNavigationMigration(emptyMessage?.minHeight)"
+	[showImg]="$safeNavigationMigration(emptyMessage?.showImg)"
 >
-	<ng-container *ngIf="emptyMessage">
+	@if (emptyMessage) {
 		<ng-template [ngTemplateOutlet]="emptyMessage.emptyMessageTemplate" [ngTemplateOutletContext]="{}"></ng-template>
-	</ng-container>
-	<div class="active-filters" *ngIf="!rows.length && !showSpinner && activeFilters?.length">
-		<div class="active-filters-header">
-			<span class="active-filters-kicker">
-				{{ (activeFilters.length === 1 ? 'Active filter' : 'Active filters') | translate }}
-			</span>
-			<span class="active-filters-count" aria-hidden="true">{{ activeFilters.length }}</span>
-		</div>
-
-		<ul class="active-filter-list">
-			<li class="active-filter-chip" *ngFor="let f of activeFilters">
-				<div class="chip-body">
-					<span class="chip-label">{{ f.label | translate }}</span>
-					<span class="chip-value">
-						<ng-container *ngIf="f.controlType === 'time-frame'; else plainValue">
-							{{ f.displayFrom | translate }}
-							<span class="chip-range" *ngIf="f.displayTo">→ {{ f.displayTo | translate }}</span>
-						</ng-container>
-						<ng-template #plainValue>{{ f.displayValue | translate }}</ng-template>
-					</span>
+	}
+	@if (!rows.length && !showSpinner && activeFilters?.length) {
+		<div class="active-filters">
+			<div class="active-filters-header">
+				<span class="active-filters-kicker">
+					{{ (activeFilters.length === 1 ? 'Active filter' : 'Active filters') | translate }}
+				</span>
+				<span class="active-filters-count" aria-hidden="true">{{ activeFilters.length }}</span>
+			</div>
+			<ul class="active-filter-list">
+				@for (f of activeFilters; track f) {
+					<li class="active-filter-chip">
+						<div class="chip-body">
+							<span class="chip-label">{{ f.label | translate }}</span>
+							<span class="chip-value">
+								@if (f.controlType === 'time-frame') {
+									{{ f.displayFrom | translate }}
+									@if (f.displayTo) {
+										<span class="chip-range">→ {{ f.displayTo | translate }}</span>
+									}
+								} @else {
+									{{ f.displayValue | translate }}
+								}
+							</span>
+						</div>
+						<ion-button
+							class="chip-clear"
+							size="small"
+							fill="clear"
+							[attr.aria-label]="('Clear' | translate) + ' ' + (f.label | translate)"
+							(click)="onClearFilter(f.property)"
+						>
+							<ion-icon slot="icon-only" name="close-outline"></ion-icon>
+						</ion-button>
+					</li>
+				}
+			</ul>
+			@if (activeFilters.length > 1) {
+				<div class="active-filters-footer">
+					<button type="button" class="clear-all-link" (click)="onClearAllFilters()">
+						{{ 'Clear all filters' | translate }}
+					</button>
 				</div>
-				<ion-button
-					class="chip-clear"
-					size="small"
-					fill="clear"
-					[attr.aria-label]="('Clear' | translate) + ' ' + (f.label | translate)"
-					(click)="onClearFilter(f.property)"
-				>
-					<ion-icon slot="icon-only" name="close-outline"></ion-icon>
-				</ion-button>
-			</li>
-		</ul>
-
-		<div class="active-filters-footer" *ngIf="activeFilters.length > 1">
-			<button type="button" class="clear-all-link" (click)="onClearAllFilters()">
-				{{ 'Clear all filters' | translate }}
-			</button>
+			}
 		</div>
-	</div>
+	}
 </app-page-message>
 
 @if (rows.length && !showSpinner) {
 	@if (!virtualScroll) {
-		<ng-container *ngFor="let row of rows; let idx = index; trackBy: rowTrackingFn">
-			<ng-container *ngIf="row._dividers?.length">
-				<div class="row divider" *ngFor="let line of row._dividers">
-					<div class="cell">{{ line | translate }}</div>
+		@for (row of rows; track rowTrackingFn(idx, row); let idx = $index) {
+			@if (row._dividers?.length) {
+				@for (line of row._dividers; track line) {
+					<div class="row divider">
+						<div class="cell">{{ line | translate }}</div>
+					</div>
+				}
+			}
+			@if (!row._dividers?.length && row._divider) {
+				<div class="row divider">
+					<div class="cell">{{ row._divider | translate }}</div>
 				</div>
-			</ng-container>
-			<div class="row divider" *ngIf="!row._dividers?.length && row._divider">
-				<div class="cell">{{ row._divider | translate }}</div>
-			</div>
-			<datatable-body-row
-				class="row"
-				[ngClass]="{ selected: row.checked, bold: row.HasChild, 'history-changed-row': isHistoryRowChanged(row), 'history-removed-row': isHistoryRowRemoved(row) }"
-				[columns]="columns"
-				[row]="row"
-				[isSelected]="row.checked"
-				[rowIndex]="idx"
-				[editable]="editable"
-				(activate)="changeSelection(row, $event)"
-				(cellChange)="onCellChange($event)"
-				*ngIf="row.show != false"
-			></datatable-body-row>
-		</ng-container>
+			}
+			@if (row.show != false) {
+				<datatable-body-row
+					class="row"
+					[ngClass]="{ selected: row.checked, bold: row.HasChild, 'history-changed-row': isHistoryRowChanged(row), 'history-removed-row': isHistoryRowRemoved(row) }"
+					[columns]="columns"
+					[row]="row"
+					[isSelected]="row.checked"
+					[rowIndex]="idx"
+					[editable]="editable"
+					(activate)="changeSelection(row, $event)"
+					(cellChange)="onCellChange($event)"
+				></datatable-body-row>
+			}
+		}
 	} @else {
 		<app-virtual-viewport
 			#vp="virtualViewport"
@@ -93,32 +105,38 @@
 			[class.container-mode]="virtualScrollMode === 'container'"
 			(scrollProgress)="onVirtualScrollProgress($event)"
 		>
-			<div
-				*ngFor="let item of vp.renderedItems; trackBy: virtualTrackBy"
-				class="datatable-virtual-item"
-				[class.divider-item]="item.kind === 'divider'"
-				[virtualItemMeasure]="item.id"
-				[measureGeneration]="vp.measureGeneration"
-				(heightMeasured)="vp.onItemMeasured(item.id, $event)"
-			>
-				@if (item.kind === 'divider') {
-					<div class="row divider">
-						<div class="cell">{{ item.text | translate }}</div>
-					</div>
-				} @else {
-					<datatable-body-row
-						class="row"
-						[ngClass]="{ selected: item.row.checked, bold: item.row.HasChild, 'history-changed-row': isHistoryRowChanged(item.row), 'history-removed-row': isHistoryRowRemoved(item.row) }"
-						[columns]="columns"
-						[row]="item.row"
-						[isSelected]="item.row.checked"
-						[rowIndex]="item.rowIndex"
-						[editable]="editable"
-						(activate)="changeSelection(item.row, $event)"
-						(cellChange)="onCellChange($event)"
-					></datatable-body-row>
-				}
-			</div>
+			@for (item of vp.renderedItems; track virtualTrackBy($index, item)) {
+				<div
+					class="datatable-virtual-item"
+					[class.divider-item]="item.kind === 'divider'"
+					[virtualItemMeasure]="item.id"
+					[measureGeneration]="vp.measureGeneration"
+					(heightMeasured)="vp.onItemMeasured(item.id, $event)"
+				>
+					@if (item.kind === 'divider') {
+						<div class="row divider">
+							<div class="cell">{{ item.text | translate }}</div>
+						</div>
+					} @else {
+						<datatable-body-row
+							class="row"
+							[ngClass]="{
+								selected: item.row.checked,
+								bold: item.row.HasChild,
+								'history-changed-row': isHistoryRowChanged(item.row),
+								'history-removed-row': isHistoryRowRemoved(item.row),
+							}"
+							[columns]="columns"
+							[row]="item.row"
+							[isSelected]="item.row.checked"
+							[rowIndex]="item.rowIndex"
+							[editable]="editable"
+							(activate)="changeSelection(item.row, $event)"
+							(cellChange)="onCellChange($event)"
+						></datatable-body-row>
+					}
+				</div>
+			}
 		</app-virtual-viewport>
 	}
 }

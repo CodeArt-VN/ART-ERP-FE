@@ -1,10 +1,11 @@
-import { Component, OnInit, ViewChild, ElementRef, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { Component, OnInit, ViewChild, ElementRef, Input, Output, EventEmitter, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { ModalController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 @Component({
 	selector: 'app-number-input-modal',
 	templateUrl: './number-input-modal.component.html',
 	styleUrls: ['./number-input-modal.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class NumberInputModalComponent implements OnInit {

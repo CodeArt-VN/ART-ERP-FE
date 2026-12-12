@@ -2,7 +2,8 @@
 	<app-toolbar [page]="this"></app-toolbar>
 </ion-header>
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
-	<div class="main-view" *ngIf="item && pageConfig.showSpinner==false">
+	@if (item && pageConfig.showSpinner==false) {
+	<div class="main-view">
 		<ion-grid fixed>
 			<form [formGroup]="formGroup">
 				<ion-row class="hr-group">
@@ -11,10 +12,11 @@
 							<ion-label color="primary">{{'Integration action' | translate}}</ion-label>
 						</ion-list-header>
 					</ion-col>
-
 					<ion-col size="12" size-sm size-xl="4">
 						<app-form-control [field]="{id:'Code', form: formGroup }" (change)="saveChange()">
-							<small label *ngIf="item?.Id">Id: {{item.Id}}</small>
+							@if (item?.Id) {
+							<small label>Id: {{item.Id}}</small>
+							}
 						</app-form-control>
 						<app-form-control [field]="{id:'Name', label: 'Name', type: 'text', form: formGroup }" (change)="saveChange()"> </app-form-control>
 						<app-form-control
@@ -24,7 +26,6 @@
 						<app-form-control [field]="{id:'Group', label: 'Group', type: 'text', form: formGroup }" (change)="saveChange()"></app-form-control>
 						<app-form-control [field]="{id:'IsTriggerable', label: 'Is triggerable', type: 'checkbox', form: formGroup }" (change)="saveChange()"></app-form-control>
 					</ion-col>
-
 					<ion-col size="12" size-sm size-xl="4">
 						<app-form-control
 							[field]="{id:'IDProvider', label: 'Provider', dataSource: providerDataSource, type: 'ng-select', clearable: false, bindValue: 'Id',bindLabel: 'Name', form: formGroup }"
@@ -42,10 +43,11 @@
 							<label class="c-label"> {{'Reference triggers' | translate}} </label>
 							<div class="col-name">
 								<div class="c-input disable">
-									<ng-container *ngFor="let id of item.ReferenceTriggers; let j = index">
-										<a [routerLink]="['/integration-trigger', id]">{{id}}</a>
-										<span *ngIf="j != item.ReferenceTriggers.length-1"> | </span>
-									</ng-container>
+									@for (id of item.ReferenceTriggers; track id; let j = $index) {
+									<a [routerLink]="['/integration-trigger', id]">{{id}}</a>
+									@if (j != item.ReferenceTriggers.length-1) {
+									<span> | </span>
+									} }
 								</div>
 							</div>
 						</div>
@@ -70,103 +72,117 @@
 									<div class="col-icon cell clickable">
 										<ion-icon (click)="delete()" color="danger" slot="icon-only" size="large" name="trash" slot="start"></ion-icon>
 									</div>
-
 									<div class="col-reorder cell clickable">
-										<ion-icon color="primary" size="large" (click)="addRunner({},true)" *ngIf="pageConfig.canAdd" name="add"></ion-icon>
+										@if (pageConfig.canAdd) {
+										<ion-icon color="primary" size="large" (click)="addRunner({},true)" name="add"></ion-icon>
+										}
 									</div>
 								</header>
 								<app-page-message [itemsLength]="Runners.controls" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 								<ion-reorder-group (ionItemReorder)="doReorder($event, Runners.controls)" [disabled]="false">
-									<ng-container *ngFor="let c of Runners.controls ;let j = index">
-										<ng-container [formGroup]="c">
-											<ng-container>
-												<div class="row" [ngClass]="{odd: j % 2 != 0}">
-													<a class="col-id cell" [routerLink]="['/api-collection/'+c.get('IDAPICollection').value]">{{j+1}}</a>
-
-													<div class="col-name cell">
-														<ng-select
-															[ngClass]="{ 'no-check-dirty': noCheckDirty }"
-															class="c-input"
-															formControlName="IDAPICollection"
-															[items]="apiCollectionDataSource"
-															[clearable]="true"
-															bindLabel="Name"
-															bindValue="Id"
-															placeholder="{{ 'Select api' | translate }}"
-															appendTo="#table_id_holder"
-															(change)="changeAPICollection(c)"
-														>
-															<ng-template ng-label-tmp let-i="item">
-																<div [attr.disabled]="i.disabled">
-																	<div>
+									@for (c of Runners.controls ; track c; let j = $index) {
+									<ng-container [formGroup]="c">
+										<ng-container>
+											<div class="row" [ngClass]="{odd: j % 2 != 0}">
+												<a class="col-id cell" [routerLink]="['/api-collection/'+c.get('IDAPICollection').value]">{{j+1}}</a>
+												<div class="col-name cell">
+													<ng-select
+														[ngClass]="{ 'no-check-dirty': noCheckDirty }"
+														class="c-input"
+														formControlName="IDAPICollection"
+														[items]="apiCollectionDataSource"
+														[clearable]="true"
+														bindLabel="Name"
+														bindValue="Id"
+														placeholder="{{ 'Select api' | translate }}"
+														appendTo="#table_id_holder"
+														(change)="changeAPICollection(c)"
+													>
+														<ng-template ng-label-tmp let-i="item">
+															<div [attr.disabled]="i.disabled">
+																<div>
+																	@if (i.Type === 'Request') {
+																	<ion-text
+																		[color]="i.Method=='GET'?'success':i.Method=='DELETE'? 'danger':i.Method=='PATCH'?'purple':i.Method=='PUT'?'bluegreen':'warning'"
+																	>
+																		{{ i.Method }}
+																	</ion-text>
+																	} @if (i.Type === 'Folder') {
+																	<ion-icon name="folder-outline"></ion-icon>
+																	} @if (i.Type === 'Collection') {
+																	<ion-icon name="keypad-outline"></ion-icon>
+																	} {{ i.Name }} @if (i.Remark) {
+																	<small [title]="i.Remark">{{i.Remark}}</small>
+																	}
+																</div>
+															</div>
+														</ng-template>
+														<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
+															<div [attr.disabled]="i.disabled">
+																<div>
+																	@for (l of i.levels; track l) {
+																	<span>&nbsp;&nbsp;&nbsp;</span>
+																	}
+																	<span [ngOptionHighlight]="search">
+																		@if (i.Type === 'Request') {
 																		<ion-text
-																			*ngIf="i.Type === 'Request'"
 																			[color]="i.Method=='GET'?'success':i.Method=='DELETE'? 'danger':i.Method=='PATCH'?'purple':i.Method=='PUT'?'bluegreen':'warning'"
 																		>
 																			{{ i.Method }}
 																		</ion-text>
-																		<ion-icon *ngIf="i.Type === 'Folder'" name="folder-outline"></ion-icon>
-																		<ion-icon *ngIf="i.Type === 'Collection'" name="keypad-outline"></ion-icon>
-																		{{ i.Name }}
-																		<small *ngIf="i.Remark" [title]="i.Remark">{{i.Remark}}</small>
-																	</div>
+																		} @if (i.Type === 'Folder') {
+																		<ion-icon name="folder-outline"></ion-icon>
+																		} @if (i.Type === 'Collection') {
+																		<ion-icon name="keypad-outline"></ion-icon>
+																		} {{ i.Name }}
+																	</span>
 																</div>
-															</ng-template>
-															<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-																<div [attr.disabled]="i.disabled">
-																	<div>
-																		<span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span>
-																		<span [ngOptionHighlight]="search">
-																			<ion-text
-																				*ngIf="i.Type === 'Request'"
-																				[color]="i.Method=='GET'?'success':i.Method=='DELETE'? 'danger':i.Method=='PATCH'?'purple':i.Method=='PUT'?'bluegreen':'warning'"
-																			>
-																				{{ i.Method }}
-																			</ion-text>
-																			<ion-icon *ngIf="i.Type === 'Folder'" name="folder-outline"></ion-icon>
-																			<ion-icon *ngIf="i.Type === 'Collection'" name="keypad-outline"></ion-icon>
-																			{{ i.Name }}
-																		</span>
-																	</div>
-																</div>
-															</ng-template>
-														</ng-select>
-													</div>
-
-													<div class="col-checkbox cell">
-														<input class="c-checkbox" [checked]="!c.get('IsDisabled').value" type="checkbox" (change)="changeEnableRunner(c, $event)" />
-													</div>
-
-													<div class="col-icon cell clickable" (click)="removeField(c,j)">
-														<ion-icon color="danger" *ngIf="pageConfig.canEdit && pageConfig.canDelete" name="trash"></ion-icon>
-													</div>
-													<ion-reorder *ngIf="pageConfig.canEdit"></ion-reorder>
-
-													<div class="break" *ngIf="isShowCode"></div>
-
-													<div class="col-id cell" *ngIf="isShowCode && (c.get('BeforeRequestScript').value || c.get('AfterResponseScript').value)"></div>
-													<div class="col-name cell" *ngIf="isShowCode && (c.get('BeforeRequestScript').value || c.get('AfterResponseScript').value)">
-														<div class="ion-padding script-editor">
-															<div *ngIf="isShowCode && c.get('BeforeRequestScript').value">
-																<ion-label color="primary">{{'Before request script' | translate}}</ion-label>
-																<pre>{{ c.get('BeforeRequestScript').value }}</pre>
 															</div>
-															<div *ngIf="isShowCode && c.get('AfterResponseScript').value">
-																<ion-label color="primary">{{'After response script' | translate}}</ion-label>
-																<pre>{{ c.get('AfterResponseScript').value }}</pre>
-															</div>
+														</ng-template>
+													</ng-select>
+												</div>
+												<div class="col-checkbox cell">
+													<input class="c-checkbox" [checked]="!c.get('IsDisabled').value" type="checkbox" (change)="changeEnableRunner(c, $event)" />
+												</div>
+												<div class="col-icon cell clickable" (click)="removeField(c,j)">
+													@if (pageConfig.canEdit && pageConfig.canDelete) {
+													<ion-icon color="danger" name="trash"></ion-icon>
+													}
+												</div>
+												@if (pageConfig.canEdit) {
+												<ion-reorder></ion-reorder>
+												} @if (isShowCode) {
+												<div class="break"></div>
+												} @if (isShowCode && (c.get('BeforeRequestScript').value || c.get('AfterResponseScript').value)) {
+												<div class="col-id cell"></div>
+												} @if (isShowCode && (c.get('BeforeRequestScript').value || c.get('AfterResponseScript').value)) {
+												<div class="col-name cell">
+													<div class="ion-padding script-editor">
+														@if (isShowCode && c.get('BeforeRequestScript').value) {
+														<div>
+															<ion-label color="primary">{{'Before request script' | translate}}</ion-label>
+															<pre>{{ c.get('BeforeRequestScript').value }}</pre>
 														</div>
+														} @if (isShowCode && c.get('AfterResponseScript').value) {
+														<div>
+															<ion-label color="primary">{{'After response script' | translate}}</ion-label>
+															<pre>{{ c.get('AfterResponseScript').value }}</pre>
+														</div>
+														}
 													</div>
 												</div>
-											</ng-container>
+												}
+											</div>
 										</ng-container>
 									</ng-container>
+									}
 								</ion-reorder-group>
 							</section>
 						</div>
 					</ion-col>
 				</ion-row>
-				<ion-row class="hr-group" *ngIf="item?.Id">
+				@if (item?.Id) {
+				<ion-row class="hr-group">
 					<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 						<ion-list-header class="ion-no-padding">
 							<ion-label color="primary">{{'Other information' | translate}}</ion-label>
@@ -182,8 +198,10 @@
 						<app-form-control [field]="{id:'Remark', type: 'textarea', label: 'Remark', form: formGroup }" (change)="saveChange()"></app-form-control>
 					</ion-col>
 				</ion-row>
+				}
 			</form>
 		</ion-grid>
 	</div>
+	}
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

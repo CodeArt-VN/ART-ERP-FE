@@ -1,10 +1,11 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { SortConfig, Transform } from 'src/app/interfaces/options-interface';
 
 @Component({
 	selector: 'datatable-header',
 	templateUrl: './datatable-header.component.html',
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class DataTableHeaderComponent implements OnInit {

@@ -1,6 +1,6 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { ModalController, PopoverController } from '@ionic/angular';
+import { ModalController, PopoverController } from '@ionic/angular/lazy';
 
 @Component({
 	selector: 'app-history-log-json-modal',
@@ -9,15 +9,8 @@ import { ModalController, PopoverController } from '@ionic/angular';
 			<ion-toolbar>
 				<ion-title>{{ 'Log detail' | translate }}</ion-title>
 				<ion-buttons slot="end">
-					<ion-button
-						fill="clear"
-						(click)="showRaw = !showRaw"
-						[title]="(showRaw ? 'Tree view' : 'Raw JSON') | translate"
-					>
-						<ion-icon
-							slot="icon-only"
-							[name]="showRaw ? 'reorder-four-outline' : 'code-slash-outline'"
-						></ion-icon>
+					<ion-button fill="clear" (click)="showRaw = !showRaw" [title]="(showRaw ? 'Tree view' : 'Raw JSON') | translate">
+						<ion-icon slot="icon-only" [name]="showRaw ? 'reorder-four-outline' : 'code-slash-outline'"></ion-icon>
 					</ion-button>
 					<ion-button (click)="dismiss()" title="{{ 'Close' | translate }}">
 						<ion-icon slot="icon-only" name="close"></ion-icon>
@@ -26,24 +19,18 @@ import { ModalController, PopoverController } from '@ionic/angular';
 			</ion-toolbar>
 		</ion-header>
 		<ion-content class="ion-padding">
-			<div class="log-meta" *ngIf="metaForm">
-				<app-form-control
-					[inline]="true"
-					[field]="{ id: 'LoggedBy', label: 'Logged by', type: 'text', form: metaForm }"
-				></app-form-control>
-				<app-form-control
-					[inline]="true"
-					[field]="{ id: 'Date', label: 'Date', type: 'text', form: metaForm }"
-				></app-form-control>
-			</div>
-			<app-json-viewer
-				*ngIf="!showRaw && item != null"
-				[item]="item"
-				[isCompare]="false"
-				[isShowDifference]="false"
-			>
-			</app-json-viewer>
-			<pre *ngIf="showRaw" class="json-raw">{{ rawJson }}</pre>
+			@if (metaForm) {
+				<div class="log-meta">
+					<app-form-control [inline]="true" [field]="{ id: 'LoggedBy', label: 'Logged by', type: 'text', form: metaForm }"></app-form-control>
+					<app-form-control [inline]="true" [field]="{ id: 'Date', label: 'Date', type: 'text', form: metaForm }"></app-form-control>
+				</div>
+			}
+			@if (!showRaw && item != null) {
+				<app-json-viewer [item]="item" [isCompare]="false" [isShowDifference]="false"> </app-json-viewer>
+			}
+			@if (showRaw) {
+				<pre class="json-raw">{{ rawJson }}</pre>
+			}
 		</ion-content>
 	`,
 	styles: [
@@ -64,6 +51,7 @@ import { ModalController, PopoverController } from '@ionic/angular';
 			}
 		`,
 	],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class HistoryLogJsonModalComponent implements OnInit {
@@ -102,36 +90,29 @@ export class HistoryLogJsonModalComponent implements OnInit {
 	selector: 'app-history-log-popover',
 	template: `
 		<ion-list [inset]="false">
-			<ion-item
-				button
-				[detail]="false"
-				*ngFor="let entry of displayItems; let i = index"
-				[class.is-active]="displayIndexToNewestFirst(i) === selectedIndex"
-				[attr.aria-current]="displayIndexToNewestFirst(i) === selectedIndex ? 'true' : null"
-				(click)="pick(i)"
-			>
-				<ion-icon
-					slot="start"
-					[name]="actionIcon(entry)"
-					[color]="actionColor(entry)"
-					[title]="(entry._label || entry.Method || '') | translate"
-				></ion-icon>
-				<ion-label class="ion-text-wrap">
-					<h4>{{ entry.LoggedBy || '—' }}</h4>
-					<p class="action-line" *ngIf="entry._label">{{ entry._label | translate }}
-					<small class="time-line">{{ formatTime(entry) }}</small>
-					</p>
-				</ion-label>
-				<ion-button
-					slot="end"
-					fill="clear"
-					size="small"
-					title="{{ 'HISTORY_VIEW_JSON' | translate }}"
-					(click)="viewJson($event, entry)"
+			@for (entry of displayItems; track entry; let i = $index) {
+				<ion-item
+					button
+					[detail]="false"
+					[class.is-active]="displayIndexToNewestFirst(i) === selectedIndex"
+					[attr.aria-current]="displayIndexToNewestFirst(i) === selectedIndex ? 'true' : null"
+					(click)="pick(i)"
 				>
-					<ion-icon slot="icon-only" name="code-slash-outline"></ion-icon>
-				</ion-button>
-			</ion-item>
+					<ion-icon slot="start" [name]="actionIcon(entry)" [color]="actionColor(entry)" [title]="entry._label || entry.Method || '' | translate"></ion-icon>
+					<ion-label class="ion-text-wrap">
+						<h4>{{ entry.LoggedBy || '—' }}</h4>
+						@if (entry._label) {
+							<p class="action-line">
+								{{ entry._label | translate }}
+								<small class="time-line">{{ formatTime(entry) }}</small>
+							</p>
+						}
+					</ion-label>
+					<ion-button slot="end" fill="clear" size="small" title="{{ 'HISTORY_VIEW_JSON' | translate }}" (click)="viewJson($event, entry)">
+						<ion-icon slot="icon-only" name="code-slash-outline"></ion-icon>
+					</ion-button>
+				</ion-item>
+			}
 		</ion-list>
 	`,
 	styles: [
@@ -143,7 +124,7 @@ export class HistoryLogJsonModalComponent implements OnInit {
 				max-height: 70vh;
 				overflow: auto;
 			}
-		
+
 			ion-item.is-active {
 				--background: rgba(var(--ion-color-primary-rgb), 0.14);
 				--color: var(--ion-color-primary);
@@ -155,6 +136,7 @@ export class HistoryLogJsonModalComponent implements OnInit {
 			}
 		`,
 	],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class HistoryLogPopoverComponent {

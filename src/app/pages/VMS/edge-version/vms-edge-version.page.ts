@@ -1,22 +1,18 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { AlertController, LoadingController, NavController } from '@ionic/angular';
+import { AlertController, LoadingController, NavController } from '@ionic/angular/lazy';
 import { firstValueFrom } from 'rxjs';
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
 import { EnvService } from 'src/app/services/core/env.service';
 import { VmsApiService } from 'src/app/services/vms/vms-api.service';
-import {
-	artifactRowsFromRelease,
-	defaultEdgeVersionManifest,
-	manifestFromAdminResponse,
-	validateManifestForm,
-} from './vms-edge-version.util';
+import { artifactRowsFromRelease, defaultEdgeVersionManifest, manifestFromAdminResponse, validateManifestForm } from './vms-edge-version.util';
 
 @Component({
 	selector: 'app-vms-edge-version',
 	templateUrl: './vms-edge-version.page.html',
 	styleUrls: ['./vms-edge-version.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class VmsEdgeVersionPage extends PageBase {
@@ -137,10 +133,7 @@ export class VmsEdgeVersionPage extends PageBase {
 	}
 
 	async reset(mode: 'defaults' | 'lastRelease') {
-		const msg =
-			mode === 'defaults'
-				? 'Restore system default overlay?'
-				: 'Restore overlay from last release-edge snapshot?';
+		const msg = mode === 'defaults' ? 'Restore system default overlay?' : 'Restore overlay from last release-edge snapshot?';
 		const alert = await this.alertCtrl.create({
 			header: 'Reset',
 			message: msg,

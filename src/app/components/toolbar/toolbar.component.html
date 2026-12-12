@@ -1,641 +1,552 @@
-<ion-toolbar [ngClass]="{ 'toolbar-no-border': NoBorder }" *ngIf="page">
-	
-	<!-- left-tool-bar -->
-	<ion-buttons slot="start" [collapse]="true" [ngClass]="{ 'ion-hide-md-down': page.pageConfig.isSubActive }" *ngIf="!page.pageConfig.isHistoryView">
-		<ion-back-button *ngIf="!page.pageConfig.isDetailPage"></ion-back-button>
-
-		<ion-back-button
-			*ngIf="page.pageConfig.isDetailPage"
-			[defaultHref]="BackHref ? BackHref : page.pageConfig.pageName"
-			[text]="((pageTitle || page.pageConfig.pageTitle) ? (pageTitle || page.pageConfig.pageTitle) : 'Back') | translate"
-		>
-		</ion-back-button>
-
-		<ion-button color="dark" *ngIf="showTitle && !page.pageConfig.isDetailPage && !page.selectedItems?.length">
-			{{ (pageTitle || page.pageConfig.pageTitle) | translate }}
-		</ion-button>
-		<ion-button color="dark" *ngIf="!page.pageConfig.isDetailPage && page.selectedItems?.length" (click)="page.unselect()">
-			{{ 'SELECTED_ITEMS' | translate: { COUNT: page.selectedItems?.length } }}
-		</ion-button>
-		<ng-content *ngIf="!page.selectedItems?.length && !page.pageConfig.isHistoryView" select="[startTitle]"></ng-content>
-	</ion-buttons>
-
-	<!-- History: form title + center title — desktop only -->
-	<ion-buttons slot="start" [collapse]="true" class="ion-hide-md-down" *ngIf="page.pageConfig.isHistoryView">
-		<ion-button color="dark">{{ 'CHANGE_LOGS' | translate }}</ion-button>
-	</ion-buttons>
-
-	<!-- fake back -->
-	<ion-buttons slot="start" [collapse]="true" class="ion-hide-md-up" *ngIf="page.pageConfig.isSubActive">
-		<ion-button class="toggle" (click)="page.backToMainView()">
-			<ion-icon slot="icon-only" name="chevron-back-outline"> </ion-icon>
-			<ion-label color="dark" class="label-back">{{ 'Back' | translate }}</ion-label>
-		</ion-button>
-	</ion-buttons>
-
-	<ng-content select="[segment]"></ng-content>
-
-	<ion-title class="history-view-center-title ion-hide-md-down" *ngIf="page.pageConfig.isHistoryView">
-		<div class="history-toolbar-title">{{ page.historyViewTitle }}</div>
-		<div class="history-toolbar-subtitle" *ngIf="page.historyViewSubtitle">{{ page.historyViewSubtitle }}</div>
-	</ion-title>
-
-	<ion-title [ngClass]="{ 'ion-hide-md-down': page.pageConfig.isSubActive }" *ngIf="page.pageConfig.isDetailPage && CenterTitle && !page.pageConfig.isHistoryView">
-		{{ CenterTitle }}
-		<ng-content select="[centerTitle]"></ng-content>
-	</ion-title>
-
-	<!-- slot-end -->
-	<ion-buttons slot="end" [collapse]="true">
-		<ng-container *ngIf="page.pageConfig.isHistoryView">
-			<ion-button
-				title="{{ 'HISTORY_OLDEST' | translate }}"
-				(click)="page.historyFirst()"
-				[disabled]="!page.historyItems?.length || page.historyIndex >= page.historyItems.length - 1"
-			>
-				<ion-icon slot="icon-only" name="play-skip-back-outline"></ion-icon>
-			</ion-button>
-			<ion-button
-				title="{{ 'HISTORY_OLDER' | translate }}"
-				(click)="page.historyPrev()"
-				[disabled]="!page.historyItems?.length || page.historyIndex >= page.historyItems.length - 1"
-			>
-				<ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
-			</ion-button>
-			<ion-button class="history-pos-btn" title="{{ 'SELECT_HISTORY_ENTRY' | translate }}" (click)="openHistoryLogPicker($event)">
-				{{ page.historyViewPosition }}
-			</ion-button>
-			<ion-button
-				title="{{ 'HISTORY_NEWER' | translate }}"
-				(click)="page.historyNext()"
-				[disabled]="!page.historyItems?.length || page.historyIndex <= 0"
-			>
-				<ion-icon slot="icon-only" name="chevron-forward-outline"></ion-icon>
-			</ion-button>
-			<ion-button
-				title="{{ 'HISTORY_NEWEST' | translate }}"
-				(click)="page.historyLast()"
-				[disabled]="!page.historyItems?.length || page.historyIndex <= 0"
-			>
-				<ion-icon slot="icon-only" name="play-skip-forward-outline"></ion-icon>
-			</ion-button>
-			<ion-button title="{{ 'EXIT_HISTORY_VIEW' | translate }}" (click)="page.exitHistoryView()">
-				<ion-icon slot="icon-only" name="close-outline"></ion-icon>
-			</ion-button>
-		</ng-container>
-
-		<ng-container *ngIf="!page.pageConfig.isHistoryView">
-		<ng-content *ngIf="!page.selectedItems?.length"></ng-content>
-
-		<!-- Add -->
-		<ion-button
-			title="{{ 'Add' | translate }}"
-			*ngIf="!page.selectedItems?.length && page.pageConfig.ShowAdd && page.pageConfig.canAdd && !page.query.IsDisabled && !page.pageConfig.isDetailPage"
-			(click)="page.add()"
-		>
-			<ion-icon color="success" slot="icon-only" name="add-outline"></ion-icon>
-		</ion-button>
-
-		<!-- Search -->
-		<ion-button
-			class="search-filter-btn"
-			title="{{ 'Search' | translate }}"
-			*ngIf="!page.selectedItems?.length && page.pageConfig.ShowSearch && !page.pageConfig.isDetailPage"
-			(click)="onSearchClick($event)"
-		>
-			<ion-icon slot="icon-only" name="search-outline"></ion-icon>
-			<span class="filter-count-badge" *ngIf="compactFilterCount">{{ compactFilterCount }}</span>
-		</ion-button>
-
-		<!-- Refresh -->
-		<ion-button class="ion-hide-md-down" title="{{ 'Refresh' | translate }}" *ngIf="!page.selectedItems?.length && page.pageConfig.ShowRefresh" (click)="page.refresh()">
-			<ion-icon slot="icon-only" name="reload-outline"></ion-icon>
-		</ion-button>
-
-		<!-- Export -->
-		<ion-button
-			class="ion-hide-md-down"
-			title="{{ 'Export' | translate }}"
-			*ngIf="!page.selectedItems?.length && page.pageConfig.ShowExport && page.pageConfig.canExport && !page.pageConfig.isDetailPage"
-			(click)="export()"
-		>
-			<ion-icon color="warning" slot="icon-only" name="cloud-download-outline"></ion-icon>
-		</ion-button>
-
-		<!-- Import -->
-		<ion-button
-			class="ion-hide-md-down"
-			title="{{ 'Import' | translate }}"
-			*ngIf="!page.selectedItems?.length && page.pageConfig.ShowImport && page.pageConfig.canImport && !page.pageConfig.isDetailPage"
-			(click)="onClickImport()"
-		>
-			<ion-icon color="warning" slot="icon-only" name="cloud-upload-outline"></ion-icon>
-		</ion-button>
-		<input class="hide-all" #importfile type="file" [accept]="AcceptFile" (change)="importFileChange($event)" />
-
-		<!-- Unselect -->
-		<ion-button title="{{ 'Unselect' | translate }}" (click)="page.unselect()" *ngIf="page.selectedItems?.length">
-			<ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
-		</ion-button>
-
-		<!-- dynamic tollbarSelected buttons-->
-		<ng-content select="[tollbarSelected]" *ngIf="page.selectedItems?.length"></ng-content>
-
-		<span class="split" *ngIf="page.selectedItems?.length">|</span>
-
-		<!-- Copy -->
-		<ion-button class="ion-hide-md-down" title="Copy" *ngIf="page.selectedItems?.length && page.pageConfig.canCopy && page.pageConfig.ShowCopy" (click)="page.copy()">
-			<ion-icon slot="icon-only" name="copy-outline"></ion-icon>
-		</ion-button>
-
-		<!-- Change branch -->
-		<ion-button
-			class="ion-hide-md-down"
-			title="{{ 'Change branch' | translate }}"
-			*ngIf="
-				((page.selectedItems?.length && !page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id)) &&
-				page.pageConfig.canChangeBranch &&
-				page.pageConfig.ShowChangeBranch
-			"
-			(click)="page.changeBranch($event)"
-		>
-			<ion-icon color="warning" slot="icon-only" name="sitemap"></ion-icon>
-		</ion-button>
-
-		<!-- Submit -->
-		<ion-button
-			title="{{ 'Submit' | translate }}"
-			*ngIf="
-				((page.selectedItems?.length && !page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id && !page.item?.IsDisabled)) &&
-				page.pageConfig.canSubmit &&
-				page.pageConfig.ShowSubmit
-			"
-			(click)="page.submitForApproval()"
-		>
-			<ion-icon color="success" slot="icon-only" name="send-outline"></ion-icon>
-		</ion-button>
-
-		<!-- Approve -->
-		<ion-button
-			class="ion-hide-md-down"
-			title="{{ 'Approve' | translate }}"
-			*ngIf="
-				((page.selectedItems?.length && !page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id)) &&
-				page.pageConfig.canApprove &&
-				page.pageConfig.ShowApprove
-			"
-			(click)="page.approve()"
-		>
-			<ion-icon color="success" slot="icon-only" name="thumbs-up-outline"></ion-icon>
-		</ion-button>
-
-		<!-- Disapprove -->
-		<ion-button
-			class="ion-hide-md-down"
-			title="{{ 'Disapprove' | translate }}"
-			*ngIf="
-				((page.selectedItems?.length && !page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id)) &&
-				((page.pageConfig.canApprove && page.pageConfig.ShowDisapprove) || (page.pageConfig.canApprove && page.pageConfig.ShowDisapprove))
-			"
-			(click)="page.disapprove()"
-		>
-			<ion-icon color="warning" slot="icon-only" name="thumbs-down-outline"></ion-icon>
-		</ion-button>
-
-		<!-- Merge -->
-		<ion-button
-			class="ion-hide-md-down"
-			title="{{ 'Merge' | translate }}"
-			*ngIf="page.selectedItems?.length >= 2 && !page.query.IsDisabled && !page.pageConfig.isDetailPage && page.pageConfig.canMerge && page.pageConfig.ShowMerge"
-			(click)="page.merge()"
-		>
-			<ion-icon color="warning" slot="icon-only" name="git-pull-request"></ion-icon>
-		</ion-button>
-
-		<!-- Split -->
-		<ion-button
-			class="ion-hide-md-down"
-			title="{{ 'Split' | translate }}"
-			*ngIf="page.selectedItems?.length && (page.selectedItems?.length == 1 || page.pageConfig.AllowSplitMany) && !page.query.IsDisabled && page.pageConfig.canSplit && page.pageConfig.ShowSplit"
-			(click)="page.split()"
-		>
-			<ion-icon color="warning" slot="icon-only" name="git-branch"></ion-icon>
-		</ion-button>
-
-		<!-- Cancel -->
-		<ion-button
-			class="ion-hide-md-down"
-			title="{{ 'Cancel' | translate }}"
-			*ngIf="
-				((page.selectedItems?.length && !page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id)) &&
-				page.pageConfig.canCancel &&
-				page.pageConfig.ShowCancel
-			"
-			(click)="page.cancel()"
-		>
-			<ion-icon color="danger" slot="icon-only" name="ban-outline"></ion-icon>
-		</ion-button>
-
-		<!-- Archive command -->
-		<ion-button
-			class="ion-hide-md-down"
-			title="{{
-				(!page.pageConfig.isDetailPage && page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id && page.item.IsDisabled)
-					? 'Reopen'
-					: ('Archive' | translate)
-			}}"
-			*ngIf="(page.selectedItems?.length || (page.pageConfig.isDetailPage && page.item?.Id)) && page.pageConfig.canArchive && page.pageConfig.ShowArchive"
-			(click)="page.archiveItems()"
-		>
-			<ion-icon
-				color="warning"
-				slot="icon-only"
-				[name]="
-					(!page.pageConfig.isDetailPage && page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id && page.item.IsDisabled) ? 'arrow-undo' : 'archive'
-				"
-			></ion-icon>
-		</ion-button>
-
-		<!-- Delete -->
-		<ion-button
-			class="ion-hide-md-down"
-			title="{{ 'Delete' | translate }}"
-			*ngIf="(page.selectedItems?.length || (page.pageConfig.isDetailPage && page.item?.Id)) && page.pageConfig.canDelete && page.pageConfig.ShowDelete"
-			(click)="deleteItem()"
-		>
-			<ion-icon color="danger" slot="icon-only" name="trash-outline"></ion-icon>
-		</ion-button>
-
-		<!-- Archive filter -->
-		<ion-button
-			class="ion-hide-md-down"
-			*ngIf="page.pageConfig.ShowArchive && !page.pageConfig.isDetailPage && !page.selectedItems?.length"
-			(click)="page.query.IsDisabled = !page.query.IsDisabled; page.refresh()"
-			title="{{ 'View archived items' | translate }}"
-		>
-			<ion-icon slot="icon-only" [name]="page.query.IsDisabled ? 'archive' : 'archive-outline'"></ion-icon>
-		</ion-button>
-
-		<!-- History / Time Machine -->
-		<ion-button
-			class="ion-hide-md-down"
-			title="{{ 'History' | translate }}"
-			*ngIf="
-				ShowHistory &&
-				page.pageConfig.ShowHistory &&
-				page.pageConfig.isDetailPage &&
-				page.item?.Id &&
-				!page.selectedItems?.length &&
-				!page.pageConfig.isHistoryView
-			"
-			(click)="page.enterHistoryView()"
-		>
-			<ion-icon slot="icon-only" name="time-outline"></ion-icon>
-		</ion-button>
-
-		<!-- Help -->
-		<ion-button class="ion-hide-md-down" title="{{ 'Help' | translate }}" *ngIf="!page.selectedItems?.length && page.pageConfig.ShowHelp" (click)="page.help()">
-			<ion-icon slot="icon-only" name="help-circle-outline"></ion-icon>
-		</ion-button>
-
-		<!-- ShowFeature -->
-		<ion-button class="ion-hide-md-down" title="{{ 'Show feature' | translate }}" *ngIf="page.pageConfig.ShowFeature" (click)="toggleFeature()">
-			<ion-icon
-				slot="icon-only"
-				[ngClass]="{ rotate180: page.pageConfig.isFeatureAsMain }"
-				[name]="page.pageConfig.isShowFeature ? 'panel-right-active' : 'panel-right'"
-			></ion-icon>
-		</ion-button>
-
-		<!-- Show more -->
-		<ion-button
-			class="ion-hide-md-up"
-			[ngClass]="{ 'ion-hide-md-down': page.pageConfig.isSubActive }"
-			title="{{ 'Show more...' | translate }}"
-			(click)="presentToolBarPopover($event)"
-		>
-			<ion-icon slot="icon-only" name="ellipsis-vertical"></ion-icon>
-
-			<!-- popover -->
-			<ion-popover
-				[ngClass]="{ 'ion-hide-md-down': page.pageConfig.isSubActive }"
-				class="ion-hide-md-up toolbar-more-popover"
-				size="auto"
-				#toolBarPopover
-				[isOpen]="isToolBarPopoverOpen"
-				(didDismiss)="isToolBarPopoverOpen = false"
-				[dismissOnSelect]="true"
-				[backdropDismiss]="true"
-			>
-				<ng-template>
-					<!-- scrollY: landscape phone — long action list must scroll, not clip. -->
-					<ion-content [scrollY]="true">
-						<ion-list lines="none">
-							<ng-content select="[rightScreenPop]"></ng-content>
-							<!-- Add -->
-							<ion-item
-								title="{{ 'Add' | translate }}"
-								*ngIf="!page.selectedItems?.length && ShowAdd && page.pageConfig.canAdd && !page.query.IsDisabled && !page.pageConfig.isDetailPage"
-								[button]="true"
-								[detail]="false"
-								(click)="isToolBarPopoverOpen = false; page.add()"
-							>
-								<ion-icon color="success" slot="start" name="add-outline"></ion-icon>
-								<ion-label> {{ 'Add' | translate }}</ion-label>
-							</ion-item>
-
-							<!-- Search -->
-							<ion-item
-								title="{{ 'Search' | translate }}"
-								*ngIf="!page.selectedItems?.length && ShowSearch && !page.pageConfig.isDetailPage"
-								[button]="true"
-								[detail]="false"
-								(click)="isToolBarPopoverOpen = false; onSearchClick($event)"
-							>
-								<ion-icon slot="start" name="search-outline"></ion-icon>
-								<ion-label>
-									{{ 'Search' | translate }}
-									<span *ngIf="compactFilterCount">({{ compactFilterCount }})</span>
-								</ion-label>
-							</ion-item>
-
-							<!-- Refresh -->
-							<ion-item
-								title="{{ 'Refresh' | translate }}"
-								[button]="true"
-								[detail]="false"
-								*ngIf="!page.selectedItems?.length && ShowRefresh"
-								(click)="isToolBarPopoverOpen = false; page.refresh()"
-							>
-								<ion-icon slot="start" name="reload-outline"></ion-icon>
-								<ion-label> {{ 'Refresh' | translate }}</ion-label>
-							</ion-item>
-
-							<!-- Export -->
-							<ion-item
-								title="{{ 'Export' | translate }}"
-								[button]="true"
-								[detail]="false"
-								*ngIf="!page.selectedItems?.length && ShowExport && page.pageConfig.canExport && !page.pageConfig.isDetailPage"
-								(click)="isToolBarPopoverOpen = false; export()"
-							>
-								<ion-icon color="warning" slot="start" name="cloud-download-outline"></ion-icon>
-								<ion-label> {{ 'Export' | translate }}</ion-label>
-							</ion-item>
-
-							<!-- Import -->
-							<ion-item
-								title="{{ 'Import' | translate }}"
-								[button]="true"
-								[detail]="false"
-								*ngIf="!page.selectedItems?.length && ShowImport && page.pageConfig.canImport && !page.pageConfig.isDetailPage"
-								(click)="isToolBarPopoverOpen = false; onClickImport()"
-							>
-								<ion-icon color="warning" slot="start" name="cloud-upload-outline"></ion-icon>
-								<ion-label> {{ 'Import' | translate }}</ion-label>
-							</ion-item>
-
-							<!-- Copy -->
-							<ion-item
-								title="{{ 'Copy' | translate }}"
-								[button]="true"
-								[detail]="false"
-								*ngIf="page.selectedItems?.length && page.pageConfig.canCopy && !page.pageConfig.isDetailPage && ShowCopy"
-								(click)="isToolBarPopoverOpen = false; page.copy()"
-							>
-								<ion-icon slot="start" name="copy-outline"></ion-icon>
-								<ion-label> {{ 'Copy' | translate }}</ion-label>
-							</ion-item>
-
-							<!-- Change branch -->
-							<ion-item
-								title="{{ 'Change branch' | translate }}"
-								[button]="true"
-								[detail]="false"
-								*ngIf="
-									((page.selectedItems?.length && !page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id)) &&
-									page.pageConfig.canChangeBranch &&
-									ShowChangeBranch
-								"
-								(click)="isToolBarPopoverOpen = false; page.changeBranch()"
-							>
-								<ion-icon color="warning" slot="start" name="sitemap"></ion-icon>
-								<ion-label> {{ 'Change branch' | translate }}</ion-label>
-							</ion-item>
-
-							<!-- Submit -->
-							<ion-item
-								title="{{ 'Submit' | translate }}"
-								[button]="true"
-								[detail]="false"
-								*ngIf="
-									page.selectedItems?.length && page.pageConfig.canSubmit && ShowSubmit && !page.pageConfig.isDetailPage && ShowSubmit && !page.query.IsDisabled
-								"
-								(click)="isToolBarPopoverOpen = false; page.submitForApproval()"
-							>
-								<ion-icon color="success" slot="start" name="send-outline"></ion-icon>
-								<ion-label> {{ 'Submit for approval' | translate }}</ion-label>
-							</ion-item>
-
-							<!-- Approve -->
-							<ion-item
-								title="{{ 'Approve' | translate }}"
-								[button]="true"
-								[detail]="false"
-								*ngIf="
-									((page.selectedItems?.length && !page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id)) &&
-									page.pageConfig.canApprove &&
-									ShowApprove
-								"
-								(click)="isToolBarPopoverOpen = false; page.approve()"
-							>
-								<ion-icon color="success" slot="start" name="thumbs-up-outline"></ion-icon>
-								<ion-label> {{ 'Approve' | translate }}</ion-label>
-							</ion-item>
-
-							<!-- Disapprove -->
-							<ion-item
-								title="{{ 'Disapprove' | translate }}"
-								[button]="true"
-								[detail]="false"
-								*ngIf="
-									((page.selectedItems?.length && !page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id)) &&
-									((page.pageConfig.canApprove && ShowDisapprove) || (page.pageConfig.canApprove && ShowDisapprove))
-								"
-								(click)="isToolBarPopoverOpen = false; page.disapprove()"
-							>
-								<ion-icon color="warning" slot="start" name="thumbs-down-outline"></ion-icon>
-								<ion-label> {{ 'Disapprove' | translate }}</ion-label>
-							</ion-item>
-
-							<!-- Merge -->
-							<ion-item
-								title="{{ 'Merge' | translate }}"
-								[button]="true"
-								[detail]="false"
-								*ngIf="page.selectedItems?.length >= 2 && !page.query.IsDisabled && !page.pageConfig.isDetailPage && page.pageConfig.canMerge && ShowMerge"
-								(click)="isToolBarPopoverOpen = false; page.merge()"
-							>
-								<ion-icon color="warning" slot="start" name="git-pull-request"></ion-icon>
-								<ion-label> {{ 'Merge' | translate }}</ion-label>
-							</ion-item>
-
-							<!-- Split -->
-							<ion-item
-								title="{{ 'Split' | translate }}"
-								[button]="true"
-								[detail]="false"
-								*ngIf="page.selectedItems?.length && (page.selectedItems?.length == 1 || page.pageConfig.AllowSplitMany) && !page.query.IsDisabled && !page.pageConfig.isDetailPage && page.pageConfig.canSplit && ShowSplit"
-								(click)="isToolBarPopoverOpen = false; page.split()"
-							>
-								<ion-icon color="warning" slot="start" name="git-branch"></ion-icon>
-								<ion-label> {{ 'Split' | translate }}</ion-label>
-							</ion-item>
-
-							<!-- Cancel -->
-							<ion-item
-								title="{{ 'Cancel' | translate }}"
-								[button]="true"
-								[detail]="false"
-								*ngIf="
-									((page.selectedItems?.length && !page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id)) &&
-									page.pageConfig.canCancel &&
-									ShowCancel
-								"
-								(click)="isToolBarPopoverOpen = false; page.cancel()"
-							>
-								<ion-icon color="danger" slot="start" name="ban-outline"></ion-icon>
-								<ion-label> {{ 'Cancel' | translate }}</ion-label>
-							</ion-item>
-
-							<!-- Archive item -->
-							<ion-item
-								title="{{
-									(!page.pageConfig.isDetailPage && page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id && page.item.IsDisabled)
-										? 'Reopen'
-										: ('Archive' | translate)
-								}}"
-								[button]="true"
-								[detail]="false"
-								*ngIf="(page.selectedItems?.length || (page.pageConfig.isDetailPage && page.item?.Id)) && page.pageConfig.canArchive && ShowArchive"
-								(click)="isToolBarPopoverOpen = false; page.archiveItems()"
-							>
-								<ion-icon
-									color="warning"
-									slot="start"
-									[name]="
-										(!page.pageConfig.isDetailPage && page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id && page.item.IsDisabled)
-											? 'arrow-undo'
-											: 'archive'
-									"
-								></ion-icon>
-								<ion-label>
-									{{
-										(!page.pageConfig.isDetailPage && page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id && page.item.IsDisabled)
-											? 'Reopen'
-											: ('Archive' | translate)
-									}}</ion-label
-								>
-							</ion-item>
-
-							<!-- Delete -->
-							<ion-item
-								title="{{ 'Delete' | translate }}"
-								[button]="true"
-								[detail]="false"
-								*ngIf="(page.selectedItems?.length || (page.pageConfig.isDetailPage && page.item?.Id)) && page.pageConfig.canDelete && ShowDelete"
-								(click)="isToolBarPopoverOpen = false; deleteItem()"
-							>
-								<ion-icon color="danger" slot="start" name="trash-outline"></ion-icon>
-								<ion-label> {{ 'Delete' | translate }}</ion-label>
-							</ion-item>
-
-							<!-- Archive -->
-							<ion-item
-								title="{{ 'View archived items' | translate }}"
-								[button]="true"
-								[detail]="false"
-								*ngIf="ShowArchive && !page.pageConfig.isDetailPage && !page.selectedItems?.length"
-								(click)="isToolBarPopoverOpen = false; page.query.IsDisabled = !page.query.IsDisabled; page.refresh()"
-							>
-								<ion-icon slot="start" [name]="page.query.IsDisabled ? 'archive' : 'archive-outline'"></ion-icon>
-								<ion-label> {{ 'View archived items' | translate }}</ion-label>
-							</ion-item>
-
-							<!-- History -->
-							<ion-item
-								title="{{ 'History' | translate }}"
-								[button]="true"
-								[detail]="false"
-								*ngIf="
-									ShowHistory &&
-									page.pageConfig.ShowHistory &&
-									page.pageConfig.isDetailPage &&
-									page.item?.Id &&
-									!page.selectedItems?.length &&
-									!page.pageConfig.isHistoryView
-								"
-								(click)="isToolBarPopoverOpen = false; page.enterHistoryView()"
-							>
-								<ion-icon slot="start" name="time-outline"></ion-icon>
-								<ion-label> {{ 'History' | translate }}</ion-label>
-							</ion-item>
-
-							<!-- Help -->
-							<ion-item
-								title="{{ 'Help' | translate }}"
-								[button]="true"
-								[detail]="false"
-								*ngIf="!page.selectedItems?.length && ShowHelp"
-								(click)="isToolBarPopoverOpen = false; page.help()"
-							>
-								<ion-icon slot="start" name="help-circle-outline"></ion-icon>
-								<ion-label> {{ 'Help' | translate }}</ion-label>
-							</ion-item>
-
-							<!-- Show Feature -->
-							<ion-item
-								title="{{ 'Show feature' | translate }}"
-								[button]="true"
-								[detail]="false"
-								[ngClass]="{ 'ion-hide-md-down': page.pageConfig.isShowFeature }"
-								*ngIf="ShowFeature && !page.selectedItems?.length"
-								(click)="isToolBarPopoverOpen = false; toggleFeature()"
-							>
-								<ion-icon
-									[ngClass]="{ rotate180: page.pageConfig.isFeatureAsMain }"
-									slot="start"
-									[name]="page.pageConfig.isShowFeature ? 'panel-right-active' : 'panel-right'"
-								></ion-icon>
-								<ion-label> {{ 'Show feature' | translate }}</ion-label>
-							</ion-item>
-
-							<!-- Show feature fake -->
-							<ion-item
-								title="{{ 'Show feature' | translate }}"
-								class="ion-hide-md-up"
-								[ngClass]="{ 'ion-hide-md-down': !page.pageConfig.isSubActive && page.pageConfig.isFeatureAsMain }"
-								[button]="true"
-								[detail]="false"
-								*ngIf="ShowFeature && !page.selectedItems?.length && !page.pageConfig.isSubActive && page.pageConfig.isShowFeature"
-								(click)="isToolBarPopoverOpen = false; page.pageConfig.isSubActive = true"
-							>
-								<ion-icon
-									[ngClass]="{ rotate180: page.pageConfig.isFeatureAsMain }"
-									slot="start"
-									[name]="page.pageConfig.isShowFeature ? 'panel-right' : 'panel-right-active'"
-								></ion-icon>
-								<ion-label> {{ 'Show feature' | translate }}...</ion-label>
-							</ion-item>
-						</ion-list>
-					</ion-content>
-				</ng-template>
-			</ion-popover>
-		</ion-button>
-
-		<ng-content select="[endSlot]"></ng-content>
-		</ng-container>
-
-	</ion-buttons>
-	<!-- <ion-progress-bar type="indeterminate" *ngIf="page.pageConfig.showSpinner"></ion-progress-bar> -->
-</ion-toolbar>
+@if (page) {
+	<ion-toolbar [ngClass]="{ 'toolbar-no-border': NoBorder }">
+		<!-- left-tool-bar -->
+		@if (!page.pageConfig.isHistoryView) {
+			<ion-buttons slot="start" [collapse]="true" [ngClass]="{ 'ion-hide-md-down': page.pageConfig.isSubActive }">
+				@if (!page.pageConfig.isDetailPage) {
+					<ion-back-button></ion-back-button>
+				}
+				@if (page.pageConfig.isDetailPage) {
+					<ion-back-button
+						[defaultHref]="BackHref ? BackHref : page.pageConfig.pageName"
+						[text]="(pageTitle || page.pageConfig.pageTitle ? pageTitle || page.pageConfig.pageTitle : 'Back') | translate"
+					>
+					</ion-back-button>
+				}
+				@if (showTitle && !page.pageConfig.isDetailPage && !page.selectedItems?.length) {
+					<ion-button color="dark">
+						{{ pageTitle || page.pageConfig.pageTitle | translate }}
+					</ion-button>
+				}
+				@if (!page.pageConfig.isDetailPage && page.selectedItems?.length) {
+					<ion-button color="dark" (click)="page.unselect()">
+						{{ 'SELECTED_ITEMS' | translate: { COUNT: $safeNavigationMigration(page.selectedItems?.length) } }}
+					</ion-button>
+				}
+				@if (!page.selectedItems?.length && !page.pageConfig.isHistoryView) {
+					<ng-content select="[startTitle]"></ng-content>
+				}
+			</ion-buttons>
+		}
+		<!-- History: form title + center title — desktop only -->
+		@if (page.pageConfig.isHistoryView) {
+			<ion-buttons slot="start" [collapse]="true" class="ion-hide-md-down">
+				<ion-button color="dark">{{ 'CHANGE_LOGS' | translate }}</ion-button>
+			</ion-buttons>
+		}
+		<!-- fake back -->
+		@if (page.pageConfig.isSubActive) {
+			<ion-buttons slot="start" [collapse]="true" class="ion-hide-md-up">
+				<ion-button class="toggle" (click)="page.backToMainView()">
+					<ion-icon slot="icon-only" name="chevron-back-outline"> </ion-icon>
+					<ion-label color="dark" class="label-back">{{ 'Back' | translate }}</ion-label>
+				</ion-button>
+			</ion-buttons>
+		}
+		<ng-content select="[segment]"></ng-content>
+		@if (page.pageConfig.isHistoryView) {
+			<ion-title class="history-view-center-title ion-hide-md-down">
+				<div class="history-toolbar-title">{{ page.historyViewTitle }}</div>
+				@if (page.historyViewSubtitle) {
+					<div class="history-toolbar-subtitle">{{ page.historyViewSubtitle }}</div>
+				}
+			</ion-title>
+		}
+		@if (page.pageConfig.isDetailPage && CenterTitle && !page.pageConfig.isHistoryView) {
+			<ion-title [ngClass]="{ 'ion-hide-md-down': page.pageConfig.isSubActive }">
+				{{ CenterTitle }}
+				<ng-content select="[centerTitle]"></ng-content>
+			</ion-title>
+		}
+		<!-- slot-end -->
+		<ion-buttons slot="end" [collapse]="true">
+			@if (page.pageConfig.isHistoryView) {
+				<ion-button
+					title="{{ 'HISTORY_OLDEST' | translate }}"
+					(click)="page.historyFirst()"
+					[disabled]="!page.historyItems?.length || page.historyIndex >= page.historyItems.length - 1"
+				>
+					<ion-icon slot="icon-only" name="play-skip-back-outline"></ion-icon>
+				</ion-button>
+				<ion-button
+					title="{{ 'HISTORY_OLDER' | translate }}"
+					(click)="page.historyPrev()"
+					[disabled]="!page.historyItems?.length || page.historyIndex >= page.historyItems.length - 1"
+				>
+					<ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
+				</ion-button>
+				<ion-button class="history-pos-btn" title="{{ 'SELECT_HISTORY_ENTRY' | translate }}" (click)="openHistoryLogPicker($event)">
+					{{ page.historyViewPosition }}
+				</ion-button>
+				<ion-button title="{{ 'HISTORY_NEWER' | translate }}" (click)="page.historyNext()" [disabled]="!page.historyItems?.length || page.historyIndex <= 0">
+					<ion-icon slot="icon-only" name="chevron-forward-outline"></ion-icon>
+				</ion-button>
+				<ion-button title="{{ 'HISTORY_NEWEST' | translate }}" (click)="page.historyLast()" [disabled]="!page.historyItems?.length || page.historyIndex <= 0">
+					<ion-icon slot="icon-only" name="play-skip-forward-outline"></ion-icon>
+				</ion-button>
+				<ion-button title="{{ 'EXIT_HISTORY_VIEW' | translate }}" (click)="page.exitHistoryView()">
+					<ion-icon slot="icon-only" name="close-outline"></ion-icon>
+				</ion-button>
+			}
+			@if (!page.pageConfig.isHistoryView) {
+				@if (!page.selectedItems?.length) {
+					<ng-content></ng-content>
+				}
+				<!-- Add -->
+				@if (!page.selectedItems?.length && page.pageConfig.ShowAdd && page.pageConfig.canAdd && !page.query.IsDisabled && !page.pageConfig.isDetailPage) {
+					<ion-button title="{{ 'Add' | translate }}" (click)="page.add()">
+						<ion-icon color="success" slot="icon-only" name="add-outline"></ion-icon>
+					</ion-button>
+				}
+				<!-- Search -->
+				@if (!page.selectedItems?.length && page.pageConfig.ShowSearch && !page.pageConfig.isDetailPage) {
+					<ion-button class="search-filter-btn" title="{{ 'Search' | translate }}" (click)="onSearchClick($event)">
+						<ion-icon slot="icon-only" name="search-outline"></ion-icon>
+						@if (compactFilterCount) {
+							<span class="filter-count-badge">{{ compactFilterCount }}</span>
+						}
+					</ion-button>
+				}
+				<!-- Refresh -->
+				@if (!page.selectedItems?.length && page.pageConfig.ShowRefresh) {
+					<ion-button class="ion-hide-md-down" title="{{ 'Refresh' | translate }}" (click)="page.refresh()">
+						<ion-icon slot="icon-only" name="reload-outline"></ion-icon>
+					</ion-button>
+				}
+				<!-- Export -->
+				@if (!page.selectedItems?.length && page.pageConfig.ShowExport && page.pageConfig.canExport && !page.pageConfig.isDetailPage) {
+					<ion-button class="ion-hide-md-down" title="{{ 'Export' | translate }}" (click)="export()">
+						<ion-icon color="warning" slot="icon-only" name="cloud-download-outline"></ion-icon>
+					</ion-button>
+				}
+				<!-- Import -->
+				@if (!page.selectedItems?.length && page.pageConfig.ShowImport && page.pageConfig.canImport && !page.pageConfig.isDetailPage) {
+					<ion-button class="ion-hide-md-down" title="{{ 'Import' | translate }}" (click)="onClickImport()">
+						<ion-icon color="warning" slot="icon-only" name="cloud-upload-outline"></ion-icon>
+					</ion-button>
+				}
+				<input class="hide-all" #importfile type="file" [accept]="AcceptFile" (change)="importFileChange($event)" />
+				<!-- Unselect -->
+				@if (page.selectedItems?.length) {
+					<ion-button title="{{ 'Unselect' | translate }}" (click)="page.unselect()">
+						<ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
+					</ion-button>
+				}
+				<!-- dynamic tollbarSelected buttons-->
+				@if (page.selectedItems?.length) {
+					<ng-content select="[tollbarSelected]"></ng-content>
+				}
+				@if (page.selectedItems?.length) {
+					<span class="split">|</span>
+				}
+				<!-- Copy -->
+				@if (page.selectedItems?.length && page.pageConfig.canCopy && page.pageConfig.ShowCopy) {
+					<ion-button class="ion-hide-md-down" title="Copy" (click)="page.copy()">
+						<ion-icon slot="icon-only" name="copy-outline"></ion-icon>
+					</ion-button>
+				}
+				<!-- Change branch -->
+				@if (
+					((page.selectedItems?.length && !page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id)) &&
+					page.pageConfig.canChangeBranch &&
+					page.pageConfig.ShowChangeBranch
+				) {
+					<ion-button class="ion-hide-md-down" title="{{ 'Change branch' | translate }}" (click)="page.changeBranch($event)">
+						<ion-icon color="warning" slot="icon-only" name="sitemap"></ion-icon>
+					</ion-button>
+				}
+				<!-- Submit -->
+				@if (
+					((page.selectedItems?.length && !page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id && !page.item?.IsDisabled)) &&
+					page.pageConfig.canSubmit &&
+					page.pageConfig.ShowSubmit
+				) {
+					<ion-button title="{{ 'Submit' | translate }}" (click)="page.submitForApproval()">
+						<ion-icon color="success" slot="icon-only" name="send-outline"></ion-icon>
+					</ion-button>
+				}
+				<!-- Approve -->
+				@if (
+					((page.selectedItems?.length && !page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id)) &&
+					page.pageConfig.canApprove &&
+					page.pageConfig.ShowApprove
+				) {
+					<ion-button class="ion-hide-md-down" title="{{ 'Approve' | translate }}" (click)="page.approve()">
+						<ion-icon color="success" slot="icon-only" name="thumbs-up-outline"></ion-icon>
+					</ion-button>
+				}
+				<!-- Disapprove -->
+				@if (
+					((page.selectedItems?.length && !page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id)) &&
+					((page.pageConfig.canApprove && page.pageConfig.ShowDisapprove) || (page.pageConfig.canApprove && page.pageConfig.ShowDisapprove))
+				) {
+					<ion-button class="ion-hide-md-down" title="{{ 'Disapprove' | translate }}" (click)="page.disapprove()">
+						<ion-icon color="warning" slot="icon-only" name="thumbs-down-outline"></ion-icon>
+					</ion-button>
+				}
+				<!-- Merge -->
+				@if (page.selectedItems?.length >= 2 && !page.query.IsDisabled && !page.pageConfig.isDetailPage && page.pageConfig.canMerge && page.pageConfig.ShowMerge) {
+					<ion-button class="ion-hide-md-down" title="{{ 'Merge' | translate }}" (click)="page.merge()">
+						<ion-icon color="warning" slot="icon-only" name="git-pull-request"></ion-icon>
+					</ion-button>
+				}
+				<!-- Split -->
+				@if (
+					page.selectedItems?.length &&
+					(page.selectedItems?.length == 1 || page.pageConfig.AllowSplitMany) &&
+					!page.query.IsDisabled &&
+					page.pageConfig.canSplit &&
+					page.pageConfig.ShowSplit
+				) {
+					<ion-button class="ion-hide-md-down" title="{{ 'Split' | translate }}" (click)="page.split()">
+						<ion-icon color="warning" slot="icon-only" name="git-branch"></ion-icon>
+					</ion-button>
+				}
+				<!-- Cancel -->
+				@if (
+					((page.selectedItems?.length && !page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id)) &&
+					page.pageConfig.canCancel &&
+					page.pageConfig.ShowCancel
+				) {
+					<ion-button class="ion-hide-md-down" title="{{ 'Cancel' | translate }}" (click)="page.cancel()">
+						<ion-icon color="danger" slot="icon-only" name="ban-outline"></ion-icon>
+					</ion-button>
+				}
+				<!-- Archive command -->
+				@if ((page.selectedItems?.length || (page.pageConfig.isDetailPage && page.item?.Id)) && page.pageConfig.canArchive && page.pageConfig.ShowArchive) {
+					<ion-button
+						class="ion-hide-md-down"
+						title="{{
+							(!page.pageConfig.isDetailPage && page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id && page.item.IsDisabled)
+								? 'Reopen'
+								: ('Archive' | translate)
+						}}"
+						(click)="page.archiveItems()"
+					>
+						<ion-icon
+							color="warning"
+							slot="icon-only"
+							[name]="
+								(!page.pageConfig.isDetailPage && page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id && page.item.IsDisabled)
+									? 'arrow-undo'
+									: 'archive'
+							"
+						></ion-icon>
+					</ion-button>
+				}
+				<!-- Delete -->
+				@if ((page.selectedItems?.length || (page.pageConfig.isDetailPage && page.item?.Id)) && page.pageConfig.canDelete && page.pageConfig.ShowDelete) {
+					<ion-button class="ion-hide-md-down" title="{{ 'Delete' | translate }}" (click)="deleteItem()">
+						<ion-icon color="danger" slot="icon-only" name="trash-outline"></ion-icon>
+					</ion-button>
+				}
+				<!-- Archive filter -->
+				@if (page.pageConfig.ShowArchive && !page.pageConfig.isDetailPage && !page.selectedItems?.length) {
+					<ion-button class="ion-hide-md-down" (click)="page.query.IsDisabled = !page.query.IsDisabled; page.refresh()" title="{{ 'View archived items' | translate }}">
+						<ion-icon slot="icon-only" [name]="page.query.IsDisabled ? 'archive' : 'archive-outline'"></ion-icon>
+					</ion-button>
+				}
+				<!-- History / Time Machine -->
+				@if (ShowHistory && page.pageConfig.ShowHistory && page.pageConfig.isDetailPage && page.item?.Id && !page.selectedItems?.length && !page.pageConfig.isHistoryView) {
+					<ion-button class="ion-hide-md-down" title="{{ 'History' | translate }}" (click)="page.enterHistoryView()">
+						<ion-icon slot="icon-only" name="time-outline"></ion-icon>
+					</ion-button>
+				}
+				<!-- Help -->
+				@if (!page.selectedItems?.length && page.pageConfig.ShowHelp) {
+					<ion-button class="ion-hide-md-down" title="{{ 'Help' | translate }}" (click)="page.help()">
+						<ion-icon slot="icon-only" name="help-circle-outline"></ion-icon>
+					</ion-button>
+				}
+				<!-- ShowFeature -->
+				@if (page.pageConfig.ShowFeature) {
+					<ion-button class="ion-hide-md-down" title="{{ 'Show feature' | translate }}" (click)="toggleFeature()">
+						<ion-icon
+							slot="icon-only"
+							[ngClass]="{ rotate180: page.pageConfig.isFeatureAsMain }"
+							[name]="page.pageConfig.isShowFeature ? 'panel-right-active' : 'panel-right'"
+						></ion-icon>
+					</ion-button>
+				}
+				<!-- Show more -->
+				<ion-button
+					class="ion-hide-md-up"
+					[ngClass]="{ 'ion-hide-md-down': page.pageConfig.isSubActive }"
+					title="{{ 'Show more...' | translate }}"
+					(click)="presentToolBarPopover($event)"
+				>
+					<ion-icon slot="icon-only" name="ellipsis-vertical"></ion-icon>
+					<!-- popover -->
+					<ion-popover
+						[ngClass]="{ 'ion-hide-md-down': page.pageConfig.isSubActive }"
+						class="ion-hide-md-up toolbar-more-popover"
+						size="auto"
+						#toolBarPopover
+						[isOpen]="isToolBarPopoverOpen"
+						(didDismiss)="isToolBarPopoverOpen = false"
+						[dismissOnSelect]="true"
+						[backdropDismiss]="true"
+					>
+						<ng-template>
+							<!-- scrollY: landscape phone — long action list must scroll, not clip. -->
+							<ion-content [scrollY]="true">
+								<ion-list lines="none">
+									<ng-content select="[rightScreenPop]"></ng-content>
+									<!-- Add -->
+									@if (!page.selectedItems?.length && ShowAdd && page.pageConfig.canAdd && !page.query.IsDisabled && !page.pageConfig.isDetailPage) {
+										<ion-item title="{{ 'Add' | translate }}" [button]="true" [detail]="false" (click)="isToolBarPopoverOpen = false; page.add()">
+											<ion-icon color="success" slot="start" name="add-outline"></ion-icon>
+											<ion-label> {{ 'Add' | translate }}</ion-label>
+										</ion-item>
+									}
+									<!-- Search -->
+									@if (!page.selectedItems?.length && ShowSearch && !page.pageConfig.isDetailPage) {
+										<ion-item title="{{ 'Search' | translate }}" [button]="true" [detail]="false" (click)="isToolBarPopoverOpen = false; onSearchClick($event)">
+											<ion-icon slot="start" name="search-outline"></ion-icon>
+											<ion-label>
+												{{ 'Search' | translate }}
+												@if (compactFilterCount) {
+													<span>({{ compactFilterCount }})</span>
+												}
+											</ion-label>
+										</ion-item>
+									}
+									<!-- Refresh -->
+									@if (!page.selectedItems?.length && ShowRefresh) {
+										<ion-item title="{{ 'Refresh' | translate }}" [button]="true" [detail]="false" (click)="isToolBarPopoverOpen = false; page.refresh()">
+											<ion-icon slot="start" name="reload-outline"></ion-icon>
+											<ion-label> {{ 'Refresh' | translate }}</ion-label>
+										</ion-item>
+									}
+									<!-- Export -->
+									@if (!page.selectedItems?.length && ShowExport && page.pageConfig.canExport && !page.pageConfig.isDetailPage) {
+										<ion-item title="{{ 'Export' | translate }}" [button]="true" [detail]="false" (click)="isToolBarPopoverOpen = false; export()">
+											<ion-icon color="warning" slot="start" name="cloud-download-outline"></ion-icon>
+											<ion-label> {{ 'Export' | translate }}</ion-label>
+										</ion-item>
+									}
+									<!-- Import -->
+									@if (!page.selectedItems?.length && ShowImport && page.pageConfig.canImport && !page.pageConfig.isDetailPage) {
+										<ion-item title="{{ 'Import' | translate }}" [button]="true" [detail]="false" (click)="isToolBarPopoverOpen = false; onClickImport()">
+											<ion-icon color="warning" slot="start" name="cloud-upload-outline"></ion-icon>
+											<ion-label> {{ 'Import' | translate }}</ion-label>
+										</ion-item>
+									}
+									<!-- Copy -->
+									@if (page.selectedItems?.length && page.pageConfig.canCopy && !page.pageConfig.isDetailPage && ShowCopy) {
+										<ion-item title="{{ 'Copy' | translate }}" [button]="true" [detail]="false" (click)="isToolBarPopoverOpen = false; page.copy()">
+											<ion-icon slot="start" name="copy-outline"></ion-icon>
+											<ion-label> {{ 'Copy' | translate }}</ion-label>
+										</ion-item>
+									}
+									<!-- Change branch -->
+									@if (
+										((page.selectedItems?.length && !page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id)) &&
+										page.pageConfig.canChangeBranch &&
+										ShowChangeBranch
+									) {
+										<ion-item
+											title="{{ 'Change branch' | translate }}"
+											[button]="true"
+											[detail]="false"
+											(click)="isToolBarPopoverOpen = false; page.changeBranch()"
+										>
+											<ion-icon color="warning" slot="start" name="sitemap"></ion-icon>
+											<ion-label> {{ 'Change branch' | translate }}</ion-label>
+										</ion-item>
+									}
+									<!-- Submit -->
+									@if (
+										page.selectedItems?.length &&
+										page.pageConfig.canSubmit &&
+										ShowSubmit &&
+										!page.pageConfig.isDetailPage &&
+										ShowSubmit &&
+										!page.query.IsDisabled
+									) {
+										<ion-item
+											title="{{ 'Submit' | translate }}"
+											[button]="true"
+											[detail]="false"
+											(click)="isToolBarPopoverOpen = false; page.submitForApproval()"
+										>
+											<ion-icon color="success" slot="start" name="send-outline"></ion-icon>
+											<ion-label> {{ 'Submit for approval' | translate }}</ion-label>
+										</ion-item>
+									}
+									<!-- Approve -->
+									@if (
+										((page.selectedItems?.length && !page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id)) &&
+										page.pageConfig.canApprove &&
+										ShowApprove
+									) {
+										<ion-item title="{{ 'Approve' | translate }}" [button]="true" [detail]="false" (click)="isToolBarPopoverOpen = false; page.approve()">
+											<ion-icon color="success" slot="start" name="thumbs-up-outline"></ion-icon>
+											<ion-label> {{ 'Approve' | translate }}</ion-label>
+										</ion-item>
+									}
+									<!-- Disapprove -->
+									@if (
+										((page.selectedItems?.length && !page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id)) &&
+										((page.pageConfig.canApprove && ShowDisapprove) || (page.pageConfig.canApprove && ShowDisapprove))
+									) {
+										<ion-item title="{{ 'Disapprove' | translate }}" [button]="true" [detail]="false" (click)="isToolBarPopoverOpen = false; page.disapprove()">
+											<ion-icon color="warning" slot="start" name="thumbs-down-outline"></ion-icon>
+											<ion-label> {{ 'Disapprove' | translate }}</ion-label>
+										</ion-item>
+									}
+									<!-- Merge -->
+									@if (page.selectedItems?.length >= 2 && !page.query.IsDisabled && !page.pageConfig.isDetailPage && page.pageConfig.canMerge && ShowMerge) {
+										<ion-item title="{{ 'Merge' | translate }}" [button]="true" [detail]="false" (click)="isToolBarPopoverOpen = false; page.merge()">
+											<ion-icon color="warning" slot="start" name="git-pull-request"></ion-icon>
+											<ion-label> {{ 'Merge' | translate }}</ion-label>
+										</ion-item>
+									}
+									<!-- Split -->
+									@if (
+										page.selectedItems?.length &&
+										(page.selectedItems?.length == 1 || page.pageConfig.AllowSplitMany) &&
+										!page.query.IsDisabled &&
+										!page.pageConfig.isDetailPage &&
+										page.pageConfig.canSplit &&
+										ShowSplit
+									) {
+										<ion-item title="{{ 'Split' | translate }}" [button]="true" [detail]="false" (click)="isToolBarPopoverOpen = false; page.split()">
+											<ion-icon color="warning" slot="start" name="git-branch"></ion-icon>
+											<ion-label> {{ 'Split' | translate }}</ion-label>
+										</ion-item>
+									}
+									<!-- Cancel -->
+									@if (
+										((page.selectedItems?.length && !page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id)) &&
+										page.pageConfig.canCancel &&
+										ShowCancel
+									) {
+										<ion-item title="{{ 'Cancel' | translate }}" [button]="true" [detail]="false" (click)="isToolBarPopoverOpen = false; page.cancel()">
+											<ion-icon color="danger" slot="start" name="ban-outline"></ion-icon>
+											<ion-label> {{ 'Cancel' | translate }}</ion-label>
+										</ion-item>
+									}
+									<!-- Archive item -->
+									@if ((page.selectedItems?.length || (page.pageConfig.isDetailPage && page.item?.Id)) && page.pageConfig.canArchive && ShowArchive) {
+										<ion-item
+											title="{{
+												(!page.pageConfig.isDetailPage && page.query.IsDisabled) || (page.pageConfig.isDetailPage && page.item?.Id && page.item.IsDisabled)
+													? 'Reopen'
+													: ('Archive' | translate)
+											}}"
+											[button]="true"
+											[detail]="false"
+											(click)="isToolBarPopoverOpen = false; page.archiveItems()"
+										>
+											<ion-icon
+												color="warning"
+												slot="start"
+												[name]="
+													(!page.pageConfig.isDetailPage && page.query.IsDisabled) ||
+													(page.pageConfig.isDetailPage && page.item?.Id && page.item.IsDisabled)
+														? 'arrow-undo'
+														: 'archive'
+												"
+											></ion-icon>
+											<ion-label>
+												{{
+													(!page.pageConfig.isDetailPage && page.query.IsDisabled) ||
+													(page.pageConfig.isDetailPage && page.item?.Id && page.item.IsDisabled)
+														? 'Reopen'
+														: ('Archive' | translate)
+												}}</ion-label
+											>
+										</ion-item>
+									}
+									<!-- Delete -->
+									@if ((page.selectedItems?.length || (page.pageConfig.isDetailPage && page.item?.Id)) && page.pageConfig.canDelete && ShowDelete) {
+										<ion-item title="{{ 'Delete' | translate }}" [button]="true" [detail]="false" (click)="isToolBarPopoverOpen = false; deleteItem()">
+											<ion-icon color="danger" slot="start" name="trash-outline"></ion-icon>
+											<ion-label> {{ 'Delete' | translate }}</ion-label>
+										</ion-item>
+									}
+									<!-- Archive -->
+									@if (ShowArchive && !page.pageConfig.isDetailPage && !page.selectedItems?.length) {
+										<ion-item
+											title="{{ 'View archived items' | translate }}"
+											[button]="true"
+											[detail]="false"
+											(click)="isToolBarPopoverOpen = false; page.query.IsDisabled = !page.query.IsDisabled; page.refresh()"
+										>
+											<ion-icon slot="start" [name]="page.query.IsDisabled ? 'archive' : 'archive-outline'"></ion-icon>
+											<ion-label> {{ 'View archived items' | translate }}</ion-label>
+										</ion-item>
+									}
+									<!-- History -->
+									@if (
+										ShowHistory &&
+										page.pageConfig.ShowHistory &&
+										page.pageConfig.isDetailPage &&
+										page.item?.Id &&
+										!page.selectedItems?.length &&
+										!page.pageConfig.isHistoryView
+									) {
+										<ion-item
+											title="{{ 'History' | translate }}"
+											[button]="true"
+											[detail]="false"
+											(click)="isToolBarPopoverOpen = false; page.enterHistoryView()"
+										>
+											<ion-icon slot="start" name="time-outline"></ion-icon>
+											<ion-label> {{ 'History' | translate }}</ion-label>
+										</ion-item>
+									}
+									<!-- Help -->
+									@if (!page.selectedItems?.length && ShowHelp) {
+										<ion-item title="{{ 'Help' | translate }}" [button]="true" [detail]="false" (click)="isToolBarPopoverOpen = false; page.help()">
+											<ion-icon slot="start" name="help-circle-outline"></ion-icon>
+											<ion-label> {{ 'Help' | translate }}</ion-label>
+										</ion-item>
+									}
+									<!-- Show Feature -->
+									@if (ShowFeature && !page.selectedItems?.length) {
+										<ion-item
+											title="{{ 'Show feature' | translate }}"
+											[button]="true"
+											[detail]="false"
+											[ngClass]="{ 'ion-hide-md-down': page.pageConfig.isShowFeature }"
+											(click)="isToolBarPopoverOpen = false; toggleFeature()"
+										>
+											<ion-icon
+												[ngClass]="{ rotate180: page.pageConfig.isFeatureAsMain }"
+												slot="start"
+												[name]="page.pageConfig.isShowFeature ? 'panel-right-active' : 'panel-right'"
+											></ion-icon>
+											<ion-label> {{ 'Show feature' | translate }}</ion-label>
+										</ion-item>
+									}
+									<!-- Show feature fake -->
+									@if (ShowFeature && !page.selectedItems?.length && !page.pageConfig.isSubActive && page.pageConfig.isShowFeature) {
+										<ion-item
+											title="{{ 'Show feature' | translate }}"
+											class="ion-hide-md-up"
+											[ngClass]="{ 'ion-hide-md-down': !page.pageConfig.isSubActive && page.pageConfig.isFeatureAsMain }"
+											[button]="true"
+											[detail]="false"
+											(click)="isToolBarPopoverOpen = false; page.pageConfig.isSubActive = true"
+										>
+											<ion-icon
+												[ngClass]="{ rotate180: page.pageConfig.isFeatureAsMain }"
+												slot="start"
+												[name]="page.pageConfig.isShowFeature ? 'panel-right' : 'panel-right-active'"
+											></ion-icon>
+											<ion-label> {{ 'Show feature' | translate }}...</ion-label>
+										</ion-item>
+									}
+								</ion-list>
+							</ion-content>
+						</ng-template>
+					</ion-popover>
+				</ion-button>
+				<ng-content select="[endSlot]"></ng-content>
+			}
+		</ion-buttons>
+		<!-- <ion-progress-bar type="indeterminate" *ngIf="page.pageConfig.showSpinner"></ion-progress-bar> -->
+	</ion-toolbar>
+}

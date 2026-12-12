@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
-import { NavController, AlertController, LoadingController, ModalController, PopoverController } from '@ionic/angular';
+import { NavController, AlertController, LoadingController, ModalController, PopoverController } from '@ionic/angular/lazy';
 import { firstValueFrom } from 'rxjs';
 import { SortConfig } from 'src/app/interfaces/options-interface';
 import { PageBase } from 'src/app/page-base';
@@ -42,6 +42,7 @@ import {
 	selector: 'app-vms-person',
 	templateUrl: 'vms-person.page.html',
 	styleUrls: ['vms-person.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class VmsPersonPage extends PageBase {
@@ -275,26 +276,19 @@ export class VmsPersonPage extends PageBase {
 		await this.mergeSelected(data);
 	}
 
-	private async mergeSelected(data: {
-		items?: any[];
-		sources?: any[];
-		targetPerson: any | null;
-		advancedContact: any | null;
-		targetKey?: string | null;
-	}) {
+	private async mergeSelected(data: { items?: any[]; sources?: any[]; targetPerson: any | null; advancedContact: any | null; targetKey?: string | null }) {
 		if (this.merging) return;
-		const contact =
-			data.advancedContact?.Id
-				? data.advancedContact
-				: data.targetPerson
-					? {
-							Id: data.targetPerson.IDContact,
-							Name: data.targetPerson.DisplayName,
-							Code: data.targetPerson.EmployeeCode,
-							IsStaff: data.targetPerson.IsStaff ?? data.targetPerson.PersonType === 'staff',
-							RefId: data.targetPerson.IDStaff,
-						}
-					: null;
+		const contact = data.advancedContact?.Id
+			? data.advancedContact
+			: data.targetPerson
+				? {
+						Id: data.targetPerson.IDContact,
+						Name: data.targetPerson.DisplayName,
+						Code: data.targetPerson.EmployeeCode,
+						IsStaff: data.targetPerson.IsStaff ?? data.targetPerson.PersonType === 'staff',
+						RefId: data.targetPerson.IDStaff,
+					}
+				: null;
 		if (!contact?.Id) {
 			this.env.showMessage('No merge target selected', 'warning');
 			return;
@@ -357,9 +351,7 @@ export class VmsPersonPage extends PageBase {
 		if (!targets.length) return;
 		const first = targets[0];
 		this.env
-			.actionConfirm('delete', targets.length, personDisplayName(first) || first?.EventId, this.pageConfig.pageTitle, () =>
-				this.deleteSelected(targets)
-			)
+			.actionConfirm('delete', targets.length, personDisplayName(first) || first?.EventId, this.pageConfig.pageTitle, () => this.deleteSelected(targets))
 			.then(() => {
 				this.env.showMessage('DELETE_RESULT_SUCCESS', 'success');
 				this.selectedItems = [];

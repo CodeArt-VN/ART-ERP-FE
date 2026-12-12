@@ -12,6 +12,7 @@ import {
 	Output,
 	QueryList,
 	TemplateRef,
+	ChangeDetectionStrategy,
 } from '@angular/core';
 import { ColumnChangesService, DataTableColumnDirective } from './directives/data-table-column-directive';
 import { DataTableActiveFilter, TableColumn } from './interfaces/table-column.interface';
@@ -28,6 +29,7 @@ import { dog } from 'src/environments/environment';
 	templateUrl: './data-table.component.html',
 	styleUrls: ['./data-table.component.scss'],
 	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	host: {
 		'[class.virtual-scroll]': 'virtualScroll',
 		'[class.virtual-scroll-page]': 'virtualScroll && virtualScrollMode === "page"',
@@ -178,8 +180,7 @@ export class DataTableComponent implements OnInit, OnDestroy, AfterViewChecked {
 			const p = col.property;
 			const controlType = col.filterControlType || 'text';
 			if (controlType === 'time-frame') {
-				const tf =
-					(this.formGroup?.get(p + 'TimeFrame') as FormGroup)?.getRawValue() ?? q[p + 'TimeFrame'];
+				const tf = (this.formGroup?.get(p + 'TimeFrame') as FormGroup)?.getRawValue() ?? q[p + 'TimeFrame'];
 				const from = q[p + 'From'] ?? tf?.From?.Value;
 				const to = q[p + 'To'] ?? tf?.To?.Value;
 				const hasRelative = tf && (tf.From?.IsNull === false || tf.To?.IsNull === false);
@@ -237,9 +238,7 @@ export class DataTableComponent implements OnInit, OnDestroy, AfterViewChecked {
 				const timeFrame = this.filterValue[timeFrameKey];
 				const from = timeFrame?.From?.Value ?? null;
 				const to = timeFrame?.To?.Value ?? null;
-				const cleared =
-					(timeFrame?.From?.IsNull !== false && (from == null || from === '')) &&
-					(timeFrame?.To?.IsNull !== false && (to == null || to === ''));
+				const cleared = timeFrame?.From?.IsNull !== false && (from == null || from === '') && timeFrame?.To?.IsNull !== false && (to == null || to === '');
 				this.filterValue[column.property + 'From'] = cleared ? null : from;
 				this.filterValue[column.property + 'To'] = cleared ? null : to;
 				nextQuery[column.property + 'From'] = cleared ? null : from;
@@ -773,9 +772,7 @@ export class DataTableComponent implements OnInit, OnDestroy, AfterViewChecked {
 	 * Empty `<ng-template datatable-filter-template>` is how list pages turn a column's filter off.
 	 * The template's nodes exist only after it is rendered, so read them from a detached view.
 	 */
-	private filterTemplateHasContent(template: {
-		createEmbeddedView?: (context: unknown) => { rootNodes?: Node[]; detectChanges?: () => void; destroy?: () => void };
-	}): boolean {
+	private filterTemplateHasContent(template: { createEmbeddedView?: (context: unknown) => { rootNodes?: Node[]; detectChanges?: () => void; destroy?: () => void } }): boolean {
 		const cached = this.filterTemplateHasNodes.get(template);
 		if (cached != null) {
 			return cached;
@@ -785,8 +782,7 @@ export class DataTableComponent implements OnInit, OnDestroy, AfterViewChecked {
 			let view: { rootNodes?: Node[]; detectChanges?: () => void; destroy?: () => void } | undefined;
 			try {
 				view = template.createEmbeddedView({});
-				const hasNode = (node: Node) =>
-					node?.nodeType === Node.ELEMENT_NODE || (node?.nodeType === Node.TEXT_NODE && !!node.textContent?.trim());
+				const hasNode = (node: Node) => node?.nodeType === Node.ELEMENT_NODE || (node?.nodeType === Node.TEXT_NODE && !!node.textContent?.trim());
 				has = (view.rootNodes || []).some(hasNode);
 				if (!has && view.detectChanges) {
 					view.detectChanges();

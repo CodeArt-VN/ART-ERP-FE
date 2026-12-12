@@ -1,9 +1,10 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
 	selector: 'app-color-picker',
 	templateUrl: './color-picker.component.html',
 	styleUrls: ['./color-picker.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ColorPickerComponent implements OnInit, OnChanges {

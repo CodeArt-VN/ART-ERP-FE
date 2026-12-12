@@ -1,34 +1,35 @@
-import { Component, Input, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
+import { ModalController } from '@ionic/angular/lazy';
 
 @Component({
-  selector: 'app-bill-preview',
-  templateUrl: './bill-preview-modal.html',
-  styleUrls: ['./bill-preview-modal.scss'],
-  standalone: false,
+	selector: 'app-bill-preview',
+	templateUrl: './bill-preview-modal.html',
+	styleUrls: ['./bill-preview-modal.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
+	standalone: false,
 })
 export class BillPreviewComponent implements AfterViewInit {
-  @ViewChild('billIframe', { static: false }) billIframe: ElementRef<HTMLIFrameElement>;
-  
-  @Input() billHtml: string = '';
-  @Input() cssStyle: string = '';
-  @Input() title: string = 'Bill Preview';
-  @Input() qrCodeHtml: string = '';
+	@ViewChild('billIframe', { static: false }) billIframe: ElementRef<HTMLIFrameElement>;
 
-  constructor(private modalController: ModalController) {}
+	@Input() billHtml: string = '';
+	@Input() cssStyle: string = '';
+	@Input() title: string = 'Bill Preview';
+	@Input() qrCodeHtml: string = '';
 
-  ngAfterViewInit() {
-    this.loadBillToIframe();
-  }
+	constructor(private modalController: ModalController) {}
 
-private loadBillToIframe() {
-  setTimeout(() => {
-    const iframe = this.billIframe?.nativeElement;
-    if (!iframe) return;
+	ngAfterViewInit() {
+		this.loadBillToIframe();
+	}
 
-    const doc = iframe.contentDocument!;
-    doc.open();
-    doc.write(`
+	private loadBillToIframe() {
+		setTimeout(() => {
+			const iframe = this.billIframe?.nativeElement;
+			if (!iframe) return;
+
+			const doc = iframe.contentDocument!;
+			doc.open();
+			doc.write(`
       <html>
         <head>
           <style>
@@ -42,16 +43,16 @@ private loadBillToIframe() {
         <body>${this.billHtml}</body>
       </html>
     `);
-    doc.close();
+			doc.close();
 
-    // 🔥 AUTO RESIZE IFRAME → ion-content sẽ scroll
-    setTimeout(() => {
-      iframe.style.height = doc.body.scrollHeight + 'px';
-    }, 50);
-  });
-}
+			// 🔥 AUTO RESIZE IFRAME → ion-content sẽ scroll
+			setTimeout(() => {
+				iframe.style.height = doc.body.scrollHeight + 'px';
+			}, 50);
+		});
+	}
 
-  close() {
-    this.modalController.dismiss();
-  }
+	close() {
+		this.modalController.dismiss();
+	}
 }

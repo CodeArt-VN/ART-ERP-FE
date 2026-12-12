@@ -1,63 +1,69 @@
 <ion-header [translucent]="true">
 	<ion-toolbar>
 		<ion-buttons slot="start" [collapse]="true">
-			<ion-back-button
-				*ngIf="pageConfig.isDetailPage"
-				[defaultHref]="BackHref ? BackHref : pageConfig.pageName"
-				[text]="(pageConfig.pageTitle ? pageConfig.pageTitle : 'Back') | translate"
-			>
+			@if (pageConfig.isDetailPage) {
+			<ion-back-button [defaultHref]="BackHref ? BackHref : pageConfig.pageName" [text]="(pageConfig.pageTitle ? pageConfig.pageTitle : 'Back') | translate">
 			</ion-back-button>
-			<ion-button color="dark" *ngIf="item"> {{formGroup.controls.Name.value}} </ion-button>
+			} @if (item) {
+			<ion-button color="dark"> {{formGroup.controls.Name.value}} </ion-button>
+			}
 		</ion-buttons>
 		<ion-buttons slot="end">
-			<ion-button *ngIf="pageConfig.canAdd && isShowAdd && !showEditorContent" title="{{'Add' | translate}}" (click)="add()">
+			@if (pageConfig.canAdd && isShowAdd && !showEditorContent) {
+			<ion-button title="{{'Add' | translate}}" (click)="add()">
 				<ion-icon size="medium" slot="icon-only" name="add-outline"></ion-icon>
 			</ion-button>
-			<ion-button title="{{'Update' | translate}}" *ngIf="pageConfig.canEdit && isShowEdit && !showEditorContent" (click)="edit()">
+			} @if (pageConfig.canEdit && isShowEdit && !showEditorContent) {
+			<ion-button title="{{'Update' | translate}}" (click)="edit()">
 				<ion-icon size="medium" color="success" slot="icon-only" name="create-outline"></ion-icon>
 			</ion-button>
-			<ion-button title="{{'Preview' | translate}}" *ngIf="showEditorContent && !isShowAdd" (click)="preView()">
+			} @if (showEditorContent && !isShowAdd) {
+			<ion-button title="{{'Preview' | translate}}" (click)="preView()">
 				<ion-icon size="medium" name="eye-outline"></ion-icon>
 			</ion-button>
-			<ion-button title="{{'Delete' | translate}}" *ngIf="pageConfig.canDelete && !isShowAdd" (click)="delete()">
+			} @if (pageConfig.canDelete && !isShowAdd) {
+			<ion-button title="{{'Delete' | translate}}" (click)="delete()">
 				<ion-icon size="medium" color="danger" slot="icon-only" name="trash-outline"></ion-icon>
 			</ion-button>
-			<ion-button title="{{'Close' | translate}}" *ngIf="!pageConfig.isDetailPage" (click)="emit('closeHelp')">
+			} @if (!pageConfig.isDetailPage) {
+			<ion-button title="{{'Close' | translate}}" (click)="emit('closeHelp')">
 				<ion-icon size="large" name="close-outline"></ion-icon>
 			</ion-button>
+			}
 		</ion-buttons>
 	</ion-toolbar>
 </ion-header>
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding" style="height: 100vh">
 	<!-- <div class="main-view" *ngIf="showEditorContent">
-		<ion-grid fixed>
-			<form [formGroup]="formGroup">
-				<ion-row class="hr-group">
-					<ion-col size="12" size-sm="12" size-md="12" size-xl="3"> </ion-col>
-					<ion-col size="12" size-sm size-xl="4">
-						<app-form-control [field]="{id:'Name', label: 'Name', type : 'text', form : formGroup }" (change)="saveChange()"></app-form-control>
-					</ion-col>
-					<ion-col size="12" size-sm size-xl="4"> </ion-col>
-				</ion-row>
-			</form>
-		</ion-grid>
-	</div> -->
+  <ion-grid fixed>
+    <form [formGroup]="formGroup">
+      <ion-row class="hr-group">
+        <ion-col size="12" size-sm="12" size-md="12" size-xl="3"> </ion-col>
+        <ion-col size="12" size-sm size-xl="4">
+          <app-form-control [field]="{id:'Name', label: 'Name', type : 'text', form : formGroup }" (change)="saveChange()"></app-form-control>
+        </ion-col>
+        <ion-col size="12" size-sm size-xl="4"> </ion-col>
+      </ion-row>
+    </form>
+  </ion-grid>
+</div> -->
 
-	<ion-grid fixed *ngIf="!showEditorContent && item?.Content">
+	@if (!showEditorContent && item?.Content) {
+	<ion-grid fixed>
 		<ion-row>
 			<ion-col>
-				<h1 style="text-transform: uppercase;">{{item.Name}}</h1>
+				<h1 style="text-transform: uppercase">{{item.Name}}</h1>
 				<blockquote>{{item.Summary}}</blockquote>
 			</ion-col>
 		</ion-row>
 		<ion-row>
 			<ion-col>
-				<div [innerHtml]=" item?.Content | safeHtml" class="ql-editor"></div>
+				<div [innerHtml]=" $safeNavigationMigration(item?.Content) | safeHtml" class="ql-editor"></div>
 			</ion-col>
 		</ion-row>
 	</ion-grid>
-
-	<ion-grid fixed *ngIf="item && pageConfig.showSpinner==false && showEditorContent">
+	} @if (item && pageConfig.showSpinner==false && showEditorContent) {
+	<ion-grid fixed>
 		<ion-row>
 			<ion-col>
 				<ion-toolbar color="primary">
@@ -70,9 +76,9 @@
 						</ion-segment-button>
 					</ion-segment>
 				</ion-toolbar>
-
 				<form [formGroup]="formGroup" id="screenEditor">
-					<div *ngIf="segmentView == 's1'">
+					@if (segmentView == 's1') {
+					<div>
 						<!-- Create the editor container -->
 						<div #quillEditor style="min-height: calc(100vh - 400px)" id="editor" [innerHTML]="contentBefore | safeHtml"></div>
 						<div class="c-control ion-text-right">
@@ -80,47 +86,46 @@
 							<ion-button (click)="saveChange()">{{'Save' | translate}}</ion-button>
 						</div>
 					</div>
+					}
 				</form>
-
 				<!-- Order information -->
-				<div *ngIf="segmentView == 's2'" class="ion-padding">
+				@if (segmentView == 's2') {
+				<div class="ion-padding">
 					<ion-grid fixed>
 						<form [formGroup]="formGroup">
 							<!-- Other information -->
 							<ion-row class="hr-group">
 								<ion-col size="12">
-									<app-form-control *ngIf="item.Id" [field]="{id:'Id', label: 'Id', type : 'number', form : formGroup }" (change)="saveChange()">
-									</app-form-control>
-
+									@if (item.Id) {
+									<app-form-control [field]="{id:'Id', label: 'Id', type : 'number', form : formGroup }" (change)="saveChange()"> </app-form-control>
+									}
 									<app-form-control [field]="{id:'Code', label: 'Code', type : 'text', form : formGroup }" (change)="saveChange()"></app-form-control>
-
 									<app-form-control [field]="{id:'Name', label: 'Name', type : 'text', form : formGroup }" (change)="saveChange()"></app-form-control>
-
 									<app-form-control [field]="{id:'Summary', type : 'textarea', label: 'Summary', form : formGroup }" (change)="saveChange()"></app-form-control>
-
-									<app-form-control *ngIf="item.Id" [field]="{id:'CreatedBy', type : 'text', label: 'Created by', form : formGroup }"></app-form-control>
+									@if (item.Id) {
+									<app-form-control [field]="{id:'CreatedBy', type : 'text', label: 'Created by', form : formGroup }"></app-form-control>
+									} @if (item.Id) {
+									<app-form-control [field]="{id:'CreatedDate', type : 'span-datetime', label: 'Created date', form : formGroup }"></app-form-control>
+									} @if (item.Id) {
+									<app-form-control [field]="{id:'ModifiedBy', type : 'text', label: 'Last modified by', form : formGroup }"></app-form-control>
+									} @if (item.Id) {
+									<app-form-control [field]="{id:'ModifiedDate', type : 'span-datetime', label: 'Last modified date', form : formGroup }"></app-form-control>
+									} @if (item.Id) {
 									<app-form-control
-										*ngIf="item.Id"
-										[field]="{id:'CreatedDate', type : 'span-datetime', label: 'Created date', form : formGroup }"
-									></app-form-control>
-									<app-form-control *ngIf="item.Id" [field]="{id:'ModifiedBy', type : 'text', label: 'Last modified by', form : formGroup }"></app-form-control>
-									<app-form-control
-										*ngIf="item.Id"
-										[field]="{id:'ModifiedDate', type : 'span-datetime', label: 'Last modified date', form : formGroup }"
-									></app-form-control>
-									<app-form-control
-										*ngIf="item.Id"
 										[field]="{id:'IDBranch', type : 'branch-breadcrumbs', label: 'Branch', form : formGroup, dataSource:env.branchList }"
 									></app-form-control>
+									}
 									<app-form-control [field]="{id:'Remark', type : 'textarea', label: 'Remark', form : formGroup }" (change)="saveChange()"></app-form-control>
 								</ion-col>
 							</ion-row>
 						</form>
 					</ion-grid>
 				</div>
+				}
 			</ion-col>
 		</ion-row>
 	</ion-grid>
+	}
 
 	<app-page-message [itemsLength]="(item && item?.Id != 0)  || showEditorContent ? 1 : 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

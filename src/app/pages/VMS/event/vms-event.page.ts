@@ -1,31 +1,20 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { SortConfig } from 'src/app/interfaces/options-interface';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { VMS_EdgeNodeProvider, VMS_EventProvider } from 'src/app/services/static/services.service';
 import { environment } from 'src/environments/environment';
-import {
-	eventCameraLabel,
-	eventEdgeLabel,
-	buildEdgeNameLookup,
-	eventPersonLabel,
-	eventPhotoPath,
-} from './event-display.util';
-import {
-	VMS_EDGE_EVENT_TYPE_GROUP,
-	eventTypeFilterList,
-	eventTypeColor,
-	eventTypeIcon,
-	eventTypeLabel,
-} from '../vms-edge-event-type.util';
+import { eventCameraLabel, eventEdgeLabel, buildEdgeNameLookup, eventPersonLabel, eventPhotoPath } from './event-display.util';
+import { VMS_EDGE_EVENT_TYPE_GROUP, eventTypeFilterList, eventTypeColor, eventTypeIcon, eventTypeLabel } from '../vms-edge-event-type.util';
 import { vmsApplyAvatarFallback } from '../vms-image.util';
 
 @Component({
 	selector: 'app-vms-event',
 	templateUrl: 'vms-event.page.html',
 	styleUrls: ['vms-event.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class VmsEventPage extends PageBase {
@@ -54,10 +43,7 @@ export class VmsEventPage extends PageBase {
 	preLoadData(event?: any): void {
 		this.pageConfig.pageIcon = 'pulse-outline';
 		this.pageConfig.sort = [{ Dimension: 'OccurredAt', Order: 'DESC' } as SortConfig];
-		Promise.all([
-			this.env.getType(VMS_EDGE_EVENT_TYPE_GROUP),
-			this.edgeNodeProvider.read({ Take: 500, Skip: 0, IgnoredBranch: true }, true),
-		]).then(([types, edgeRs]: any) => {
+		Promise.all([this.env.getType(VMS_EDGE_EVENT_TYPE_GROUP), this.edgeNodeProvider.read({ Take: 500, Skip: 0, IgnoredBranch: true }, true)]).then(([types, edgeRs]: any) => {
 			this.edgeEventTypeList = types || [];
 			this.eventTypeList = eventTypeFilterList(this.edgeEventTypeList);
 			const rows = Array.isArray(edgeRs?.data) ? edgeRs.data : Array.isArray(edgeRs) ? edgeRs : [];

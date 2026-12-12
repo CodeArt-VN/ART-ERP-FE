@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -10,6 +10,7 @@ import { BRA_BranchProvider, SYS_ActionProvider, SYS_IntegrationProviderProvider
 	selector: 'app-notification-segment',
 	templateUrl: 'notification-segment.page.html',
 	styleUrls: ['notification-segment.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class NotificationSegmentPage extends PageBase {

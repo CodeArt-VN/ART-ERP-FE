@@ -584,6 +584,14 @@ export class HistoryService {
 				.forEach(({ k, idx }) => {
 					const incoming = rawLines[k];
 					if (!incoming || typeof incoming !== 'object') return;
+					const id = Number(incoming.Id);
+					if (id > 0) {
+						const existing = result.findIndex((l) => Number(l.Id) === id);
+						if (existing >= 0) {
+							result[existing] = this.mergeLineObjects(result[existing], incoming);
+							return;
+						}
+					}
 					this.patchLineAtFormIndex(result, idx, incoming);
 				});
 		} else if (Array.isArray(rawLines)) {

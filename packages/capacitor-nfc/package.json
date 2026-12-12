@@ -1,0 +1,54 @@
+{
+	"name": "@art-erp/capacitor-nfc",
+	"version": "1.0.0",
+	"description": "ART-ERP Capacitor NFC plugin (NDEF read/write) — drop-in replacement for @exxili/capacitor-nfc.",
+	"type": "module",
+	"main": "dist/plugin.cjs.js",
+	"module": "dist/esm/index.js",
+	"exports": {
+		".": {
+			"import": "./dist/esm/index.js",
+			"require": "./dist/plugin.cjs.js",
+			"types": "./dist/esm/index.d.ts"
+		}
+	},
+	"types": "dist/esm/index.d.ts",
+	"files": [
+		"android/src/main/",
+		"android/build.gradle",
+		"dist/",
+		"ios/Sources",
+		"Package.swift",
+		"ArtErpCapacitorNfc.podspec"
+	],
+	"author": "ART-ERP",
+	"license": "MIT",
+	"keywords": ["capacitor", "plugin", "nfc", "ndef"],
+	"scripts": {
+		"clean": "rimraf ./dist",
+		"build": "npm run clean && tsc && node ./scripts/bundle-cjs.mjs",
+		"lint": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.spec.json",
+		"test": "node --import tsx --test src/**/*.spec.ts",
+		"prepare": "npm run build",
+		"verify": "npm run lint && npm test && npm run build"
+	},
+	"peerDependencies": {
+		"@capacitor/core": ">=9.0.0"
+	},
+	"devDependencies": {
+		"@capacitor/core": "^9.2.0",
+		"@types/node": "^22.18.8",
+		"rimraf": "^6.0.1",
+		"tsx": "^4.20.5",
+		"typescript": "~5.9.3"
+	},
+	"capacitor": {
+		"ios": {
+			"src": "ios",
+			"podspec": "ArtErpCapacitorNfc.podspec"
+		},
+		"android": {
+			"src": "android"
+		}
+	}
+}

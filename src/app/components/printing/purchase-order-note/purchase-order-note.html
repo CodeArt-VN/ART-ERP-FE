@@ -1,4 +1,5 @@
-<table *ngIf="item && item.Id > 0">
+@if (item && item.Id > 0) {
+<table>
 	<thead>
 		<tr>
 			<td>
@@ -10,22 +11,19 @@
 		<tr>
 			<td>
 				<div class="top-zone">
-					<div
-						class="ribbon"
-						*ngIf="item.Status == 'PODraft' || item.Status == 'POCanceled' || item.Status == 'PORequestUnapproved' || item.Status == 'PORequestSubmitted' "
-					>
+					@if (item.Status == 'PODraft' || item.Status == 'POCanceled' || item.Status == 'PORequestUnapproved' || item.Status == 'PORequestSubmitted' ) {
+					<div class="ribbon">
 						<span class="text"> {{item.StatusText}} </span>
 					</div>
+					}
 					<table class="rpt-header" cellpadding="0" cellspacing="0">
 						<tbody>
 							<tr>
 								<td rowspan="11" class="logo">
 									<img [src]="item._Branch.LogoURL" />
 								</td>
-								<td class="bol title" style="text-transform: uppercase;">{{'Purchase order' | translate}}</td>
-
+								<td class="bol title" style="text-transform: uppercase">{{'Purchase order' | translate}}</td>
 								<td rowspan="11" class="topQR">
-									
 									<a [href]="'#/'+'purchase-order/'+item.Id" (click)="nav('purchase-order/'+item.Id,'forward')">
 										<img class="qrc" [src]="item.QRC" />
 									</a>
@@ -42,7 +40,8 @@
 							<tr>
 								<td></td>
 							</tr>
-							<tr *ngIf="item._Vendor?.Name">
+							@if (item._Vendor?.Name) {
+							<tr>
 								<td>
 									<span>
 										<b> {{'Dear' | translate}}:</b>
@@ -51,52 +50,61 @@
 									</span>
 								</td>
 							</tr>
+							}
 							<tr>
 								<td>
-									<span *ngIf="item.ExpectedReceiptDate">
+									@if (item.ExpectedReceiptDate) {
+									<span>
 										<b> {{'Expected delivery date' | translate}}:</b>
 										{{item.ExpectedReceiptDateText}}
 									</span>
+									}
 								</td>
 							</tr>
-							<tr *ngIf="item._Warehouse">
+							@if (item._Warehouse) {
+							<tr>
 								<td>
 									<b>{{'Warehouse' | translate}}:</b>
 									{{item._Warehouse?.Name}}
 								</td>
 							</tr>
+							}
 							<tr>
 								<td>
 									<span>{{item._Warehouse?.Address}}</span>
 								</td>
 							</tr>
-							<tr *ngIf="item._Warehouse?.TemplateHeader">
+							@if (item._Warehouse?.TemplateHeader) {
+							<tr>
 								<td>
 									<b>{{'Recipient' | translate}}:</b>
 									<span>&nbsp;{{item._Warehouse?.TemplateHeader}}</span>
 								</td>
 							</tr>
-							<tr *ngIf="item._Warehouse?.Phone">
+							} @if (item._Warehouse?.Phone) {
+							<tr>
 								<td>
 									<b>{{'Phone' | translate}} 1:</b>
 									<span>&nbsp;{{item._Warehouse?.Phone}}</span>
 								</td>
 							</tr>
-							<tr *ngIf="item._Warehouse?.Phone2">
+							} @if (item._Warehouse?.Phone2) {
+							<tr>
 								<td>
 									<b>{{'Phone' | translate}} 2:</b>
 									<span>&nbsp;{{item._Warehouse?.Phone2}}</span>
 								</td>
 							</tr>
-							<tr *ngIf="item.ReceiptedDateText">
+							} @if (item.ReceiptedDateText) {
+							<tr>
 								<td>
 									<b>{{'Receipt date' | translate}}:</b>
 									{{item.ReceiptedDateText}}
 								</td>
 							</tr>
+							}
 						</tbody>
 					</table>
-
 					<div class="ds-san-pham">
 						<table cellpadding="0" cellspacing="0">
 							<tbody>
@@ -106,68 +114,73 @@
 										<div class="ten-sp ck">{{'Product / Service name' | translate}}</div>
 									</td>
 									<!-- <td class="cen" *ngIf="PONShowPackingUoM && !PONShowEACaseOnly">Quy cách</td> -->
-
-									<ng-container *ngIf="!PONShowEACaseOnly">
-										<td class="cen">{{'Unit' | translate}}</td>
-										<td class="cen">{{'S.L' | translate}}</td>
-									</ng-container>
-
-									<ng-container *ngIf="PONShowEACaseOnly">
-										<td class="cen">{{'Box' | translate}}</td>
-										<td class="cen">{{'LCL' | translate}}</td>
-									</ng-container>
-
+									@if (!PONShowEACaseOnly) {
+									<td class="cen">{{'Unit' | translate}}</td>
+									<td class="cen">{{'S.L' | translate}}</td>
+									} @if (PONShowEACaseOnly) {
+									<td class="cen">{{'Box' | translate}}</td>
+									<td class="cen">{{'LCL' | translate}}</td>
+									}
 									<td class="num">{{'Unit price' | translate}}</td>
 									<td class="num">{{'Amount' | translate}}</td>
 									<!-- <td class="num">VAT</td>
-									<td class="num">T.GTGT</td>
-									<td class="num">TT sau thuế</td> -->
+                    <td class="num">T.GTGT</td>
+                    <td class="num">TT sau thuế</td> -->
 								</tr>
-								<ng-container *ngFor="let i of item.OrderLines; let idx = index; ">
-									<tr *ngFor="let uom of i._SplitUoMs; let gdx = index; " class="order-line">
-										<td class="cen" [attr.rowspan]="i._SplitUoMs.length" *ngIf="gdx == 0">{{idx+1}}</td>
-										<td [attr.rowspan]="i._SplitUoMs.length" *ngIf="gdx == 0">
-											<div class="ten-sp ck">
-												<b *ngIf="i._Item?.Code">{{i._Item?.Code}}</b><b *ngIf="!i._Item?.Code">{{i.IDItem}}</b>
-												- {{i._Item?.Name}}
-											</div>
-											<div class="ten-sp ck" *ngIf="i.Remark">
-												<em>{{i.Remark}}</em>
-											</div>
-										</td>
-										<!-- <td class="num bol" *ngIf="PONShowPackingUoM && !PONShowEACaseOnly">
-											<span> {{i._PackingUoM}}</span>
-										</td> -->
-										<ng-container *ngIf="!PONShowEACaseOnly">
-											<td class="num bol">
-												<span> {{uom.UoMName}} </span>
-											</td>
-											<td class="num bol">
-												<span>{{uom.Quantity}}</span>
-											</td>
-										</ng-container>
-
-										<ng-container *ngIf="PONShowEACaseOnly">
-											<td class="num bol" *ngIf="uom.UoMId == i._Item.PurchasingUoM || uom.BaseQuantity == uom.Quantity">
-												<span *ngIf="uom.UoMId == i._Item.PurchasingUoM">{{uom.Quantity}}</span>
-											</td>
-											<td class="num bol" *ngIf="uom.UoMId == i._Item.PurchasingUoM || uom.BaseQuantity == uom.Quantity">
-												<span *ngIf="uom.BaseQuantity == uom.Quantity"> {{uom.Quantity}} </span>
-											</td>
-											<td colspan="2" class="ion-text-center bol" *ngIf="!(uom.UoMId == i._Item.PurchasingUoM || uom.BaseQuantity == uom.Quantity)">
-												{{uom.Quantity}} {{uom.UoMName}}
-											</td>
-										</ng-container>
-
-										<td class="num">{{i.UoMPriceText}}</td>
-										<td class="num" [attr.rowspan]="i._SplitUoMs.length" *ngIf="gdx == 0">{{i.TotalBeforeDiscountText}}</td>
-
-										<!-- <td class="num" [attr.rowspan]="i._SplitUoMs.length" >{{i.TaxRate}}</td>
-										<td class="num" [attr.rowspan]="i._SplitUoMs.length" >{{i.Tax}}</td>
-										<td class="num" [attr.rowspan]="i._SplitUoMs.length" >{{i.TotalAfterTax}}</td> -->
-									</tr>
-								</ng-container>
-
+								@for (i of item.OrderLines; track i; let idx = $index) { @for (uom of i._SplitUoMs; track uom; let gdx = $index) {
+								<tr class="order-line">
+									@if (gdx == 0) {
+									<td class="cen" [attr.rowspan]="i._SplitUoMs.length">{{idx+1}}</td>
+									} @if (gdx == 0) {
+									<td [attr.rowspan]="i._SplitUoMs.length">
+										<div class="ten-sp ck">
+											@if (i._Item?.Code) {
+											<b>{{i._Item?.Code}}</b>
+											}@if (!i._Item?.Code) {
+											<b>{{i.IDItem}}</b>
+											} - {{i._Item?.Name}}
+										</div>
+										@if (i.Remark) {
+										<div class="ten-sp ck">
+											<em>{{i.Remark}}</em>
+										</div>
+										}
+									</td>
+									}
+									<!-- <td class="num bol" *ngIf="PONShowPackingUoM && !PONShowEACaseOnly">
+                        <span> {{i._PackingUoM}}</span>
+                      </td> -->
+									@if (!PONShowEACaseOnly) {
+									<td class="num bol">
+										<span> {{uom.UoMName}} </span>
+									</td>
+									<td class="num bol">
+										<span>{{uom.Quantity}}</span>
+									</td>
+									} @if (PONShowEACaseOnly) { @if (uom.UoMId == i._Item.PurchasingUoM || uom.BaseQuantity == uom.Quantity) {
+									<td class="num bol">
+										@if (uom.UoMId == i._Item.PurchasingUoM) {
+										<span>{{uom.Quantity}}</span>
+										}
+									</td>
+									} @if (uom.UoMId == i._Item.PurchasingUoM || uom.BaseQuantity == uom.Quantity) {
+									<td class="num bol">
+										@if (uom.BaseQuantity == uom.Quantity) {
+										<span> {{uom.Quantity}} </span>
+										}
+									</td>
+									} @if (!(uom.UoMId == i._Item.PurchasingUoM || uom.BaseQuantity == uom.Quantity)) {
+									<td colspan="2" class="ion-text-center bol">{{uom.Quantity}} {{uom.UoMName}}</td>
+									} }
+									<td class="num">{{i.UoMPriceText}}</td>
+									@if (gdx == 0) {
+									<td class="num" [attr.rowspan]="i._SplitUoMs.length">{{i.TotalBeforeDiscountText}}</td>
+									}
+									<!-- <td class="num" [attr.rowspan]="i._SplitUoMs.length" >{{i.TaxRate}}</td>
+                      <td class="num" [attr.rowspan]="i._SplitUoMs.length" >{{i.Tax}}</td>
+                      <td class="num" [attr.rowspan]="i._SplitUoMs.length" >{{i.TotalAfterTax}}</td> -->
+								</tr>
+								} }
 								<tr style="border-top: dashed 1px #000">
 									<!-- <td [attr.colspan]="PONShowPackingUoM? 6:5" class="num">{{'Total amount' | translate}}</td> -->
 									<td [attr.colspan]="5" class="num">{{'Total amount' | translate}}</td>
@@ -190,33 +203,31 @@
 									</td>
 								</tr>
 								<!-- <tr style="border-top: dashed 1px #000;" >
-									<td [attr.colspan]="pageConfig.PONShowPackingUoM? 7:6" class="num">
-										{{item.DocTienBangChu}}
-									</td>
-								</tr> -->
+                <td [attr.colspan]="pageConfig.PONShowPackingUoM? 7:6" class="num">
+                  {{item.DocTienBangChu}}
+                </td>
+              </tr> -->
 							</tbody>
 						</table>
 					</div>
-
 					<!-- <table class="thanh-tien" cellpadding="0" cellspacing="0">
-						<tbody>
-							<tr>
-								<td class="c1">Tổng tiền:</td>
-								<td class="bol">{{item.TotalBeforeDiscountText}}</td>
-								<td class="num">Tổng CK:</td>
-								<td class="bol"> </td>
-								<td class="num">Tổng phải trả:</td>
-								<td class="num bol"></td>
-								<td class="num">VAT</td>
-								<td class="num">T.GTGT</td>
-								<td class="num bol">TT sau thuế</td>
-							</tr>
-							<tr>
-								<td class="num" colspan="6"> </td>
-							</tr>
-						</tbody>
-					</table> -->
-
+        <tbody>
+          <tr>
+            <td class="c1">Tổng tiền:</td>
+            <td class="bol">{{item.TotalBeforeDiscountText}}</td>
+            <td class="num">Tổng CK:</td>
+            <td class="bol"> </td>
+            <td class="num">Tổng phải trả:</td>
+            <td class="num bol"></td>
+            <td class="num">VAT</td>
+            <td class="num">T.GTGT</td>
+            <td class="num bol">TT sau thuế</td>
+          </tr>
+          <tr>
+            <td class="num" colspan="6"> </td>
+          </tr>
+        </tbody>
+      </table> -->
 					<table class="chu-ky" cellpadding="0" cellspacing="0">
 						<tbody>
 							<tr>
@@ -247,7 +258,7 @@
 								{{'Please deliver on time with specified quantity and quality.' | translate}}<br />
 								{{'We truly appriciate.' | translate}}
 								<!-- <span *ngIf="item._Branch.Phone">Quý công ty cần liên hệ về sản phẩm dịch vụ vui lòng gọi <b>{{ item._Branch.Phone }}</b></span>
-								<span *ngIf="item._Branch.Phone2"> hoặc liên hệ vận chuyển, giao hàng theo hotline <b>{{ item._Branch.Phone2 }}</b></span>. -->
+            <span *ngIf="item._Branch.Phone2"> hoặc liên hệ vận chuyển, giao hàng theo hotline <b>{{ item._Branch.Phone2 }}</b></span>. -->
 							</td>
 						</tr>
 					</tbody>
@@ -255,7 +266,6 @@
 			</td>
 		</tr>
 	</tbody>
-
 	<tfoot>
 		<tr>
 			<td>
@@ -264,3 +274,4 @@
 		</tr>
 	</tfoot>
 </table>
+}

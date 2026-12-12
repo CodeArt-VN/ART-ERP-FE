@@ -1,5 +1,5 @@
-import { Component, ElementRef, EventEmitter, Input, OnInit, Output, QueryList, SecurityContext, ViewChildren } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, QueryList, SecurityContext, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
+import { ModalController } from '@ionic/angular/lazy';
 import { DynamicScriptLoaderService } from 'src/app/services/custom/custom.service';
 import { lib } from 'src/app/services/static/global-functions';
 import { FormGroup } from '@angular/forms';
@@ -12,6 +12,7 @@ declare var Quill: any;
 	selector: 'app-quill-editor',
 	templateUrl: './quill-editor.component.html',
 	styleUrls: ['quill-editor.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class QuillEditorComponent implements OnInit {
@@ -34,23 +35,21 @@ export class QuillEditorComponent implements OnInit {
 		private sanitizer: DomSanitizer
 	) {}
 	ngOnInit() {
-		this.keyword$
-			.pipe(debounceTime(300))
-			.subscribe((value: string) => {
-				this.renderGroups(value);
-			});
+		this.keyword$.pipe(debounceTime(300)).subscribe((value: string) => {
+			this.renderGroups(value);
+		});
 
 		setTimeout(() => {
 			this.loadQuillEditor();
 		}, 0);
 	}
-	
+
 	// ionViewDidEnter() {
 	// 	setTimeout(() => {
 	// 		this.loadQuillEditor();
 	// 	}, 0);
 	// }
-	
+
 	// Quill editor methods
 	loadQuillEditor() {
 		if (typeof Quill !== 'undefined') {
@@ -97,7 +96,6 @@ export class QuillEditorComponent implements OnInit {
 		this.form.get(this.id)?.markAsDirty();
 		this.change.emit(this.quillEditor.root.innerHTML);
 	}
-
 
 	initQuill() {
 		if (typeof Quill !== 'undefined') {
@@ -288,7 +286,7 @@ export class QuillEditorComponent implements OnInit {
 	}
 
 	insertTextHandler(item?: any) {
-		let textToInsert = '['+item?.Code+']';
+		let textToInsert = '[' + item?.Code + ']';
 		if (!textToInsert || !this.quillEditor) return;
 
 		const range = this.quillEditor.getSelection(true);

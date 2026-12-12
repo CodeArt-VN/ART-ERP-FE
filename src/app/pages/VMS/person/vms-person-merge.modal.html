@@ -10,41 +10,50 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-	<p class="gp-merge-hint" *ngIf="mappedCount === 1 && !advancedContact?.Id">
-		{{ 'Merging unassigned persons into the highlighted assigned person.' | translate }}
-	</p>
-	<p class="gp-merge-hint" *ngIf="mappedCount > 1 && !advancedContact?.Id">
-		{{ 'Select one assigned person as the merge target.' | translate }}
-	</p>
-	<p class="gp-merge-hint" *ngIf="mappedCount === 0 && !advancedContact?.Id">
-		{{ 'No assigned person — pick a target below.' | translate }}
-	</p>
-	<p class="gp-merge-target" *ngIf="targetName">{{ 'Target' | translate }}: {{ targetName }}</p>
+	@if (mappedCount === 1 && !advancedContact?.Id) {
+	<p class="gp-merge-hint">{{ 'Merging unassigned persons into the highlighted assigned person.' | translate }}</p>
+	} @if (mappedCount > 1 && !advancedContact?.Id) {
+	<p class="gp-merge-hint">{{ 'Select one assigned person as the merge target.' | translate }}</p>
+	} @if (mappedCount === 0 && !advancedContact?.Id) {
+	<p class="gp-merge-hint">{{ 'No assigned person — pick a target below.' | translate }}</p>
+	} @if (targetName) {
+	<p class="gp-merge-target">{{ 'Target' | translate }}: {{ targetName }}</p>
+	}
 
 	<div class="gp-person-grid">
-		<div
-			class="gp-person"
-			*ngFor="let p of items"
-			[class.is-merge-target]="isTarget(p)"
-			[class.is-mapped]="isMapped(p)"
-		>
+		@for (p of items; track p) {
+		<div class="gp-person" [class.is-merge-target]="isTarget(p)" [class.is-mapped]="isMapped(p)">
 			<button type="button" class="gp-face" (click)="onFaceClick(p)" [attr.aria-label]="personLabel(p)">
-				<img *ngIf="photoShow(p)" [src]="photoOf(p)" alt="" (error)="onPhotoError(p)" />
-				<ion-icon *ngIf="!photoShow(p)" [name]="personPhotoIcon(p)"></ion-icon>
-				<span class="gp-chip" *ngIf="personChipOf(p) as o">
-					<span class="gp-chip-cam" *ngIf="o.code">{{ o.code }}</span>
-					<span class="gp-chip-time" *ngIf="o.name">{{ o.name }}</span>
+				@if (photoShow(p)) {
+				<img [src]="photoOf(p)" alt="" (error)="onPhotoError(p)" />
+				} @if (!photoShow(p)) {
+				<ion-icon [name]="personPhotoIcon(p)"></ion-icon>
+				} @if (personChipOf(p); as o) {
+				<span class="gp-chip">
+					@if (o.code) {
+					<span class="gp-chip-cam">{{ o.code }}</span>
+					} @if (o.name) {
+					<span class="gp-chip-time">{{ o.name }}</span>
+					}
 				</span>
-				<span class="gp-chip" *ngIf="!personChipOf(p) && faceChipOf(p) as o">
-					<span class="gp-chip-edge" *ngIf="o.edge">{{ o.edge }}</span>
-					<span class="gp-chip-cam" *ngIf="o.camera">{{ o.camera }}</span>
-					<span class="gp-chip-time" *ngIf="o.time">{{ o.time | date: 'HH:mm dd/MM' }}</span>
+				} @if (!personChipOf(p) && faceChipOf(p); as o) {
+				<span class="gp-chip">
+					@if (o.edge) {
+					<span class="gp-chip-edge">{{ o.edge }}</span>
+					} @if (o.camera) {
+					<span class="gp-chip-cam">{{ o.camera }}</span>
+					} @if (o.time) {
+					<span class="gp-chip-time">{{ o.time | date: 'HH:mm dd/MM' }}</span>
+					}
 				</span>
+				}
 			</button>
 		</div>
+		}
 	</div>
 
-	<div class="gp-merge-advanced" *ngIf="showAdvanced || mappedCount === 0">
+	@if (showAdvanced || mappedCount === 0) {
+	<div class="gp-merge-advanced">
 		<app-form-control
 			[field]="{
 				id: 'IDContact',
@@ -61,14 +70,15 @@
 			(change)="onAdvancedContactChange($event)"
 		></app-form-control>
 	</div>
+	}
 </ion-content>
 
 <ion-footer>
 	<ion-toolbar>
 		<div class="gp-merge-footer">
-			<button type="button" class="gp-text-action" *ngIf="mappedCount > 0" (click)="toggleAdvanced()">
-				{{ (showAdvanced ? 'Hide advanced' : 'Advanced') | translate }}
-			</button>
+			@if (mappedCount > 0) {
+			<button type="button" class="gp-text-action" (click)="toggleAdvanced()">{{ (showAdvanced ? 'Hide advanced' : 'Advanced') | translate }}</button>
+			}
 			<div class="gp-merge-actions">
 				<ion-button fill="clear" (click)="cancel()">{{ 'Cancel' | translate }}</ion-button>
 				<ion-button color="primary" [disabled]="!canConfirm" (click)="confirm()">{{ 'Merge' | translate }}</ion-button>

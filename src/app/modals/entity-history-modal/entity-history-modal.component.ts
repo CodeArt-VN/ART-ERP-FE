@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ModalController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { HistoryService } from 'src/app/services/custom/history.service';
 
@@ -7,6 +7,7 @@ import { HistoryService } from 'src/app/services/custom/history.service';
 	selector: 'app-entity-history-modal',
 	templateUrl: './entity-history-modal.component.html',
 	styleUrls: ['./entity-history-modal.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class EntityHistoryModalComponent implements OnInit {
@@ -68,9 +69,7 @@ export class EntityHistoryModalComponent implements OnInit {
 
 		if (method === 'DELETE') {
 			const ids = this.historyService.parseIdList(item._action || item.Segment5);
-			this.summaryLines.push(
-				ids.length ? `Removed ${ids.length} line(s): ${ids.join(', ')}` : 'Removed order line(s)'
-			);
+			this.summaryLines.push(ids.length ? `Removed ${ids.length} line(s): ${ids.join(', ')}` : 'Removed order line(s)');
 			this.panelMode = 'summary';
 			return;
 		}

@@ -1,14 +1,9 @@
-import { Component, ChangeDetectorRef, ViewChild } from '@angular/core';
-import { NavController, ModalController, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import {
-	SYS_APICollectionProvider,
-	SYS_ActionProvider,
-	SYS_IntegrationProviderProvider,
-	SYS_SchemaProvider,
-} from 'src/app/services/static/services.service';
+import { SYS_APICollectionProvider, SYS_ActionProvider, SYS_IntegrationProviderProvider, SYS_SchemaProvider } from 'src/app/services/static/services.service';
 import { FormBuilder, FormControl, Validators, FormGroup } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { DynamicScriptLoaderService } from 'src/app/services/custom/custom.service';
@@ -20,6 +15,7 @@ declare var ace: any;
 	selector: 'app-integration-action-detail',
 	templateUrl: './integration-action-detail.page.html',
 	styleUrls: ['./integration-action-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class IntegrationActionDetailPage extends PageBase {

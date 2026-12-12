@@ -46,8 +46,9 @@ export var SearchConfig: SearchSetup = {
 };
 
 export interface SearchSetup {
-	[key: string]: SearchConfigItem | ((name: string) => SearchConfig);
+	defaultSearchFields: SearchConfigItem;
 	getSearchFields(name: string): SearchConfig;
+	[key: string]: SearchConfigItem | ((name: string) => SearchConfig) | any;
 }
 
 export interface SearchConfig {

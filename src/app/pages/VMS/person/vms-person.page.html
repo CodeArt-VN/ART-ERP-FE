@@ -21,7 +21,8 @@
 			<ion-segment-button value="unnamed"><ion-label>{{ 'Unassigned' | translate }}</ion-label></ion-segment-button>
 		</ion-segment>
 
-		<div class="gp-select-bar" *ngIf="pageConfig.canDelete !== false">
+		@if (pageConfig.canDelete !== false) {
+		<div class="gp-select-bar">
 			<label class="gp-select-all">
 				<input
 					class="c-checkbox"
@@ -32,95 +33,117 @@
 				/>
 				<span>{{ 'Select all' | translate }}</span>
 			</label>
-			<span class="gp-select-count" *ngIf="selectedItems.length">{{ selectedItems.length }} {{ 'selected' | translate }}</span>
+			@if (selectedItems.length) {
+			<span class="gp-select-count">{{ selectedItems.length }} {{ 'selected' | translate }}</span>
+			}
 		</div>
-
-		<section *ngIf="view === 'all' || view === 'staff'">
+		} @if (view === 'all' || view === 'staff') {
+		<section>
 			<h2 class="gp-section">{{ 'Employees' | translate }}</h2>
-			<div class="gp-person-grid" *ngIf="staffPeople.length; else emptyStaff">
-				<div class="gp-person" *ngFor="let p of staffPeople" [class.is-selected]="p.checked">
-					<input
-						*ngIf="pageConfig.canDelete !== false"
-						class="c-checkbox gp-check"
-						type="checkbox"
-						[(ngModel)]="p.checked"
-						(click)="changeSelection(p, $event)"
-						[attr.aria-label]="'Select' | translate"
-					/>
+			@if (staffPeople.length) {
+			<div class="gp-person-grid">
+				@for (p of staffPeople; track p) {
+				<div class="gp-person" [class.is-selected]="p.checked">
+					@if (pageConfig.canDelete !== false) {
+					<input class="c-checkbox gp-check" type="checkbox" [(ngModel)]="p.checked" (click)="changeSelection(p, $event)" [attr.aria-label]="'Select' | translate" />
+					}
 					<button type="button" class="gp-face" [class.is-off]="isDisabledPerson(p)" (click)="onFaceClick(p, $event)" [attr.aria-label]="personLabel(p)">
-						<img *ngIf="photoShow(p)" [src]="photoOf(p)" alt="" (error)="onPhotoError(p)" />
-						<ion-icon *ngIf="!photoShow(p)" name="person"></ion-icon>
-						<span class="gp-ready-dot" *ngIf="!edgeReady(p)"></span>
+						@if (photoShow(p)) {
+						<img [src]="photoOf(p)" alt="" (error)="onPhotoError(p)" />
+						} @if (!photoShow(p)) {
+						<ion-icon name="person"></ion-icon>
+						} @if (!edgeReady(p)) {
+						<span class="gp-ready-dot"></span>
+						}
 						<ng-container *ngTemplateOutlet="personChip; context: { $implicit: p }"></ng-container>
 					</button>
 				</div>
+				}
 			</div>
-			<ng-template #emptyStaff>
-				<p class="gp-empty" *ngIf="view === 'staff'">{{ 'No staff with IsStaff BP assigned. Open Unassigned and tap a face to map.' | translate }}</p>
-			</ng-template>
+			} @else { @if (view === 'staff') {
+			<p class="gp-empty">{{ 'No staff with IsStaff BP assigned. Open Unassigned and tap a face to map.' | translate }}</p>
+			} }
 		</section>
-
-		<section *ngIf="view === 'all' || view === 'guest'">
+		} @if (view === 'all' || view === 'guest') {
+		<section>
 			<h2 class="gp-section">{{ 'Partners / guests' | translate }}</h2>
-			<div class="gp-person-grid" *ngIf="bpPeople.length; else emptyBp">
-				<div class="gp-person" *ngFor="let p of bpPeople" [class.is-selected]="p.checked">
-					<input
-						*ngIf="pageConfig.canDelete !== false"
-						class="c-checkbox gp-check"
-						type="checkbox"
-						[(ngModel)]="p.checked"
-						(click)="changeSelection(p, $event)"
-						[attr.aria-label]="'Select' | translate"
-					/>
+			@if (bpPeople.length) {
+			<div class="gp-person-grid">
+				@for (p of bpPeople; track p) {
+				<div class="gp-person" [class.is-selected]="p.checked">
+					@if (pageConfig.canDelete !== false) {
+					<input class="c-checkbox gp-check" type="checkbox" [(ngModel)]="p.checked" (click)="changeSelection(p, $event)" [attr.aria-label]="'Select' | translate" />
+					}
 					<button type="button" class="gp-face" [class.is-off]="isDisabledPerson(p)" (click)="onFaceClick(p, $event)" [attr.aria-label]="personLabel(p)">
-						<img *ngIf="photoShow(p)" [src]="photoOf(p)" alt="" (error)="onPhotoError(p)" />
-						<ion-icon *ngIf="!photoShow(p)" name="briefcase"></ion-icon>
-						<span class="gp-ready-dot" *ngIf="!edgeReady(p)"></span>
+						@if (photoShow(p)) {
+						<img [src]="photoOf(p)" alt="" (error)="onPhotoError(p)" />
+						} @if (!photoShow(p)) {
+						<ion-icon name="briefcase"></ion-icon>
+						} @if (!edgeReady(p)) {
+						<span class="gp-ready-dot"></span>
+						}
 						<ng-container *ngTemplateOutlet="personChip; context: { $implicit: p }"></ng-container>
 					</button>
 				</div>
+				}
 			</div>
-			<ng-template #emptyBp>
-				<p class="gp-empty" *ngIf="view === 'guest'">{{ 'No partners assigned.' | translate }}</p>
-			</ng-template>
+			} @else { @if (view === 'guest') {
+			<p class="gp-empty">{{ 'No partners assigned.' | translate }}</p>
+			} }
 		</section>
-
-		<section *ngIf="view === 'all' || view === 'unnamed'">
+		} @if (view === 'all' || view === 'unnamed') {
+		<section>
 			<h2 class="gp-section">{{ 'Unassigned BP' | translate }}</h2>
-			<div class="gp-person-grid" *ngIf="needsMappingFaces.length">
-				<div class="gp-person" *ngFor="let f of needsMappingFaces" [class.is-selected]="f.checked">
-					<input
-						*ngIf="pageConfig.canDelete !== false"
-						class="c-checkbox gp-check"
-						type="checkbox"
-						[(ngModel)]="f.checked"
-						(click)="changeSelection(f, $event)"
-						[attr.aria-label]="'Select' | translate"
-					/>
+			@if (needsMappingFaces.length) {
+			<div class="gp-person-grid">
+				@for (f of needsMappingFaces; track f) {
+				<div class="gp-person" [class.is-selected]="f.checked">
+					@if (pageConfig.canDelete !== false) {
+					<input class="c-checkbox gp-check" type="checkbox" [(ngModel)]="f.checked" (click)="changeSelection(f, $event)" [attr.aria-label]="'Select' | translate" />
+					}
 					<button type="button" class="gp-face" (click)="onFaceClick(f, $event)" [attr.aria-label]="personLabel(f)">
-						<img *ngIf="photoShow(f)" [src]="photoOf(f)" alt="" (error)="onPhotoError(f)" />
-						<ion-icon *ngIf="!photoShow(f)" name="help-circle"></ion-icon>
-						<span class="gp-ready-dot" *ngIf="!edgeReady(f)"></span>
+						@if (photoShow(f)) {
+						<img [src]="photoOf(f)" alt="" (error)="onPhotoError(f)" />
+						} @if (!photoShow(f)) {
+						<ion-icon name="help-circle"></ion-icon>
+						} @if (!edgeReady(f)) {
+						<span class="gp-ready-dot"></span>
+						}
 						<ng-container *ngTemplateOutlet="faceChip; context: { $implicit: f }"></ng-container>
 					</button>
 				</div>
+				}
 			</div>
-			<p class="gp-empty" *ngIf="!needsMappingFaces.length && !pageConfig.showSpinner">{{ 'No unassigned faces.' | translate }}</p>
+			} @if (!needsMappingFaces.length && !pageConfig.showSpinner) {
+			<p class="gp-empty">{{ 'No unassigned faces.' | translate }}</p>
+			}
 		</section>
+		}
 	</div>
 </ion-content>
 
 <ng-template #personChip let-row>
-	<span class="gp-chip" *ngIf="personChipOf(row) as o">
-		<span class="gp-chip-cam" *ngIf="o.code">{{ o.code }}</span>
-		<span class="gp-chip-time" *ngIf="o.name">{{ o.name }}</span>
+	@if (personChipOf(row); as o) {
+	<span class="gp-chip">
+		@if (o.code) {
+		<span class="gp-chip-cam">{{ o.code }}</span>
+		} @if (o.name) {
+		<span class="gp-chip-time">{{ o.name }}</span>
+		}
 	</span>
+	}
 </ng-template>
 
 <ng-template #faceChip let-row>
-	<span class="gp-chip" *ngIf="faceChipOf(row) as o">
-		<span class="gp-chip-edge" *ngIf="o.edge">{{ o.edge }}</span>
-		<span class="gp-chip-cam" *ngIf="o.camera">{{ o.camera }}</span>
-		<span class="gp-chip-time" *ngIf="o.time">{{ o.time | date: 'HH:mm dd/MM' }}</span>
+	@if (faceChipOf(row); as o) {
+	<span class="gp-chip">
+		@if (o.edge) {
+		<span class="gp-chip-edge">{{ o.edge }}</span>
+		} @if (o.camera) {
+		<span class="gp-chip-cam">{{ o.camera }}</span>
+		} @if (o.time) {
+		<span class="gp-chip-time">{{ o.time | date: 'HH:mm dd/MM' }}</span>
+		}
 	</span>
+	}
 </ng-template>

@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { AlertController, LoadingController, NavController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { AlertController, LoadingController, NavController } from '@ionic/angular/lazy';
 import { TranslateService } from '@ngx-translate/core';
 
 import { PageBase } from 'src/app/page-base';
@@ -12,6 +12,7 @@ import { dogF, environment } from 'src/environments/environment';
 	selector: 'app-register',
 	templateUrl: './register.page.html',
 	styleUrls: ['./register.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class RegisterPage extends PageBase {

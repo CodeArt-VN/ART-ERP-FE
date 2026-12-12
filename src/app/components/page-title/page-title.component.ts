@@ -1,9 +1,10 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
 	selector: 'app-page-title',
 	templateUrl: './page-title.component.html',
 	styleUrls: ['./page-title.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PageTitleComponent implements OnInit {

@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular/lazy';
 
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -10,6 +10,7 @@ import { SystemStatusDetailPage } from '../system-status-detail/system-status-de
 	selector: 'app-system-status',
 	templateUrl: 'system-status.page.html',
 	styleUrls: ['system-status.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SystemStatusPage extends PageBase {

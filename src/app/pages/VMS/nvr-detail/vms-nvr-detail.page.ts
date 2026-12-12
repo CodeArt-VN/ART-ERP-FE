@@ -1,7 +1,7 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, LoadingController, NavController } from '@ionic/angular';
+import { AlertController, LoadingController, NavController } from '@ionic/angular/lazy';
 import { firstValueFrom } from 'rxjs';
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
@@ -14,6 +14,7 @@ import { mergeNvrCameras, nvrAllSelected, nvrBulkNextInUse, nvrCamBusyKey, nvrCh
 	selector: 'app-vms-nvr-detail',
 	templateUrl: './vms-nvr-detail.page.html',
 	styleUrls: ['./vms-nvr-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class VmsNvrDetailPage extends PageBase {
@@ -191,11 +192,7 @@ export class VmsNvrDetailPage extends PageBase {
 		const next = this.bulkNextInUse();
 		const count = this.selectedCameras.length;
 		try {
-			await this.env.showPrompt(
-				{ code: next ? 'USE_CAMERAS_CONFIRM' : 'STOP_USE_CAMERAS_CONFIRM', count },
-				null,
-				next ? 'In use' : 'Stop using'
-			);
+			await this.env.showPrompt({ code: next ? 'USE_CAMERAS_CONFIRM' : 'STOP_USE_CAMERAS_CONFIRM', count }, null, next ? 'In use' : 'Stop using');
 		} catch {
 			return;
 		}

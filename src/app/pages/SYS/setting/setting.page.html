@@ -5,5 +5,7 @@
 <ion-content [fullscreen]="true" appScrollbarTheme class="header-table">
 	<app-page-message [itemsLength]="items.length" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 
-	<div *ngIf="items.length && pageConfig.showSpinner==false">content</div>
+	@if (items.length && pageConfig.showSpinner==false) {
+	<div>content</div>
+	}
 </ion-content>

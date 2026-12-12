@@ -1,7 +1,7 @@
-import { Component, ChangeDetectorRef, ViewChildren, QueryList, ElementRef } from '@angular/core';
+import { Component, ChangeDetectorRef, ViewChildren, QueryList, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { NavController, LoadingController, AlertController } from '@ionic/angular';
+import { NavController, LoadingController, AlertController } from '@ionic/angular/lazy';
 
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
@@ -16,6 +16,7 @@ declare var Quill: any;
 	selector: 'app-notification-template-detail',
 	templateUrl: './notification-template-detail.page.html',
 	styleUrls: ['./notification-template-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class NotificationTemplateDetailPage extends PageBase {
@@ -77,11 +78,10 @@ export class NotificationTemplateDetailPage extends PageBase {
 	}
 
 	preLoadData(event?: any): void {
-		Promise.all([this.env.getType('OSMChannel'),this.osmCategoryProvider.read()]).then((values : any) => {
+		Promise.all([this.env.getType('OSMChannel'), this.osmCategoryProvider.read()]).then((values: any) => {
 			this.channelList = values[0];
 			this.categoryList = values[1].data;
 		});
-
 
 		// this.categoryList = [
 		// 	{

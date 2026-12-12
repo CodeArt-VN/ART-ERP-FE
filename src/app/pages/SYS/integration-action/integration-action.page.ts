@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 
 import { SortConfig } from 'src/app/interfaces/options-interface';
 import { PageBase } from 'src/app/page-base';
@@ -11,6 +11,7 @@ import { BRA_BranchProvider, SYS_ActionProvider, SYS_IntegrationProviderProvider
 	selector: 'app-integration-action',
 	templateUrl: 'integration-action.page.html',
 	styleUrls: ['integration-action.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class IntegrationActionPage extends PageBase {

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
-import { IonicModule } from '@ionic/angular';
+import { IonicModule } from '@ionic/angular/lazy';
 import { TranslateModule } from '@ngx-translate/core';
 import { of, Subject } from 'rxjs';
 import { BIReport } from 'src/app/interfaces/options-interface';
@@ -100,7 +100,7 @@ describe('ReportChartComponent', () => {
 		storedReport = sampleReport();
 		component.viewMode = 'full';
 		component.reportId = 5;
-		fixture.detectChanges();
+		fixture.detectChanges(false);
 		tick(300);
 
 		const nextReport = sampleReport();
@@ -123,7 +123,7 @@ describe('ReportChartComponent', () => {
 	it('resets viewDimension to the first measure when reportId changes', fakeAsync(() => {
 		storedReport = sampleReport();
 		component.reportId = 5;
-		fixture.detectChanges();
+		fixture.detectChanges(false);
 		tick(300);
 		component.viewDimension = 'Status';
 
@@ -144,7 +144,7 @@ describe('ReportChartComponent', () => {
 	it('clears stale dataset while switching reportId so undefined labels are not shown', fakeAsync(() => {
 		storedReport = sampleReport();
 		component.reportId = 5;
-		fixture.detectChanges();
+		fixture.detectChanges(false);
 		tick(300);
 		component.rawData = [{ Status: 'A', Count: 1 }];
 		component.rptLoaded = true;
@@ -279,8 +279,9 @@ describe('ReportChartComponent', () => {
 		expect(component.widgetAccentRgbVar).toContain('success');
 		expect(component.widgetAccentVar).toContain('success');
 		expect(component.widgetAccentContrastVar).toContain('success-contrast');
-		expect(component.widgetChromeIconColor).toBeUndefined();
-		expect(component.widgetChromeTitleColor).toBeUndefined();
+		// Chrome falls back to report/primary unless UseContrastColors is on.
+		expect(component.widgetChromeIconColor).toBe(component.useContrastColors ? undefined : 'primary');
+		expect(component.widgetChromeTitleColor).toBe(component.useContrastColors ? undefined : 'primary');
 
 		component.onAccentColorPicked({ Code: 'success', Name: 'Success' });
 		expect(component._gridItem.Config.Accent).toBeUndefined();

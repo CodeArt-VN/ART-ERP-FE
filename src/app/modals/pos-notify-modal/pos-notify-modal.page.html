@@ -16,8 +16,10 @@
 </ion-header>
 <ion-content appScrollbarTheme [fullscreen]="true">
 	<app-page-message [itemsLength]="item.length" [showSpinner]="pageConfig.showSpinner"></app-page-message>
-	<div *ngIf="item.length && pageConfig.showSpinner==false" class="ion-padding">
-		<ion-item *ngFor="let i of item; let j = index;" lines="none" class="ion-margin-top c-input">
+	@if (item.length && pageConfig.showSpinner==false) {
+	<div class="ion-padding">
+		@for (i of item; track i; let j = $index) {
+		<ion-item lines="none" class="ion-margin-top c-input">
 			<ion-text>
 				<div>
 					<ion-text color="danger" class="clickable" (click)="goToNofication(i,j)"><small>{{i.Name }}</small></ion-text>
@@ -26,10 +28,14 @@
 					<ion-text class="clickable" (click)="goToNofication(i,j)">{{i.Message}}</ion-text>
 				</div>
 			</ion-text>
-			<ion-text slot="end" *ngIf="i.Watched">Đã xem</ion-text>
-			<ion-button color="success" fill="clear" slot="end" (click)="goToNofication(i,j)" *ngIf="!i.Watched"><ion-icon name="arrow-forward-outline"></ion-icon></ion-button>
-
+			@if (i.Watched) {
+			<ion-text slot="end">Đã xem</ion-text>
+			} @if (!i.Watched) {
+			<ion-button color="success" fill="clear" slot="end" (click)="goToNofication(i,j)"><ion-icon name="arrow-forward-outline"></ion-icon></ion-button>
+			}
 			<ion-button slot="end" (click)="removeNotification(j)" color="danger" fill="clear"><ion-icon name="trash-outline"></ion-icon></ion-button>
 		</ion-item>
+		}
 	</div>
+	}
 </ion-content>

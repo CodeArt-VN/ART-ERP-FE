@@ -35,29 +35,32 @@
 							(change)="changeProvider()"
 						>
 						</app-form-control>
+						@if (formGroup.get('IDProvider').value) {
 						<app-form-control
-							*ngIf="formGroup.get('IDProvider').value"
 							[field]="{id:'IDAction', label: 'Action', type : 'ng-select', dataSource: actionDataSource, bindValue:'Id', bindLabel:'Name', form : formGroup }"
 							(change)="changeAction($event)"
 						>
 						</app-form-control>
+						}
 					</ion-col>
 					<ion-col size="12" size-md="6" size-sm="6" size-xl="4">
 						<ion-list-header class="ion-no-padding">
 							<ion-label color="primary">{{'Mapping' | translate}}</ion-label>
 						</ion-list-header>
 
-						<div class="c-control" *ngIf="varibles">
-							<ng-container *ngFor="let c of formGroup.controls.TriggerActionDataMappings['controls']">
-								<form [formGroup]="c">
-									<app-form-control
-										(change)="changeERPProperty(c)"
-										[field]="{id:'ERPProperty', label:c.get('ProviderProperty').value, type : 'ng-select', dataSource: c.get('_schemaDetailDataSource').value, bindValue:'Code', bindLabel:'Name', form : c }"
-									>
-									</app-form-control>
-								</form>
-							</ng-container>
+						@if (varibles) {
+						<div class="c-control">
+							@for (c of formGroup.controls.TriggerActionDataMappings['controls']; track c) {
+							<form [formGroup]="c">
+								<app-form-control
+									(change)="changeERPProperty(c)"
+									[field]="{id:'ERPProperty', label:c.get('ProviderProperty').value, type : 'ng-select', dataSource: c.get('_schemaDetailDataSource').value, bindValue:'Code', bindLabel:'Name', form : c }"
+								>
+								</app-form-control>
+							</form>
+							}
 						</div>
+						}
 					</ion-col>
 				</ion-row>
 			</form>
