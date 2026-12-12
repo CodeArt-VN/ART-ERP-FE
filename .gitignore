@@ -95,6 +95,8 @@ ios/**/*
 !ios/App/App/
 !ios/App/App/Info.plist
 !ios/App/App/App.entitlements
+!ios/App/App/App.swift
+!ios/App/App/CapacitorView.swift
 !ios/App/App/AppDelegate.swift
 !ios/App/App/SceneDelegate.swift
 !ios/App/App/Assets.xcassets/
