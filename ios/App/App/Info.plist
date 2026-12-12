@@ -28,6 +28,8 @@
 	<string>public.app-category.business</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NFCReaderUsageDescription</key>
+	<string>Đọc và ghi thẻ thành viên NFC</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Chụp hình checkin và quét QR code</string>
 	<key>NSFaceIDUsageDescription</key>

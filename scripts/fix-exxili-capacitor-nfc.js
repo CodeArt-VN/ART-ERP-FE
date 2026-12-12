@@ -1,3 +1,4 @@
+// Deprecated: @exxili/capacitor-nfc replaced by packages/capacitor-nfc (@art-erp/capacitor-nfc). Kept for history only.
 const fs = require('fs');
 const path = require('path');
 
