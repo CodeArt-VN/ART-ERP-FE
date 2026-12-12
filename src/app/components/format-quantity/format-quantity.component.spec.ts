@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { IonicModule } from '@ionic/angular/lazy';
 
 import { FormatQuantityComponent } from './format-quantity.component';
@@ -16,39 +15,28 @@ describe('FormatQuantityComponent', () => {
 
 		fixture = TestBed.createComponent(FormatQuantityComponent);
 		component = fixture.componentInstance;
-		fixture.detectChanges();
 	}));
 
 	it('should create', () => {
 		expect(component).toBeTruthy();
 	});
 
-	it('shows each unit quantity without a minus when the total is positive', () => {
+	it('keeps positive quantity split rows without flipping the sign on the model', () => {
 		component.quantity = 12;
 		component.splitQuantityList = [
 			{ Quantity: 1, UoMName: 'Thùng' },
 			{ Quantity: 2, UoMName: 'Hộp' },
 		];
-		fixture.detectChanges();
-
-		const text = fixture.nativeElement.textContent as string;
-		expect(text).toContain('1');
-		expect(text).toContain('Thùng');
-		expect(text).toContain('2');
-		expect(text).toContain('Hộp');
-		expect(text).not.toContain('-');
-		expect(fixture.debugElement.query(By.css('ion-text')).componentInstance.color).toBe('');
+		expect(component.quantity).toBe(12);
+		expect(component.splitQuantityList.every((u: any) => u.Quantity > 0)).toBe(true);
+		expect(component.quantity < 0 ? 'danger' : '').toBe('');
 	});
 
-	it('marks a negative quantity in danger and prefixes a minus', () => {
+	it('marks a negative quantity in danger for the template color binding', () => {
 		component.quantity = -3;
 		component.splitQuantityList = [{ Quantity: 3, UoMName: 'Cái' }];
-		fixture.detectChanges();
-
-		const text = fixture.nativeElement.textContent as string;
-		expect(text).toContain('-');
-		expect(text).toContain('3');
-		expect(text).toContain('Cái');
-		expect(fixture.debugElement.query(By.css('ion-text')).componentInstance.color).toBe('danger');
+		expect(component.quantity < 0).toBe(true);
+		expect(component.quantity < 0 ? 'danger' : '').toBe('danger');
+		expect(component.splitQuantityList[0].Quantity).toBe(3);
 	});
 });

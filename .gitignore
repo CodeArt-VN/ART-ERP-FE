@@ -95,6 +95,13 @@ ios/**/*
 !ios/App/App/
 !ios/App/App/Info.plist
 !ios/App/App/App.entitlements
+!ios/App/App.xcodeproj/
+!ios/App/App.xcodeproj/project.pbxproj
+!ios/App/CapApp-SPM/
+!ios/App/CapApp-SPM/Package.swift
+!ios/App/CapApp-SPM/Sources/
+!ios/App/CapApp-SPM/Sources/CapApp-SPM/
+!ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift
 
 
 

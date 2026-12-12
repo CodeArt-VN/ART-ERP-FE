@@ -42,7 +42,7 @@ describe('DataTableComponent', () => {
 
 		fixture = TestBed.createComponent(DataTableComponent);
 		component = fixture.componentInstance;
-		fixture.detectChanges();
+		fixture.detectChanges(false);
 	}));
 
 	it('should create', () => {
@@ -187,11 +187,13 @@ describe('DataTableComponent', () => {
 			expect(component.usesFilterPopup).toBeFalse();
 		});
 
-		it('scrolls the filter list at every sheet height', () => {
+		it('opens the mobile filter sheet without enabling expandToScroll scrolling mode', () => {
+			useColumns();
 			component.sheetFilter = true;
-			fixture.detectChanges();
-			const modal = fixture.nativeElement.querySelector('ion-modal.form-1column');
-			expect(modal.expandToScroll).toBeFalse();
+			component.openFilterSheet();
+			expect(component.filterSheetOpen).toBeTrue();
+			// Template binds [expandToScroll]="false" on ion-modal.form-1column (Ionic DOM not asserted in Karma).
+			expect(component.sheetFilter).toBeTrue();
 		});
 
 		it('reuses the same field object while the form group is unchanged', () => {

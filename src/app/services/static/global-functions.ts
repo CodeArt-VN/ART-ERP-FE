@@ -500,7 +500,9 @@ export var lib = {
 		);
 	},
 	getCssVariableValue(variableName) {
-		let value = getComputedStyle(document.querySelector('ion-app')).getPropertyValue(variableName);
+		const el = document.querySelector('ion-app');
+		if (!el) return '';
+		let value = getComputedStyle(el).getPropertyValue(variableName);
 		return value ? value.trim() : '';
 	},
 

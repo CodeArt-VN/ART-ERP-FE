@@ -10,11 +10,12 @@ import {
 	MenuController,
 	ModalController,
 	NavController,
+	NavParams,
 	PopoverController,
 	ToastController,
 } from '@ionic/angular/lazy';
 import { Storage } from '@ionic/storage-angular';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { of, Subject } from 'rxjs';
 
 const mockStorage = {
@@ -34,11 +35,13 @@ const mockTranslate = {
 	stream: (key: any) => of(key),
 	use: () => of('vi'),
 	setDefaultLang: () => undefined,
+	setFallbackLang: () => undefined,
 	addLangs: () => undefined,
 	getBrowserLang: () => 'vi',
 	onLangChange: new Subject(),
 	onTranslationChange: new Subject(),
 	onDefaultLangChange: new Subject(),
+	onFallbackLangChange: new Subject(),
 	currentLang: 'vi',
 };
 
@@ -60,6 +63,11 @@ const mockNavController = {
 	back: () => undefined,
 };
 
+const mockNavParams = {
+	data: {},
+	get: (_key: string) => null,
+};
+
 function hasProvider(providers: any[], token: any): boolean {
 	return providers.some((p) => p === token || p?.provide === token);
 }
@@ -70,10 +78,11 @@ function ensureProvider(providers: any[], token: any, useValue: any) {
 	}
 }
 
-// Shallow page specs rarely wire app-level deps; Angular 22 NullInjector fails hard without them.
+// Shallow page/component specs rarely wire app-level deps; Angular 22 NullInjector fails hard without them.
 const originalConfigureTestingModule = TestBed.configureTestingModule.bind(TestBed);
-(TestBed as any).configureTestingModule = (moduleDef: { providers?: any[]; [key: string]: any } = {}) => {
+(TestBed as any).configureTestingModule = (moduleDef: { providers?: any[]; imports?: any[]; [key: string]: any } = {}) => {
 	const providers = [...(moduleDef.providers || [])];
+	const imports = [...(moduleDef.imports || [])];
 	ensureProvider(providers, Storage, mockStorage);
 	ensureProvider(providers, TranslateService, mockTranslate);
 	ensureProvider(providers, ModalController, mockOverlayCtrl);
@@ -87,10 +96,14 @@ const originalConfigureTestingModule = TestBed.configureTestingModule.bind(TestB
 		close: async () => true,
 	});
 	ensureProvider(providers, NavController, mockNavController);
+	ensureProvider(providers, NavParams, mockNavParams);
+	if (!imports.some((m) => m === TranslateModule || m?.ngModule === TranslateModule)) {
+		imports.push(TranslateModule.forRoot());
+	}
 	if (!providers.some((p) => typeof p === 'object' && p && 'ɵproviders' in (p as object))) {
 		providers.push(provideHttpClient());
 	}
-	return originalConfigureTestingModule({ ...moduleDef, providers });
+	return originalConfigureTestingModule({ ...moduleDef, providers, imports });
 };
 
 // First, initialize the Angular testing environment.
