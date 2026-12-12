@@ -1,7 +1,7 @@
 {
-	"name": "@art-erp/capacitor-nfc",
-	"version": "1.0.0",
-	"description": "ART-ERP Capacitor NFC plugin (NDEF read/write) — drop-in replacement for @exxili/capacitor-nfc.",
+	"name": "@hungvq/capacitor-nfc",
+	"version": "1.0.2",
+	"description": "Capacitor NFC plugin (NDEF read/write) for ART-ERP — drop-in replacement for @exxili/capacitor-nfc.",
 	"type": "module",
 	"main": "dist/plugin.cjs.js",
 	"module": "dist/esm/index.js",
@@ -23,7 +23,12 @@
 	],
 	"author": "ART-ERP",
 	"license": "MIT",
-	"keywords": ["capacitor", "plugin", "nfc", "ndef"],
+	"keywords": [
+		"capacitor",
+		"plugin",
+		"nfc",
+		"ndef"
+	],
 	"scripts": {
 		"clean": "rimraf ./dist",
 		"build": "npm run clean && tsc && node ./scripts/bundle-cjs.mjs",
@@ -50,5 +55,17 @@
 		"android": {
 			"src": "android"
 		}
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/CodeArt-VN/ART-ERP-FE.git",
+		"directory": "packages/capacitor-nfc"
+	},
+	"bugs": {
+		"url": "https://github.com/CodeArt-VN/ART-ERP-FE/issues"
+	},
+	"homepage": "https://github.com/CodeArt-VN/ART-ERP-FE/tree/main/packages/capacitor-nfc#readme",
+	"publishConfig": {
+		"access": "public"
 	}
 }

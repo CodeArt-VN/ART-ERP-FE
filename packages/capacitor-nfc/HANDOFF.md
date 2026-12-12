@@ -1,18 +1,11 @@
-# Handoff — WIP custom NFC plugin (for dedicated NFC worker)
+# @hungvq/capacitor-nfc
 
-This folder is **reference WIP only** from the dependency-upgrade agent. A separate worker owns the custom Capacitor NFC plugin (own worktree/PR).
+Published to npm as `@hungvq/capacitor-nfc` (scope `@art-erp` was not available with the publish account).
 
-## What is here
-- TypeScript wrapper matching `@exxili/capacitor-nfc` API (`NFC`, `onRead`/`onWrite`/`onError`, `writeNDEF`, `startScan`, …)
-- Unit tests: `src/payload.spec.ts` (5 passing)
-- Native sources forked/patched from `@exxili/capacitor-nfc@0.0.14` (Android Kotlin + iOS Swift from `scripts/fix-exxili-capacitor-nfc.js`)
-- Peer: `@capacitor/core` ^9
-- Package name draft: `@art-erp/capacitor-nfc`
+This folder is the source for publishing. The app depends on the npm package (`^1.0.2`), not `file:`.
 
-## App call sites to preserve
-- `src/app/modals/nfc-qrcode-scanner-modal/nfc-qrcode-scanner-modal.component.ts`
-- `src/app/pages/CRM/member-card/write-nfc-modal/write-nfc-modal.page.ts`
-- Android: `NFC` permission in manifest; iOS: need `NFCReaderUsageDescription` + NFC Tag Reading entitlement (Info.plist currently missing NFC usage string)
-
-## Do not treat this as the final PR deliverable
-Dependency-upgrade PR will upgrade Capacitor to 9 and temporarily note NFC as blocked/waiting for your PR. Replace `@exxili/capacitor-nfc` via your PR; this tree is only a starting point.
+```bash
+cd packages/capacitor-nfc
+npm version patch
+npm publish --access public
+```
