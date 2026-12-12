@@ -39,6 +39,7 @@ import CoreNFC
     private var autoRestartWorkItem: DispatchWorkItem?
     private var entitlementFailureDetected = false
     private var lastFallbackSignature: (mode: ReaderMode, reason: String?)?
+    private var didCompleteSuccessfully = false
 
     public var onNDEFMessageReceived: (([NFCNDEFMessage], [String: Any]?) -> Void)?
     public var onError: ((Error) -> Void)?
@@ -75,6 +76,7 @@ import CoreNFC
 
     @objc public func startScanning() {
         print("NFCReader startScanning called")
+        didCompleteSuccessfully = false
         guard NFCNDEFReaderSession.readingAvailable else {
             print("NFC scanning not supported on this device")
             return
@@ -102,6 +104,11 @@ import CoreNFC
         print("NFC reader session error: \(error.localizedDescription)")
         lastFallbackSignature = nil
         readerSession = nil
+        // Successful reads also invalidate and often report UserCanceled.
+        if didCompleteSuccessfully {
+            didCompleteSuccessfully = false
+            return
+        }
         guard let nfcError = error as? NFCReaderError else {
             onError?(error)
             return
@@ -232,6 +239,10 @@ import CoreNFC
             ndefReaderSession = nil
             lastFallbackSignature = nil
         }
+        if didCompleteSuccessfully {
+            didCompleteSuccessfully = false
+            return
+        }
         onError?(error)
     }
 
@@ -280,10 +291,12 @@ import CoreNFC
                     }
                     if let message = message {
                         session.alertMessage = "Found 1 NDEF message."
+                        self.didCompleteSuccessfully = true
                         session.invalidate()
                         self.onNDEFMessageReceived?([message], nil)
                     } else {
                         session.alertMessage = "No NDEF message found."
+                        self.didCompleteSuccessfully = true
                         session.invalidate()
                         self.onNDEFMessageReceived?([], nil)
                     }
@@ -296,6 +309,7 @@ import CoreNFC
     public func readerSession(_ session: NFCNDEFReaderSession, didDetectNDEFs messages: [NFCNDEFMessage]) {
         // Forward directly; no tag info available in this callback.
         if !messages.isEmpty {
+            self.didCompleteSuccessfully = true
             session.invalidate()
             onNDEFMessageReceived?(messages, nil)
         }
@@ -337,6 +351,7 @@ import CoreNFC
             } else {
                 // Unknown tag type, still return tag info
                 session.alertMessage = "Tag detected but no NDEF message found."
+                self.didCompleteSuccessfully = true
                 session.invalidate()
                 self.onNDEFMessageReceived?([], tagInfo)
             }
@@ -390,6 +405,7 @@ import CoreNFC
 
             if ndefStatus == .notSupported {
                 session.alertMessage = "Tag detected but no NDEF message found."
+                self.didCompleteSuccessfully = true
                 session.invalidate()
                 self.onNDEFMessageReceived?([], tagInfo)
                 return
@@ -408,10 +424,12 @@ import CoreNFC
 
                 if let message = message {
                     session.alertMessage = "Found 1 NDEF message."
+                    self.didCompleteSuccessfully = true
                     session.invalidate()
                     self.onNDEFMessageReceived?([message], updatedTagInfo)
                 } else {
                     session.alertMessage = "Tag detected but no NDEF message found."
+                    self.didCompleteSuccessfully = true
                     session.invalidate()
                     self.onNDEFMessageReceived?([], updatedTagInfo)
                 }
@@ -422,6 +440,7 @@ import CoreNFC
     private func handleISO7816Tag(_ iso7816Tag: NFCISO7816Tag, session: NFCTagReaderSession, tagInfo: [String: Any]) {
         // ISO7816 tags don't typically support NDEF directly
         session.alertMessage = "Tag detected but no NDEF message found."
+        self.didCompleteSuccessfully = true
         session.invalidate()
         self.onNDEFMessageReceived?([], tagInfo)
     }
@@ -436,6 +455,7 @@ import CoreNFC
 
             if ndefStatus == .notSupported {
                 session.alertMessage = "Tag detected but no NDEF message found."
+                self.didCompleteSuccessfully = true
                 session.invalidate()
                 self.onNDEFMessageReceived?([], tagInfo)
                 return
@@ -454,10 +474,12 @@ import CoreNFC
 
                 if let message = message {
                     session.alertMessage = "Found 1 NDEF message."
+                    self.didCompleteSuccessfully = true
                     session.invalidate()
                     self.onNDEFMessageReceived?([message], updatedTagInfo)
                 } else {
                     session.alertMessage = "Tag detected but no NDEF message found."
+                    self.didCompleteSuccessfully = true
                     session.invalidate()
                     self.onNDEFMessageReceived?([], updatedTagInfo)
                 }
@@ -475,6 +497,7 @@ import CoreNFC
 
             if ndefStatus == .notSupported {
                 session.alertMessage = "Tag detected but no NDEF message found."
+                self.didCompleteSuccessfully = true
                 session.invalidate()
                 self.onNDEFMessageReceived?([], tagInfo)
                 return
@@ -493,10 +516,12 @@ import CoreNFC
 
                 if let message = message {
                     session.alertMessage = "Found 1 NDEF message."
+                    self.didCompleteSuccessfully = true
                     session.invalidate()
                     self.onNDEFMessageReceived?([message], updatedTagInfo)
                 } else {
                     session.alertMessage = "Tag detected but no NDEF message found."
+                    self.didCompleteSuccessfully = true
                     session.invalidate()
                     self.onNDEFMessageReceived?([], updatedTagInfo)
                 }
