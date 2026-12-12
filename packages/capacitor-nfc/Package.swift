@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "ArtErpCapacitorNfc",
+    name: "HungvqCapacitorNfc",
     platforms: [.iOS(.v16)],
     products: [
         .library(
-            name: "ArtErpCapacitorNfc",
+            name: "HungvqCapacitorNfc",
             targets: ["NFCPlugin"])
     ],
     dependencies: [

@@ -59,7 +59,7 @@
 		"@capacitor/status-bar": "^9.0.2",
 		"@capgo/capacitor-native-biometric": "^9.0.0",
 		"@fullcalendar/angular": "^7.1.5",
-		"@hungvq/capacitor-nfc": "^1.0.2",
+		"@hungvq/capacitor-nfc": "^1.0.3",
 		"@ionic/angular": "^9.1.0",
 		"@ionic/storage-angular": "^4.0.0",
 		"@messageformat/core": "^3.4.1",

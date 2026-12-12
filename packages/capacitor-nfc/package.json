@@ -1,6 +1,6 @@
 {
 	"name": "@hungvq/capacitor-nfc",
-	"version": "1.0.2",
+	"version": "1.0.3",
 	"description": "Capacitor NFC plugin (NDEF read/write) for ART-ERP — drop-in replacement for @exxili/capacitor-nfc.",
 	"type": "module",
 	"main": "dist/plugin.cjs.js",
@@ -19,7 +19,7 @@
 		"dist/",
 		"ios/Sources",
 		"Package.swift",
-		"ArtErpCapacitorNfc.podspec"
+		"HungvqCapacitorNfc.podspec"
 	],
 	"author": "ART-ERP",
 	"license": "MIT",
@@ -50,7 +50,7 @@
 	"capacitor": {
 		"ios": {
 			"src": "ios",
-			"podspec": "ArtErpCapacitorNfc.podspec"
+			"podspec": "HungvqCapacitorNfc.podspec"
 		},
 		"android": {
 			"src": "android"
