@@ -43,19 +43,19 @@ class NFCPlugin : Plugin() {
     private var writeMode = false
     private var recordsBuffer: JSArray? = null
 
+    // Each inner array is an AND group; separate groups OR together.
+    // One tech per group so any of these technologies matches ACTION_TECH_DISCOVERED.
     private val techListsArray = arrayOf(
-        arrayOf(
-            IsoDep::class.java.name,
-            MifareClassic::class.java.name,
-            MifareUltralight::class.java.name,
-            Ndef::class.java.name,
-            NdefFormatable::class.java.name,
-            NfcBarcode::class.java.name,
-            NfcA::class.java.name,
-            NfcB::class.java.name,
-            NfcF::class.java.name,
-            NfcV::class.java.name,
-        ),
+        arrayOf(Ndef::class.java.name),
+        arrayOf(NdefFormatable::class.java.name),
+        arrayOf(IsoDep::class.java.name),
+        arrayOf(MifareClassic::class.java.name),
+        arrayOf(MifareUltralight::class.java.name),
+        arrayOf(NfcBarcode::class.java.name),
+        arrayOf(NfcA::class.java.name),
+        arrayOf(NfcB::class.java.name),
+        arrayOf(NfcF::class.java.name),
+        arrayOf(NfcV::class.java.name),
     )
 
     public override fun handleOnNewIntent(intent: Intent?) {
@@ -165,7 +165,8 @@ class NFCPlugin : Plugin() {
         val intentFilter: Array<IntentFilter> = arrayOf(
             IntentFilter(ACTION_NDEF_DISCOVERED).apply {
                 try {
-                    addDataType("text/plain")
+                    // Accept any MIME NDEF payload (not only text/plain).
+                    addDataType("*/*")
                 } catch (e: IntentFilter.MalformedMimeTypeException) {
                     throw RuntimeException("failed", e)
                 }

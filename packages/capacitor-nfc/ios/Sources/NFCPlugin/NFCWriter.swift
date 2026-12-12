@@ -5,6 +5,8 @@ import CoreNFC
     private var writerSession: NFCTagReaderSession?
     private var messageToWrite: NFCNDEFMessage?
     private var didCompleteSuccessfully = false
+    /// True once we already delivered success/failure to JS; ignore the follow-up UserCanceled invalidation.
+    private var didReportOutcome = false
 
     public var onWriteSuccess: (([String: Any]?) -> Void)?
     public var onError: ((Error) -> Void)?
@@ -13,6 +15,7 @@ import CoreNFC
         print("NFCWriter startWriting called")
         self.messageToWrite = message
         self.didCompleteSuccessfully = false
+        self.didReportOutcome = false
 
         guard NFCTagReaderSession.readingAvailable else {
             print("NFC writing not supported on this device")
@@ -35,11 +38,15 @@ import CoreNFC
 
     public func tagReaderSession(_ session: NFCTagReaderSession, didInvalidateWithError error: Error) {
         print("NFC writer session error: \(error.localizedDescription)")
+        if session !== writerSession {
+            return
+        }
         writerSession = nil
 
         // Successful writes also invalidate the session and often report UserCanceled.
-        if didCompleteSuccessfully {
+        if didCompleteSuccessfully || didReportOutcome {
             didCompleteSuccessfully = false
+            didReportOutcome = false
             return
         }
 
@@ -61,39 +68,51 @@ import CoreNFC
 
         session.connect(to: tag) { error in
             if let error = error {
-                session.invalidate(errorMessage: "Unable to connect to tag.")
-                self.onError?(error)
+                self.fail(session, message: "Unable to connect to tag.", error: error)
                 return
             }
 
             guard let ndefTag = self.asNDEFTag(tag) else {
-                session.invalidate(errorMessage: "Tag does not support NDEF.")
-                self.onError?(NSError(domain: "NFCWriter", code: -1, userInfo: [NSLocalizedDescriptionKey: "Tag does not support NDEF."]))
+                self.fail(
+                    session,
+                    message: "Tag does not support NDEF.",
+                    error: NSError(domain: "NFCWriter", code: -1, userInfo: [NSLocalizedDescriptionKey: "Tag does not support NDEF."])
+                )
                 return
             }
 
             ndefTag.queryNDEFStatus { status, _, error in
                 if let error = error {
-                    session.invalidate(errorMessage: "Unable to query the NDEF status of tag.")
-                    self.onError?(error)
+                    self.fail(session, message: "Unable to query the NDEF status of tag.", error: error)
                     return
                 }
 
                 switch status {
                 case .notSupported:
-                    session.invalidate(errorMessage: "Tag is not NDEF compliant.")
+                    self.fail(
+                        session,
+                        message: "Tag is not NDEF compliant.",
+                        error: NSError(domain: "NFCWriter", code: -3, userInfo: [NSLocalizedDescriptionKey: "Tag is not NDEF compliant."])
+                    )
                 case .readOnly:
-                    session.invalidate(errorMessage: "Tag is read-only.")
+                    self.fail(
+                        session,
+                        message: "Tag is read-only.",
+                        error: NSError(domain: "NFCWriter", code: -4, userInfo: [NSLocalizedDescriptionKey: "Tag is read-only."])
+                    )
                 case .readWrite:
                     guard let message = self.messageToWrite else {
-                        session.invalidate(errorMessage: "No message to write.")
+                        self.fail(
+                            session,
+                            message: "No message to write.",
+                            error: NSError(domain: "NFCWriter", code: -5, userInfo: [NSLocalizedDescriptionKey: "No message to write."])
+                        )
                         return
                     }
 
                     ndefTag.writeNDEF(message) { error in
                         if let error = error {
-                            session.invalidate(errorMessage: "Failed to write NDEF message.")
-                            self.onError?(error)
+                            self.fail(session, message: "Failed to write NDEF message.", error: error)
                             return
                         }
 
@@ -103,10 +122,21 @@ import CoreNFC
                         session.invalidate()
                     }
                 @unknown default:
-                    session.invalidate(errorMessage: "Unknown NDEF tag status.")
+                    self.fail(
+                        session,
+                        message: "Unknown NDEF tag status.",
+                        error: NSError(domain: "NFCWriter", code: -6, userInfo: [NSLocalizedDescriptionKey: "Unknown NDEF tag status."])
+                    )
                 }
             }
         }
+    }
+
+    /// Report the real failure to JS before invalidating; CoreNFC often follows with UserCanceled.
+    private func fail(_ session: NFCTagReaderSession, message: String, error: Error) {
+        didReportOutcome = true
+        onError?(error)
+        session.invalidate(errorMessage: message)
     }
 
     private func asNDEFTag(_ tag: NFCTag) -> NFCNDEFTag? {

@@ -134,13 +134,8 @@ public class NFCPlugin: CAPPlugin, CAPBridgedPlugin {
                 continue
             }
 
-            guard let payloadArray = payload as [NSNumber]? else {
-                print("Skipping record due to missing or invalid 'payload' (expected array of numbers)")
-                continue
-            }
-
             var payloadBytes = [UInt8]()
-            for number in payloadArray {
+            for number in payload {
                 payloadBytes.append(number.uint8Value)
             }
             let payloadData = Data(payloadBytes)
@@ -170,6 +165,11 @@ public class NFCPlugin: CAPPlugin, CAPBridgedPlugin {
                 payload: payloadData
             )
             ndefRecords.append(ndefRecord)
+        }
+
+        guard !ndefRecords.isEmpty else {
+            call.reject("At least one valid NDEF record is required")
+            return
         }
 
         let ndefMessage = NFCNDEFMessage(records: ndefRecords)

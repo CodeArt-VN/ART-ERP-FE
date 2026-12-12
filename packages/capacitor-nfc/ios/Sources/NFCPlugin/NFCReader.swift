@@ -100,6 +100,10 @@ import CoreNFC
 
     public func tagReaderSession(_ session: NFCTagReaderSession, didInvalidateWithError error: Error) {
         print("NFC reader session error: \(error.localizedDescription)")
+        // Ignore stale sessions that were replaced while starting a new scan.
+        guard session === readerSession else {
+            return
+        }
         lastFallbackSignature = nil
         readerSession = nil
         guard let nfcError = error as? NFCReaderError else {
@@ -136,11 +140,14 @@ import CoreNFC
             return
         }
         DispatchQueue.main.async {
-            if let existingSession = self.readerSession {
-                existingSession.invalidate()
-            }
-            self.ndefReaderSession?.invalidate()
+            // Clear refs before invalidate so the stale callback does not cancel the new session.
+            let previousTagSession = self.readerSession
+            self.readerSession = nil
+            previousTagSession?.invalidate()
+
+            let previousNdefSession = self.ndefReaderSession
             self.ndefReaderSession = nil
+            previousNdefSession?.invalidate()
 
             guard let session = NFCTagReaderSession(pollingOption: pollingOption, delegate: self, queue: nil) else {
                 print("[NFC] Failed to create NFCTagReaderSession (nil).")
@@ -156,6 +163,10 @@ import CoreNFC
         guard NFCNDEFReaderSession.readingAvailable else { return }
         DispatchQueue.main.async {
             if self.ndefReaderSession != nil { return }
+            let previousTagSession = self.readerSession
+            self.readerSession = nil
+            previousTagSession?.invalidate()
+
             let session = NFCNDEFReaderSession(delegate: self, queue: nil, invalidateAfterFirstRead: false)
             session.alertMessage = "Hold your iPhone near the NFC tag. (NDEF mode)"
             self.ndefReaderSession = session
@@ -228,10 +239,12 @@ import CoreNFC
     // MARK: - NFCNDEFReaderSessionDelegate
     public func readerSession(_ session: NFCNDEFReaderSession, didInvalidateWithError error: Error) {
         print("NDEF reader session error: \(error.localizedDescription)")
-        if session === ndefReaderSession {
-            ndefReaderSession = nil
-            lastFallbackSignature = nil
+        // Ignore stale NDEF sessions replaced during fallback / restart.
+        guard session === ndefReaderSession else {
+            return
         }
+        ndefReaderSession = nil
+        lastFallbackSignature = nil
         onError?(error)
     }
 
