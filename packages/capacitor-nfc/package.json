@@ -1,0 +1,50 @@
+{
+	"name": "@art-erp/capacitor-nfc",
+	"version": "1.0.0",
+	"description": "ART-ERP Capacitor 9 NFC plugin (NDEF read/write) — maintained fork replacing @exxili/capacitor-nfc.",
+	"type": "module",
+	"main": "dist/plugin.cjs.js",
+	"module": "dist/esm/index.js",
+	"exports": {
+		".": {
+			"import": "./dist/esm/index.js",
+			"require": "./dist/plugin.cjs.js",
+			"types": "./dist/esm/index.d.ts"
+		}
+	},
+	"types": "dist/esm/index.d.ts",
+	"files": [
+		"android/src/main/",
+		"android/build.gradle",
+		"dist/",
+		"ios/Sources",
+		"Package.swift",
+		"ArtErpCapacitorNfc.podspec"
+	],
+	"author": "ART-ERP",
+	"license": "MIT",
+	"keywords": ["capacitor", "plugin", "nfc", "ndef"],
+	"scripts": {
+		"build": "npm run clean && tsc && node ./scripts/bundle-cjs.mjs",
+		"clean": "rimraf ./dist",
+		"test": "node --import tsx --test src/payload.spec.ts"
+	},
+	"peerDependencies": {
+		"@capacitor/core": "^9.0.0"
+	},
+	"devDependencies": {
+		"@capacitor/core": "^9.2.0",
+		"rimraf": "^6.0.1",
+		"tsx": "^4.20.5",
+		"typescript": "~5.9.3"
+	},
+	"capacitor": {
+		"ios": {
+			"src": "ios",
+			"podspec": "ArtErpCapacitorNfc.podspec"
+		},
+		"android": {
+			"src": "android"
+		}
+	}
+}
