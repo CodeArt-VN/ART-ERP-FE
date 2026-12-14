@@ -78,7 +78,7 @@
 							</ion-list-header>
 						}
 						@if (_gridItem?.Config?.Type == 'Chart' || _gridItem?.Config?.Type == 'Card') {
-							@for (m of report.DataConfig.MeasureBy; track m.Id ?? m.Code ?? m.Property ?? m.Title ?? m.name ?? $index) {
+							@for (m of report.DataConfig.MeasureBy; track m.Property ?? m.Title ?? $index) {
 								<ion-item [button]="true" [detail]="false" (click)="onViewDimensionChange(m.Title || m.Property)">
 									<ion-label>
 										{{ m.Title || m.Property | translate }}
@@ -154,7 +154,7 @@
 								<ion-label>{{ 'Widget pattern' | translate }}</ion-label>
 							</ion-list-header>
 							<div class="pattern-picker-wrap">
-								@for (p of widgetPatternOptions; track p.Id ?? p.Code ?? $index) {
+								@for (p of widgetPatternOptions; track p.Code) {
 									<button
 										type="button"
 										class="pattern-swatch"
@@ -188,7 +188,7 @@
 							</ion-list-header>
 						}
 						@if (_gridItem?.Config?.Type == 'Summary card') {
-							@for (m of report.DataConfig.MeasureBy; track m.Id ?? m.Code ?? m.Property ?? m.Title ?? m.name ?? $index) {
+							@for (m of report.DataConfig.MeasureBy; track m.Property ?? m.Title ?? $index) {
 								<ion-item [button]="true" [detail]="false" (click)="onSummaryCardsChanged(m)">
 									<ion-label>{{ m.Title || m.Property | translate }}</ion-label>
 									@if (_gridItem?.Config?.SummaryCards && _gridItem?.Config?.SummaryCards?.indexOf(m.Title || m.Property) > -1) {
@@ -216,7 +216,7 @@
 		<!-- statistic in full mode -->
 		@if (viewMode == 'full' && !isLoading && rptLoaded) {
 			<div class="statistic-row">
-				@for (m of report.DataConfig.MeasureBy; track m.Id ?? m.Code ?? m.Property ?? m.Title ?? m.name ?? $index) {
+				@for (m of report.DataConfig.MeasureBy; track m.Property ?? m.Title ?? $index) {
 					<app-card-multi-row
 						[title]="m.Title || m.Property"
 						[value]="m.Value"
@@ -231,7 +231,7 @@
 		@if (viewMode == 'dashboard' && _gridItem?.Config?.Type == 'Summary card' && _gridItem?.Config?.SummaryCards; as ls) {
 			<div class="statistic-row dashboard" [attr.data-count]="ls.length">
 				@for (s of ls; track s.name ?? s.Code ?? $index) {
-					@for (m of report.DataConfig.MeasureBy; track m.Id ?? m.Code ?? m.Property ?? m.Title ?? m.name ?? $index) {
+					@for (m of report.DataConfig.MeasureBy; track m.Property ?? m.Title ?? $index) {
 						@if ((m.Title || m.Property) == s) {
 							<app-card-multi-row class="selected" [title]="m.Title || m.Property" [value]="m.Value" [comparitionValue]="m.ComparitionValue"></app-card-multi-row>
 						}
