@@ -10,8 +10,7 @@ describe('fc-theme-bridge', () => {
 		expect(FC_CLASSIC_BRIDGED_VARS).toContain('--fc-classic-foreground');
 	});
 
-	it('keeps classic background bridged (transparent — no stock #030712 fill)', () => {
-		// Contract: fullcalendar.scss must override stock classic dark #030712.
-		expect(FC_CLASSIC_BRIDGED_VARS.indexOf('--fc-classic-background')).toBeGreaterThanOrEqual(0);
+	it('bridges classic background to table-row surface (not stock #030712)', () => {
+		expect(FC_CLASSIC_BRIDGED_VARS).toContain('--fc-classic-background');
 	});
 });

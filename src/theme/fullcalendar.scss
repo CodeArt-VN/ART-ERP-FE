@@ -21,10 +21,10 @@
 	--fc-classic-event: var(--ion-color-primary);
 	--fc-classic-event-contrast: var(--ion-color-primary-contrast);
 	/**
-	 * Do not use classic stock #fff / #030712 fills — old ART calendars were
-	 * transparent over the page gradient; row cells paint their own tokens.
+	 * Same surface as app-data-table — never stock classic #fff / #030712
+	 * (those read as white sheet or jet-black vs table rows).
 	 */
-	--fc-classic-background: transparent;
+	--fc-classic-background: var(--table-row-background, var(--main-background-top, #fff));
 	--fc-classic-faint: color-mix(in srgb, var(--ion-text-color, #000) 4%, transparent);
 	--fc-classic-muted: color-mix(in srgb, var(--ion-text-color, #000) 8%, transparent);
 	--fc-classic-strong: color-mix(in srgb, var(--ion-text-color, #000) 14%, transparent);
@@ -33,14 +33,14 @@
 	--fc-classic-muted-foreground: var(--ion-color-medium, #6b7280);
 	--fc-classic-border: var(--menu-right-border-color, var(--ion-border-color, #ddd));
 	--fc-classic-strong-border: var(--ion-color-medium, #9ca3af);
-	--fc-classic-highlight: color-mix(in srgb, var(--ion-color-primary) 20%, transparent);
+	--fc-classic-highlight: var(--table-row-selected-background, color-mix(in srgb, var(--ion-color-primary) 20%, transparent));
 	--fc-classic-today: color-mix(in srgb, var(--ion-color-warning) 15%, transparent);
 	--fc-classic-now: var(--ion-color-danger);
 }
 
 @mixin fc-classic-dark-tokens {
-	/* Keep surface transparent — avoid jet-black #030712 classic dark fill. */
-	--fc-classic-background: transparent;
+	/* Match datatable row surface (rgb 23,29,36) — not main-bg #121518 or #030712. */
+	--fc-classic-background: var(--table-row-background, var(--main-background-top));
 	--fc-classic-faint: color-mix(in srgb, #fff 4%, transparent);
 	--fc-classic-muted: color-mix(in srgb, #fff 8%, transparent);
 	--fc-classic-strong: color-mix(in srgb, #fff 14%, transparent);
@@ -49,7 +49,7 @@
 	--fc-classic-muted-foreground: var(--ion-color-medium, #9ca3af);
 	--fc-classic-border: var(--menu-right-border-color, var(--ion-border-color, #1f2937));
 	--fc-classic-strong-border: var(--ion-color-medium, #374151);
-	--fc-classic-highlight: color-mix(in srgb, var(--ion-color-primary) 20%, transparent);
+	--fc-classic-highlight: var(--table-row-selected-background, color-mix(in srgb, var(--ion-color-primary) 20%, transparent));
 	--fc-classic-today: color-mix(in srgb, var(--ion-color-warning) 12%, transparent);
 }
 
@@ -65,10 +65,10 @@ html:not(.light):not(.dark) {
 
 .fc {
 	--fc-border-color: var(--menu-right-border-color);
-	--fc-page-bg-color: var(--main-background-top);
+	--fc-page-bg-color: var(--table-row-background, var(--main-background-top));
 	--fc-more-link-bg-color: var(--menu-right-border-color);
-	/* Match pre-FC7: no opaque page fill; text follows bridged classic foreground. */
-	background: transparent;
+	/* Same as app-data-table row surface (not page main-bg / classic #030712). */
+	background: var(--fc-classic-background, var(--table-row-background));
 	color: var(--fc-classic-foreground, var(--ion-text-color));
 
 	a {
