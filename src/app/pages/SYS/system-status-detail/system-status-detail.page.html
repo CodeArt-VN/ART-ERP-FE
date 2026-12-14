@@ -31,7 +31,7 @@
 						</label>
 
 						<select class="c-input c-dropdown" formControlName="IDParent">
-							@for (t of items; track t) {
+							@for (t of items; track t.Id ?? t.Code ?? $index) {
 							<option [disabled]="t.Flag" [value]="t.Id">{{t.Name}}</option>
 							}
 						</select>
@@ -46,7 +46,7 @@
 						</label>
 						<ion-text [color]="formGroup.controls.Color.value">
 							<select class="c-input c-dropdown" formControlName="Color" style="color: inherit">
-								@for (t of colorList; track t) {
+								@for (t of colorList; track t.Code ?? $index) {
 								<option [value]="t.Code">{{t.Code}}</option>
 								}
 							</select>

@@ -11,7 +11,7 @@
 </ion-header>
 <ion-content appScrollbarTheme [fullscreen]="true">
 	<ng-container>
-		@for (group of groupView; track group) {
+		@for (group of groupView; track group.Code ?? group.Name ?? $index) {
 			<ion-list [inset]="true">
 				@if (group.Name == 'Selected fields') {
 					<ion-list-header>
@@ -24,7 +24,7 @@
 					</ion-list-header>
 				}
 				<ion-reorder-group [disabled]="group.Name !== 'Selected fields'" (ionItemReorder)="doReorder($event, groupView[0].Fields, group.Name)">
-					@for (field of group.Fields; track field) {
+					@for (field of group.Fields; track field.Code ?? field.id ?? $index) {
 						<ion-item class="item-status">
 							@if (group.Name === 'Selected fields') {
 								<ion-reorder slot="start"></ion-reorder>

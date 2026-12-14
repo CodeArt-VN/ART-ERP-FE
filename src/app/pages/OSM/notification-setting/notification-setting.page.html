@@ -6,14 +6,14 @@
 
 	<div class="safe-max-width">
 		<ion-accordion-group [multiple]="true">
-			@for (i of items; track i) {
+			@for (i of items; track i.Id ?? i.Code ?? $index) {
 			<ion-accordion [value]="i.Id">
 				<ion-item slot="header" color="light">
 					<ion-label>{{i.Name}}</ion-label>
 				</ion-item>
 				<div class="ion-padding" slot="content">
 					<ion-list>
-						@for (j of i.UserSubcriptionDetail; track j) {
+						@for (j of i.UserSubcriptionDetail; track j.Id ?? j.Code ?? $index) {
 						<ion-item>
 							<ion-toggle [checked]="j.IsEnabled" (ionChange)="changeEnabled(j,$event)">{{j.Channel}}</ion-toggle>
 						</ion-item>

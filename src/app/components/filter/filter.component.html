@@ -11,7 +11,7 @@
 					(cdkDropListDropped)="onDrop($event)"
 					style="padding-left: 15px; min-height: 16px; border-left: solid 1px var(--menu-right-border-color)"
 				>
-					@for (form of list; track form; let i = $index) {
+					@for (form of list; track form.get('UniqueId')?.value ?? $index; let i = $index) {
 						<div cdkDrag>
 							<form [formGroup]="form" (submit)="onFormSubmit()">
 								<div class="row drag-box">
@@ -46,7 +46,7 @@
 			}
 			@if (!parent) {
 				<div>
-					@for (form of list; track form; let i = $index) {
+					@for (form of list; track form.get('UniqueId')?.value ?? $index; let i = $index) {
 						<div>
 							<form [formGroup]="form" (submit)="onFormSubmit()">
 								<div class="row drag-box">
@@ -131,6 +131,6 @@
 				</a>
 			}
 		</ng-template>
-		<ng-container [ngTemplateOutlet]="recursiveList" [ngTemplateOutletContext]="{ list: [form] }"></ng-container>
+		<ng-container [ngTemplateOutlet]="recursiveList" [ngTemplateOutletContext]="{ list: rootList }"></ng-container>
 	</div>
 }

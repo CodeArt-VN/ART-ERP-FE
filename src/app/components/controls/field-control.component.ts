@@ -41,7 +41,7 @@ import { lib } from 'src/app/services/static/global-functions';
 							[bindValue]="field.bindValue"
 						>
 							<ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
-								@for (i of items; track i) {
+								@for (i of items; track i.Id ?? i.Code ?? $index) {
 									<ion-chip>
 										<ion-avatar><ion-img #img [src]="field.imgPath + i.Code + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img></ion-avatar>
 										<ion-label>{{ i.FullName }}</ion-label>
@@ -158,7 +158,7 @@ import { lib } from 'src/app/services/static/global-functions';
 								}
 							</ng-template>
 							<ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
-								@for (i of items; track i) {
+								@for (i of items; track i.Id ?? i.Code ?? $index) {
 									<ion-chip>
 										<ion-label>{{ i.Name }}</ion-label>
 										<ion-icon (click)="clear(i)" name="close-circle"></ion-icon>
@@ -186,7 +186,7 @@ import { lib } from 'src/app/services/static/global-functions';
 								@if (i) {
 									<div>
 										<div>
-											@for (l of i.levels; track l) {
+											@for (l of i.levels; track $index) {
 												<span>&nbsp;&nbsp;&nbsp;</span>
 											}
 											<ion-text [color]="i.Type == 'Company' ? 'primary' : 'dark'" [ngOptionHighlight]="search">{{ i.Name }}</ion-text>
@@ -211,7 +211,7 @@ import { lib } from 'src/app/services/static/global-functions';
 								@if (i) {
 									<div>
 										<div>
-											@for (l of i.levels; track l) {
+											@for (l of i.levels; track $index) {
 												<span>&nbsp;&nbsp;&nbsp;</span>
 											}
 											<ion-text [color]="i.Color || 'dark'" [ngOptionHighlight]="search">{{ i[field.bindLabel ? field.bindLabel : 'Name'] }}</ion-text>

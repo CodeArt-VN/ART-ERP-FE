@@ -59,7 +59,7 @@
 						<ion-label position="stacked">{{ 'Card color' | translate }}</ion-label>
 					</ion-item>
 					<ion-buttons class="ion-margin-bottom color-picker">
-						@for (c of cardColors; track c) {
+						@for (c of cardColors; track c.get('UniqueId')?.value ?? c.Code ?? c.id ?? c.Property ?? $index) {
 						<ion-button
 							fill="solid"
 							size="small"

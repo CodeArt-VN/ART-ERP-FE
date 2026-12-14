@@ -18,7 +18,7 @@
 	<app-page-message [itemsLength]="item.length" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 	@if (item.length && pageConfig.showSpinner==false) {
 	<div class="ion-padding">
-		@for (i of item; track i; let j = $index) {
+		@for (i of item; track i.Id ?? $index; let j = $index) {
 		<ion-item lines="none" class="ion-margin-top c-input">
 			<ion-text>
 				<div>

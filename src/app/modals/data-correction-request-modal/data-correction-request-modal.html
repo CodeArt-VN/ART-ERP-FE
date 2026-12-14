@@ -15,7 +15,7 @@
 		<ion-grid fixed>
 			<ng-container>
 				<ion-row class="hr-group">
-					@for (fg of formArray?.controls; track fg) {
+					@for (fg of formArray?.controls; track $index) {
 					<ion-col
 						[attr.size]="fg.get('cols')?.value?.default"
 						[attr.size-xs]="fg.get('cols')?.value?.xs"
@@ -77,7 +77,7 @@
 			</ion-list-header>
 		</ion-col>
 	</ion-row>
-	} @for (a of fg.get(i)['controls']; track a) {
+	} @for (a of fg.get(i)['controls']; track $index) {
 	<!-- <ng-container *ngIf="!fg.get(i).field.component">
           </ng-container>
           -->
@@ -89,7 +89,7 @@
         </ng-container> -->
 	} }
 	<!-- Render Form Array -->
-	@if (type === 'addresses-component') { @for (addressCtrl of $any(fg.get(i)).controls; track addressCtrl; let j = $index) {
+	@if (type === 'addresses-component') { @for (addressCtrl of $any(fg.get(i)).controls; track $index; let j = $index) {
 	<app-address
 		[address]="addressCtrl.value"
 		[canEdit]="true"
@@ -105,7 +105,7 @@
 	<!--
       (onChange)="changeAddress($event)"
       (onDelete)="removeAddress($event)" -->
-	} @if (type === 'tax-infos-component') { @for (taxInfo of $any(fg.get(i)).controls; track taxInfo; let j = $index) {
+	} @if (type === 'tax-infos-component') { @for (taxInfo of $any(fg.get(i)).controls; track $index; let j = $index) {
 	<app-tax-info [taxInfo]="taxInfo.value" [canEdit]="pageConfig.canEdit" (onChange)="changeTaxInfo(taxInfo,fg,$event)" (onDelete)="removeTaxInfo(taxInfo,fg,j)"></app-tax-info>
 	}
 	<ion-row class="hr-group border">

@@ -35,7 +35,7 @@
 				</div>
 			</ion-header>
 			<ion-content appScrollbarTheme [fullscreen]="true">
-				@for (card of filteredCards; track card) {
+				@for (card of filteredCards; track card.Id ?? card.Code ?? $index) {
 				<!-- Profile card -->
 				@if (card.type == 'my-profile') {
 				<ion-card

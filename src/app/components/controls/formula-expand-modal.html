@@ -11,7 +11,7 @@
 		<ion-item lines="full" class="c-control">
 			<input class="c-input" type="text" (input)="onKeyDown($event)" placeholder="Tìm kiếm..." />
 		</ion-item>
-		@for (item of dataSourceGrouped; track item; let j = $index) { @if (!item.show) {
+		@for (item of dataSourceGrouped; track item.Id ?? item.Code ?? item.Name ?? $index; let j = $index) { @if (!item.show) {
 		<span class="hide-all"></span>
 		} @if (item.show) {
 		<div class="flex-left" style="width: 100%; position: relative" [ngClass]="{ 'hide-all': !item.show || item.blockedShow }">

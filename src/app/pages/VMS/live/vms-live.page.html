@@ -12,7 +12,7 @@
 		<div class="edge-bar">
 			<ion-select class="edge-select" [value]="selectedEdgeId" (ionChange)="selectEdge($event.detail.value)" interface="popover">
 				<ion-select-option [value]="0">{{ 'All' | translate }}</ion-select-option>
-				@for (e of edgeNodes; track e) {
+				@for (e of edgeNodes; track e.Id ?? e.Code ?? $index) {
 				<ion-select-option [value]="e.Id">{{ e.Name || e.EdgeNodeId }}</ion-select-option>
 				}
 			</ion-select>
@@ -46,7 +46,7 @@
 		<!-- Camera bubbles -->
 		@if (cameras.length) {
 		<div class="cam-bubbles">
-			@for (c of cameras; track c) {
+			@for (c of cameras; track c.get('UniqueId')?.value ?? c.Code ?? c.id ?? c.Property ?? $index) {
 			<button type="button" class="cam-bubble" [class.active]="selectedCamera?.Id === c.Id" (click)="selectCamera(c)">
 				<span class="bubble-icon">
 					<ion-icon [name]="c.AiEnabled ? 'eye' : 'videocam'"></ion-icon>

@@ -42,7 +42,7 @@
 			<h2 class="gp-section">{{ 'Employees' | translate }}</h2>
 			@if (staffPeople.length) {
 			<div class="gp-person-grid">
-				@for (p of staffPeople; track p) {
+				@for (p of staffPeople; track p.Id ?? p.Code ?? $index) {
 				<div class="gp-person" [class.is-selected]="p.checked">
 					@if (pageConfig.canDelete !== false) {
 					<input class="c-checkbox gp-check" type="checkbox" [(ngModel)]="p.checked" (click)="changeSelection(p, $event)" [attr.aria-label]="'Select' | translate" />
@@ -69,7 +69,7 @@
 			<h2 class="gp-section">{{ 'Partners / guests' | translate }}</h2>
 			@if (bpPeople.length) {
 			<div class="gp-person-grid">
-				@for (p of bpPeople; track p) {
+				@for (p of bpPeople; track p.Id ?? p.Code ?? $index) {
 				<div class="gp-person" [class.is-selected]="p.checked">
 					@if (pageConfig.canDelete !== false) {
 					<input class="c-checkbox gp-check" type="checkbox" [(ngModel)]="p.checked" (click)="changeSelection(p, $event)" [attr.aria-label]="'Select' | translate" />
@@ -96,7 +96,7 @@
 			<h2 class="gp-section">{{ 'Unassigned BP' | translate }}</h2>
 			@if (needsMappingFaces.length) {
 			<div class="gp-person-grid">
-				@for (f of needsMappingFaces; track f) {
+				@for (f of needsMappingFaces; track f.Id ?? f.Code ?? f.name ?? f.Path ?? $index) {
 				<div class="gp-person" [class.is-selected]="f.checked">
 					@if (pageConfig.canDelete !== false) {
 					<input class="c-checkbox gp-check" type="checkbox" [(ngModel)]="f.checked" (click)="changeSelection(f, $event)" [attr.aria-label]="'Select' | translate" />

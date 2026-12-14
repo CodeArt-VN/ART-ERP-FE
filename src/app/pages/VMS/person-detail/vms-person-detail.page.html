@@ -48,7 +48,7 @@
 				</ion-item>
 			</ion-list>
 			<ion-list>
-				@for (i of optionGroup; track i) {
+				@for (i of optionGroup; track i.Id ?? i.Code ?? $index) {
 				<ion-item [color]="segmentView.Page == i.Code ? 'primary' : ''" button detail="true" class="clickable" (click)="loadNode(i)">
 					<ion-icon slot="start" aria-hidden="true" [name]="i.Icon"></ion-icon>
 					<ion-label class="ion-text-wrap">
@@ -169,7 +169,7 @@
 				</div>
 				} @if (photos.length) {
 				<div class="gp-people-grid">
-					@for (f of photos; track f) {
+					@for (f of photos; track f.Id ?? f.Code ?? f.Path ?? $index) {
 					<div class="gp-person" [class.is-primary]="isPrimaryPhoto(f)">
 						<div class="gp-face gp-face--thumb">
 							<img [src]="frameUrl(f.FramePath) || vmsAvatarFallback" alt="" (error)="onAvatarError($event)" />

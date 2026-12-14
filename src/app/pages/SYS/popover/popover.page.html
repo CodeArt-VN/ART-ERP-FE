@@ -112,7 +112,7 @@
 				<div class="c-control">
 					<label class="c-label">{{popConfig.saleOrderStatusSelectLabel}}</label>
 					<select class="c-input c-dropdown" [(ngModel)]="popData.saleOrderStatus" [ngModelOptions]="{standalone: true}">
-						@for (t of saleOrderStatusList; track t) {
+						@for (t of saleOrderStatusList; track t.Code ?? t.Id ?? $index) {
 						<option [value]="t.Code">{{t.Name}}</option>
 						}
 					</select>
