@@ -120,7 +120,7 @@
 														<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
 															<div [attr.disabled]="i.disabled">
 																<div>
-																	@for (l of i.levels; track l) {
+																	@for (l of i.levels; track $index) {
 																	<span>&nbsp;&nbsp;&nbsp;</span>
 																	}
 																	<span [ngOptionHighlight]="search">

@@ -1,4 +1,4 @@
-@for (column of columns; track column; let idx = $index) {
+@for (column of columns; track $index + ':' + (column.property || column.name || ''); let idx = $index) {
 	<datatable-body-cell
 		class="cell"
 		[class]="column.class"

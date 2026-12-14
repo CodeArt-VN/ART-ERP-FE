@@ -10,7 +10,7 @@
 				}
 				@if (item.show) {
 					<div class="flex-left" style="width: 100%; position: relative" [ngClass]="{ 'hide-all': !item.show || item.blockedShow }">
-						@for (w of item.levels; track w; let k = $index) {
+						@for (w of item.levels; track $index; let k = $index) {
 							@if (k > 0) {
 								<span class="spacing"></span>
 							}

@@ -84,7 +84,7 @@
 				</div>
 				<div (click)="showModal(i)" class="col-id cell">{{i.Id}}</div>
 				<div [ngClass]="i.HasChild? ('bold ') : ('')" class="col-name cell">
-					@for (w of i.levels; track w; let k = $index) { @if (k>0) {
+					@for (w of i.levels; track $index; let k = $index) { @if (k>0) {
 					<span class="spacing"></span>
 					} }
 					<ion-icon

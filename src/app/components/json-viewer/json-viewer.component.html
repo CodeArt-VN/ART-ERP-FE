@@ -6,7 +6,7 @@
 				<span class="clickable" (click)="toggleRowAll()">{{ 'Name' | translate }}</span>
 			</ng-template>
 			<ng-template let-i="row" datatable-cell-template>
-				@for (w of i.levels; track w; let k = $index) {
+				@for (w of i.levels; track $index; let k = $index) {
 					@if (k > 0) {
 						<span class="spacing"></span>
 					}

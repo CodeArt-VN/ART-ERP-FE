@@ -72,7 +72,7 @@
 							<ion-grid fixed>
 								<ion-row>
 									<ion-col size="12">
-										@for (column of filterColumns; track column) {
+										@for (column of filterColumns; track $index + ':' + (column.property || column.name || '')) {
 											@if (column.filterTemplate) {
 												<div class="c-control">
 													@if (column.name) {

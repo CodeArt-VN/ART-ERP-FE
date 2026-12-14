@@ -25,7 +25,7 @@
 				<span class="active-filters-count" aria-hidden="true">{{ activeFilters.length }}</span>
 			</div>
 			<ul class="active-filter-list">
-				@for (f of activeFilters; track f) {
+				@for (f of activeFilters; track f.property + ':' + $index) {
 					<li class="active-filter-chip">
 						<div class="chip-body">
 							<span class="chip-label">{{ f.label | translate }}</span>
@@ -65,9 +65,9 @@
 
 @if (rows.length && !showSpinner) {
 	@if (!virtualScroll) {
-		@for (row of rows; track rowTrackingFn(idx, row); let idx = $index) {
+		@for (row of rows; track rowTrackingFn($index, row); let idx = $index) {
 			@if (row._dividers?.length) {
-				@for (line of row._dividers; track line) {
+				@for (line of row._dividers; track $index + ':' + line) {
 					<div class="row divider">
 						<div class="cell">{{ line | translate }}</div>
 					</div>

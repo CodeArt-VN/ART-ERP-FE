@@ -28,7 +28,7 @@
 			</ion-item>
 			} } @if (query.Type=='Function') { @for (i of typeGroupList; track i; let j = $index) { @if (i.show) {
 			<ion-item [color]="currentTab == i.Name? 'primary': '' " [ngClass]="{'bold': i.HasChild, 'odd': j % 2 !== 0}" class="clickable">
-				@for (w of i.levels; track w; let k = $index) { @if (k>0) {
+				@for (w of i.levels; track $index; let k = $index) { @if (k>0) {
 				<span class="spacing"></span>
 				} }
 				<ion-icon
