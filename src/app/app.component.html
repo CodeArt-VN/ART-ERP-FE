@@ -71,7 +71,7 @@
 						</ion-header>
 						@if (ui.foundMenu) {
 							<div class="menu-group">
-								@for (f of ui.foundMenu; track f) {
+								@for (f of ui.foundMenu; track f.Id + ':' + f.Code) {
 									@if (f.Type == 10 && f.Code != 'NoGroup') {
 										<div class="menu-item menu-module">
 											<span class="menu-title">{{ f.Name | translate }}</span>
@@ -117,7 +117,7 @@
 										<ion-icon slot="icon-only" name="search"></ion-icon>
 									</ion-button>
 								</div>
-								@for (f of ui.pinnedForms; track f) {
+								@for (f of ui.pinnedForms; track f.Id + ':' + f.Code) {
 									@if (f.Type == 1) {
 										<a (click)="uiEvents.goToPage('/' + f.Code, $event)" [routerLink]="['/' + f.Code]" [routerLinkActive]="['is-active']" class="menu-item">
 											<ion-icon class="menu-icon" [name]="f.Icon"></ion-icon>
@@ -137,7 +137,7 @@
 						}
 						@if (env.user) {
 							<div class="menu-group">
-								@for (f of env.user.Forms; track f) {
+								@for (f of env.user.Forms; track f.Id + ':' + f.Code) {
 									@if (f.Type == 10 && f.Code != 'NoGroup' && ui.countForm >= 7) {
 										<div class="menu-item menu-module clickable" (click)="uiEvents.toogleMenuGroup(f)">
 											<span class="menu-title">{{ f.Name | translate }}</span>
@@ -197,14 +197,14 @@
 					@if (env?.user?.UserSetting?.IsCompactMenu?.Value) {
 						<a style="height: 56px; line-height: 56px" (click)="uiEvents.presentUserCPPopover($event)" class="menu-item">
 							<ion-avatar slot="start">
-								<ion-img #img [src]="env.user.Avatar || 'assets/avartar-empty.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+								<img loading="lazy" [src]="env.user.Avatar || 'assets/avartar-empty.jpg'" (error)="$any($event.target).src = 'assets/avartar-empty.jpg'" alt="" />
 							</ion-avatar>
 						</a>
 					}
 					@if (!env?.user?.UserSetting?.IsCompactMenu?.Value) {
 						<ion-item (click)="uiEvents.presentUserCPPopover($event)" lines="none" button>
 							<ion-avatar slot="start">
-								<ion-img #img [src]="env.user.Avatar || 'assets/avartar-empty.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+								<img loading="lazy" [src]="env.user.Avatar || 'assets/avartar-empty.jpg'" (error)="$any($event.target).src = 'assets/avartar-empty.jpg'" alt="" />
 							</ion-avatar>
 							<ion-label>
 								<h3>
@@ -229,7 +229,7 @@
 								<ion-list lines="none">
 									<ion-item [routerLinkActive]="['is-active']" [routerLink]="['/profile']" button detail="false">
 										<ion-avatar slot="start">
-											<ion-img #img [src]="env.user.Avatar || 'assets/avartar-empty.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+											<img loading="lazy" [src]="env.user.Avatar || 'assets/avartar-empty.jpg'" (error)="$any($event.target).src = 'assets/avartar-empty.jpg'" alt="" />
 										</ion-avatar>
 										<ion-label>
 											<h3>
@@ -395,7 +395,7 @@
 			<div class="flex-center" slot="start">
 				@if (!env.user?.Id && !isGuestCustomer) {
 					<span id="change-app-server" class="text">
-						@for (s of env.app.tenant.list; track s) {
+						@for (s of env.app.tenant.list; track s.Code) {
 							@if (env.app.tenant.current == s.Code) {
 								<ion-icon [color]="s.Color" [name]="s.Icon" [title]="s.Name"></ion-icon>
 							}
@@ -408,7 +408,7 @@
 										<ion-list-header>
 											<ion-label>{{ 'Change server' | translate }}</ion-label>
 										</ion-list-header>
-										@for (s of env.app.tenant.list; track s) {
+										@for (s of env.app.tenant.list; track s.Code) {
 											<ion-item button detail="false" (click)="uiEvents.changeServer(s)">
 												<ion-icon aria-hidden="true" [color]="s.Color" [name]="s.Icon" slot="start" size="small"></ion-icon>
 												<ion-label>
@@ -427,7 +427,7 @@
 					</span>
 				}
 
-				@for (s of env.app.tenant.list; track s) {
+				@for (s of env.app.tenant.list; track s.Code) {
 					@if (env.user?.Id && s.Name != 'Main server' && env.app.tenant.current == s.Code) {
 						<span class="text" (click)="uiEvents.showServerMessage(s)">
 							<ion-icon [color]="s.Color" [name]="s.Icon" [title]="s.Name"></ion-icon>
@@ -441,7 +441,7 @@
 				<a class="text" href=".">{{ env.app.version }} </a>
 			</div>
 			<div class="flex-center" slot="end">
-				@for (m of ui.appMessages; track m) {
+				@for (m of ui.appMessages; track m.Id) {
 					<span class="text">
 						<ion-icon [ngClass]="{ blink: m.IsBlink }" [color]="m.Color" [name]="m.Icon"></ion-icon>
 						<span>{{ m.Message }}</span>

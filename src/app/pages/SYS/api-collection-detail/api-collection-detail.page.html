@@ -79,7 +79,7 @@
 									@if (i) {
 									<div>
 										<div>
-											@for (l of i.levels; track l) {
+											@for (l of i.levels; track $index) {
 											<span>&nbsp;&nbsp;&nbsp;</span>
 											} @if (i.Type == 'Folder') {
 											<ion-icon name="folder-outline"></ion-icon>
@@ -199,7 +199,7 @@
 							</div>
 						</header>
 						<app-page-message [itemsLength]="formGroup.get('_Params')['controls']" [showSpinner]="pageConfig.showSpinner"></app-page-message>
-						@if (!pageConfig.showSpinner) { @for (c of formGroup.get('_Params')['controls'] ; track c; let j = $index) {
+						@if (!pageConfig.showSpinner) { @for (c of formGroup.get('_Params')['controls'] ; track $index; let j = $index) {
 						<div class="row" [ngClass]="{odd: j % 2 != 0}">
 							<ng-container [formGroup]="c">
 								<div class="col-checkbox cell">
@@ -282,7 +282,7 @@
 							</div>
 						</header>
 						<app-page-message [itemsLength]="formGroup.get('_Header')['controls']" [showSpinner]="pageConfig.showSpinner"></app-page-message>
-						@if (!pageConfig.showSpinner) { @for (c of formGroup.get('_Header')['controls'] ; track c; let j = $index) {
+						@if (!pageConfig.showSpinner) { @for (c of formGroup.get('_Header')['controls'] ; track $index; let j = $index) {
 						<div class="row" [ngClass]="{odd: j % 2 != 0}">
 							<div class="col-checkbox cell">
 								<input class="c-checkbox" type="checkbox" [checked]="!(c.get('Disabled')?.value ?? false)" (change)="changeDisabled(c,'Header', false, 'Value')" />
@@ -374,7 +374,7 @@
 								></ion-icon>
 							</div>
 						</header>
-						@if (!pageConfig.showSpinner) { @for (c of formGroup.get('_Body').get('Value')['controls']; track c; let j = $index) {
+						@if (!pageConfig.showSpinner) { @for (c of formGroup.get('_Body').get('Value')['controls']; track $index; let j = $index) {
 						<div class="row" [ngClass]="{odd: j % 2 != 0}">
 							<div class="col-checkbox cell">
 								<input class="c-checkbox" type="checkbox" [checked]="!c.get('Disabled').value" (change)="changeDisabled(c,'Body',true, 'Value')" />
@@ -467,7 +467,7 @@
 						</div>
 					</header>
 					<app-page-message [itemsLength]="formGroup.get('_Varibles')['controls']" [showSpinner]="pageConfig.showSpinner"></app-page-message>
-					@if (!pageConfig.showSpinner) { @for (c of formGroup.get('_Varibles')['controls'] ; track c; let j = $index) {
+					@if (!pageConfig.showSpinner) { @for (c of formGroup.get('_Varibles')['controls'] ; track $index; let j = $index) {
 					<div class="row" [ngClass]="{odd: j % 2 != 0}">
 						<div class="col-checkbox cell">
 							<input class="c-checkbox" type="checkbox" [checked]="!c.get('Disabled').value" (change)="changeDisabled(c,'Varibles', true)" />
@@ -516,7 +516,7 @@
 							</div>
 						</header>
 						<app-page-message [itemsLength]="formGroup.get('_Setting')['controls']" [showSpinner]="pageConfig.showSpinner"></app-page-message>
-						@if (!pageConfig.showSpinner) { @for (c of formGroup.get('_Setting')['controls'] ; track c; let j = $index) {
+						@if (!pageConfig.showSpinner) { @for (c of formGroup.get('_Setting')['controls'] ; track $index; let j = $index) {
 						<div class="row" [ngClass]="{odd: j % 2 != 0}">
 							<div class="col-checkbox cell">
 								<input class="c-checkbox" type="checkbox" [checked]="!c.get('Disabled').value" (change)="changeDisabled(c,'Setting', true)" />

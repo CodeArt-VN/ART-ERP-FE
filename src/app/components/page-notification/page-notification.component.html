@@ -1,5 +1,5 @@
 <ul>
-	@for (i of items; track i) {
+	@for (i of items; track i.Id ?? i.Code ?? $index) {
 		<li>
 			<a [href]="'#/' + i.Link" (click)="readNoti(i)" [ngStyle]="{ color: i.IsRead ? 'gray' : 'black' }">
 				<strong>{{ i.Title }}</strong><br />

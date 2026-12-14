@@ -77,14 +77,14 @@
 	@if (items.length && pageConfig.showSpinner==false) {
 	<div>
 		<section class="table">
-			@for (i of itemsState; track i; let j = $index) { @if (i.show) {
+			@for (i of itemsState; track i.Id ?? i.Code ?? $index; let j = $index) { @if (i.show) {
 			<div class="row" [ngClass]="{odd: j % 2 != 0}" [ngClass]="{selected: i.checked}">
 				<div class="col-checkbox cell">
 					<input (click)="changeSelection(i, $event)" class="c-checkbox" [(ngModel)]="i.checked" type="checkbox" />
 				</div>
 				<div (click)="showModal(i)" class="col-id cell">{{i.Id}}</div>
 				<div [ngClass]="i.HasChild? ('bold ') : ('')" class="col-name cell">
-					@for (w of i.levels; track w; let k = $index) { @if (k>0) {
+					@for (w of i.levels; track $index; let k = $index) { @if (k>0) {
 					<span class="spacing"></span>
 					} }
 					<ion-icon

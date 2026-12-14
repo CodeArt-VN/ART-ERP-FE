@@ -5,7 +5,7 @@
 	[itemsAfterCollapse]="useAutoFit ? effectiveAfter : itemsAfterCollapse"
 	(ionCollapsedClick)="presentPopover($event)"
 >
-	@for (i of breadcrumbs; track i; let isLast = $last) {
+	@for (i of breadcrumbs; track i.Id + ':' + $index; let isLast = $last) {
 		<ion-breadcrumb>{{ i.Name }}</ion-breadcrumb>
 	}
 	@if (!breadcrumbs?.length && Id && !pathFound) {
@@ -17,12 +17,12 @@
 		<ng-template>
 			<ion-content appScrollbarTheme>
 				<ion-list>
-					@for (i of breadcrumbs; track i; let isLast = $last) {
+					@for (i of breadcrumbs; track i.Id + ':' + $index; let isLast = $last) {
 						<ion-item [lines]="isLast ? 'none' : null">
 							<ion-label>
 								<div class="flex-nowrap">
 									<span>
-										@for (l of i.levels; track l; let isFirst = $first) {
+										@for (l of i.levels; track $index; let isFirst = $first) {
 											<span>
 												@if (!isFirst) {
 													<span>&nbsp;&nbsp;&nbsp;</span>

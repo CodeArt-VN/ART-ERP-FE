@@ -5,12 +5,73 @@
 	--fc-button-hover-border-color: var(--ion-color-primary) !important;
 	--fc-button-active-bg-color: var(--menu-background-item-active) !important;
 	--fc-button-active-border-color: var(--ion-color-primary-share) !important;
+
+	/**
+	 * FC7 classic theme — only surface/ink/border. Do NOT bridge faint/muted/strong/today:
+	 * those paint striped header chrome (pre-upgrade fullcalendar.scss had none of that).
+	 * Stock classic uses #fff / #030712 and [data-color-scheme=dark]; we use html.dark.
+	 */
+	--fc-classic-background: var(--table-row-background, var(--main-background-top, #fff));
+	--fc-classic-foreground: var(--ion-text-color, var(--ion-color-dark));
+	--fc-classic-border: var(--menu-right-border-color, var(--ion-border-color, #ddd));
+	--fc-classic-strong-border: var(--menu-right-border-color, var(--ion-border-color, #ddd));
+	--fc-classic-faint: transparent;
+	--fc-classic-muted: transparent;
+	--fc-classic-strong: transparent;
+	--fc-classic-today: transparent;
+	--fc-classic-highlight: var(--table-row-selected-background, transparent);
+	--fc-classic-button: var(--ion-color-primary);
+	--fc-classic-button-border: var(--ion-color-primary);
+	--fc-classic-button-strong: var(--ion-color-primary-shade);
+	--fc-classic-button-strong-border: var(--ion-color-primary-shade);
+	--fc-classic-button-outline: color-mix(in srgb, var(--ion-color-medium) 50%, transparent);
+	--fc-classic-button-foreground: var(--ion-color-primary-contrast);
+	--fc-classic-primary: var(--ion-color-primary);
+	--fc-classic-primary-foreground: var(--ion-color-primary-contrast);
+	--fc-classic-event: var(--ion-color-primary);
+	--fc-classic-event-contrast: var(--ion-color-primary-contrast);
+	--fc-classic-faint-foreground: var(--ion-color-medium-shade);
+	--fc-classic-muted-foreground: var(--ion-color-medium);
+	--fc-classic-now: var(--ion-color-danger);
+}
+
+html.dark {
+	--fc-classic-background: var(--table-row-background, var(--main-background-top));
+	--fc-classic-foreground: var(--ion-text-color, #fff);
+	--fc-classic-border: var(--menu-right-border-color, var(--ion-border-color, #1f2937));
+	--fc-classic-strong-border: var(--menu-right-border-color, var(--ion-border-color, #1f2937));
+	--fc-classic-faint: transparent;
+	--fc-classic-muted: transparent;
+	--fc-classic-strong: transparent;
+	--fc-classic-today: transparent;
+	--fc-classic-highlight: var(--table-row-selected-background, transparent);
+	--fc-classic-faint-foreground: var(--ion-color-medium-shade);
+	--fc-classic-muted-foreground: var(--ion-color-medium);
+}
+
+html:not(.light):not(.dark) {
+	@media (prefers-color-scheme: dark) {
+		--fc-classic-background: var(--table-row-background, var(--main-background-top));
+		--fc-classic-foreground: var(--ion-text-color, #fff);
+		--fc-classic-border: var(--menu-right-border-color, var(--ion-border-color, #1f2937));
+		--fc-classic-strong-border: var(--menu-right-border-color, var(--ion-border-color, #1f2937));
+		--fc-classic-faint: transparent;
+		--fc-classic-muted: transparent;
+		--fc-classic-strong: transparent;
+		--fc-classic-today: transparent;
+		--fc-classic-highlight: var(--table-row-selected-background, transparent);
+		--fc-classic-faint-foreground: var(--ion-color-medium-shade);
+		--fc-classic-muted-foreground: var(--ion-color-medium);
+	}
 }
 
 .fc {
 	--fc-border-color: var(--menu-right-border-color);
 	--fc-page-bg-color: var(--main-background-top);
 	--fc-more-link-bg-color: var(--menu-right-border-color);
+	/* Table-row surface so dark mode is not stock classic #030712 / main-bg. */
+	background: var(--fc-classic-background, var(--table-row-background));
+	color: var(--fc-classic-foreground, var(--ion-text-color));
 
 	a {
 		color: var(--ion-color-medium);

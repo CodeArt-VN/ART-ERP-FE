@@ -52,3 +52,6 @@ import 'zone.js'; // Included with Angular CLI.
 /***************************************************************************************************
  * APPLICATION IMPORTS
  */
+
+/** FullCalendar v7 requires Temporal — polyfill before app/calendar bootstrap. */
+import 'temporal-polyfill/global';

@@ -84,7 +84,7 @@ export function createTranslateLoader(http: HttpClient, storage: CacheManagement
 	imports: [
 		BrowserModule,
 		TranslateModule.forRoot({
-			defaultLanguage: 'cache',
+			fallbackLang: 'cache',
 			loader: {
 				provide: TranslateLoader,
 				useFactory: createTranslateLoader,

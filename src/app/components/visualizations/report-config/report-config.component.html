@@ -118,7 +118,7 @@
 								<div class="c-input field-list-box">
 									<ion-list lines="full">
 										<ion-reorder-group [disabled]="!sortingCompareBy" (ionItemReorder)="doReorder($any($event), 'CompareBy')">
-											@for (c of $any(form.controls.CompareBy).controls; track c) {
+											@for (c of $any(form.controls.CompareBy).controls; track $index) {
 												<ion-item button detail="false" (click)="!sortingCompareBy && presentPopover($event, c, 'CompareBy')">
 													<ion-label>{{ c.get('Title')?.value || c.get('Property')?.value }}</ion-label>
 													@if (!sortingCompareBy) {
@@ -168,7 +168,7 @@
 								<div class="c-input field-list-box">
 									<ion-list lines="full">
 										<ion-reorder-group [disabled]="!sortingMeasureBy" (ionItemReorder)="doReorder($any($event), 'MeasureBy')">
-											@for (c of $any(form.controls.MeasureBy).controls; track c) {
+											@for (c of $any(form.controls.MeasureBy).controls; track $index) {
 												<ion-item button detail="false" (click)="!sortingMeasureBy && presentPopover($event, c, 'MeasureBy')">
 													<ion-label>{{ c.get('Title')?.value || c.get('Property')?.value }}</ion-label>
 													@if (c.get('Method')?.value) {
@@ -441,7 +441,7 @@
 						<ion-list>
 							<div>
 								@if (pickerGroupName == 'CompareTo') {
-									@for (i of rpt.commonOptions.compareTo; track i) {
+									@for (i of rpt.commonOptions.compareTo; track i.name ?? $index) {
 										<ion-item button detail="false" (click)="pickDate(i.timeConfig)">
 											<ion-icon name="timer-outline" slot="start"></ion-icon>
 											<ion-label>{{ i.name | translate }}</ion-label>
@@ -449,7 +449,7 @@
 									}
 								}
 								@if (pickerGroupName != 'CompareTo') {
-									@for (i of rpt.commonOptions.timeframe; track i) {
+									@for (i of rpt.commonOptions.timeframe; track i.name ?? $index) {
 										<ion-item button detail="false" (click)="pickDate(i.timeConfig)">
 											<ion-icon name="timer-outline" slot="start"></ion-icon>
 											<ion-label>{{ i.name | translate }}</ion-label>

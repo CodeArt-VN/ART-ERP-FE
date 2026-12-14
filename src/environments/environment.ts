@@ -9,6 +9,7 @@ export let environment = {
 		{ Code: 'https://vnetwork.appcenter.vn/', Name: 'VNetwork server', Color: 'success', Icon: 'rocket' },
 		{ Code: 'https://demo1.appcenter.vn/', Name: 'Demo server 1', Color: 'danger', Icon: 'airplane' },
 		{ Code: 'https://demo2.appcenter.vn/', Name: 'Demo server 2', Color: 'danger', Icon: 'airplane' },
+		{ Code: 'https://adora.appcenter.vn/', Name: 'Adora server', Color: 'success', Icon: 'rocket' },
 
 		{ Code: 'https://local.appcenter.vn:54009/', Name: 'Code server', Color: 'primary', Icon: 'code-slash-outline' },
 		{ Code: 'http://10.211.55.6:54009/', Name: 'Local server', Color: 'primary', Icon: 'home' },

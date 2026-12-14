@@ -44,7 +44,7 @@
 								</tr>
 							</thead>
 							<tbody>
-								@for (row of diffRows; track row) {
+								@for (row of diffRows; track row.Id ?? row.field ?? row.Name ?? $index) {
 									<tr>
 										<td>{{ row.label | translate }}</td>
 										<td [class.eh-muted]="row.before === '—'">{{ row.before }}</td>
@@ -73,7 +73,7 @@
 			}
 			<!-- Timeline rail (right) — Time Machine style -->
 			<aside class="eh-rail">
-				@for (it of items; track it) {
+				@for (it of items; track it.Id ?? it.Code ?? $index) {
 					<button type="button" class="eh-rail-item" [class.active]="selected?.Id === it.Id" (click)="select(it)">
 						<span class="eh-tick" [attr.data-badge]="it._badge"></span>
 						<span class="eh-rail-body">

@@ -1,6 +1,6 @@
 <ion-searchbar #reportSearch placeholder="Search" [debounce]="300" [(ngModel)]="keyword"></ion-searchbar>
 <div class="ion-text-center">
-	@for (r of items | searchNoAccent: { Tags: keyword }; track r) {
+	@for (r of items | searchNoAccent: { Tags: keyword }; track r.Id ?? r.Code ?? r.Name ?? $index) {
 		<ion-button [color]="color" [fill]="r.Name == icon ? 'outline' : 'clear'" (click)="onSelected(r)">
 			<ion-icon [name]="r.Name" slot="icon-only"></ion-icon>
 		</ion-button>
