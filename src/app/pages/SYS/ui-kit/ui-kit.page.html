@@ -12,7 +12,7 @@
 			<ion-item lines="none" class="ui-kit-search-item">
 				<ion-searchbar [(ngModel)]="sectionQuery" (ionInput)="onSectionSearch($event)" debounce="150" placeholder="{{ 'Search components' | translate }}"></ion-searchbar>
 			</ion-item>
-			@for (s of filteredSections; track s.Id ?? s.Code ?? s.name ?? $index) {
+			@for (s of filteredSections; track s.id) {
 			<ion-item [color]="s.id === activeSectionId ? 'primary' : ''" [button]="true" (click)="selectSection(s.id)">
 				<ion-icon slot="start" [name]="s.icon || 'cube-outline'" [color]="s.id === activeSectionId ? '' : 'medium'"></ion-icon>
 				<ion-label>{{ s.title | translate }}</ion-label>
@@ -80,7 +80,7 @@
 			<div class="canvas-section">
 				<p class="section-hint">{{ 'CSS variables from the live theme.' | translate }}</p>
 				<div class="swatch-grid">
-					@for (c of colorTokens; track c.get('UniqueId')?.value ?? c.Code ?? c.id ?? c.Property ?? $index) {
+					@for (c of colorTokens; track c.varName) {
 					<div class="swatch">
 						<div class="swatch-chip" [style.background]="'var(' + c.varName + ')'"></div>
 						<div class="swatch-meta">
@@ -293,7 +293,7 @@
 								<div class="shell-page">
 									<div class="shell-title-bar"></div>
 									<div class="shell-rows">
-										@for (i of [1, 2, 3, 4]; track i.Id ?? i.Code ?? $index) {
+										@for (i of [1, 2, 3, 4]; track i) {
 										<div class="shell-row"></div>
 										}
 									</div>
@@ -308,7 +308,7 @@
 							<div class="shell-page">
 								<div class="shell-title-bar"></div>
 								<div class="shell-rows">
-									@for (i of [1, 2, 3]; track i.Id ?? i.Code ?? $index) {
+									@for (i of [1, 2, 3]; track i) {
 									<div class="shell-row"></div>
 									}
 								</div>

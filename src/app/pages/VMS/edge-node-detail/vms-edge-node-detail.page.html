@@ -149,7 +149,7 @@
 					<ion-col size="12" size-sm size-xl="8">
 						@if (!cameraGroups.length) {
 						<div class="cam-empty">{{ 'No cameras on served branches' | translate }}</div>
-						} @for (g of cameraGroups; track g.Id ?? g.Code ?? $index) {
+						} @for (g of cameraGroups; track g.idBranch) {
 						<div class="cam-branch">
 							<div class="cam-branch-title">{{ g.branchName }}</div>
 							@if (!g.cameras.length) {

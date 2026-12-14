@@ -72,7 +72,7 @@
 							</tr>
 						</thead>
 						<tbody>
-							@for (row of artifactRows; track row.Id ?? row.field ?? row.Name ?? $index) {
+							@for (row of artifactRows; track row.platform) {
 							<tr>
 								<td>{{ row.platform }}</td>
 								<td>{{ row.file }}</td>

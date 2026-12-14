@@ -2,7 +2,7 @@
 @if (segmentView == 's1') {
 	<div class="ion-padding">
 		<div class="color-swatch-grid ion-text-center">
-			@for (r of palette; track r.Id ?? r.Code ?? r.Name ?? $index) {
+			@for (r of palette; track r.Code) {
 				<button
 					type="button"
 					class="color-swatch"
