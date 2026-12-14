@@ -5,12 +5,9 @@ describe('fc-theme-bridge', () => {
 		expect(FC_CLASSIC_DARK_HOST_SELECTORS).toContain('html.dark');
 	});
 
-	it('bridges classic surface vars used by stock palette', () => {
+	it('bridges classic surface/ink/border only (not faint/muted/today washes)', () => {
 		expect(FC_CLASSIC_BRIDGED_VARS).toContain('--fc-classic-background');
 		expect(FC_CLASSIC_BRIDGED_VARS).toContain('--fc-classic-foreground');
-	});
-
-	it('bridges classic background to table-row surface (not stock #030712)', () => {
-		expect(FC_CLASSIC_BRIDGED_VARS).toContain('--fc-classic-background');
+		expect(FC_CLASSIC_BRIDGED_VARS).toContain('--fc-classic-border');
 	});
 });
