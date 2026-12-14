@@ -20,11 +20,15 @@
 	--fc-classic-primary-foreground: var(--ion-color-primary-contrast);
 	--fc-classic-event: var(--ion-color-primary);
 	--fc-classic-event-contrast: var(--ion-color-primary-contrast);
-	--fc-classic-background: var(--ion-background-color, var(--main-background-top, #fff));
+	/**
+	 * Do not use classic stock #fff / #030712 fills — old ART calendars were
+	 * transparent over the page gradient; row cells paint their own tokens.
+	 */
+	--fc-classic-background: transparent;
 	--fc-classic-faint: color-mix(in srgb, var(--ion-text-color, #000) 4%, transparent);
 	--fc-classic-muted: color-mix(in srgb, var(--ion-text-color, #000) 8%, transparent);
 	--fc-classic-strong: color-mix(in srgb, var(--ion-text-color, #000) 14%, transparent);
-	--fc-classic-foreground: var(--ion-text-color, var(--ion-color-dark, #030712));
+	--fc-classic-foreground: var(--ion-text-color, var(--ion-color-dark));
 	--fc-classic-faint-foreground: var(--ion-color-medium-shade, #9ca3af);
 	--fc-classic-muted-foreground: var(--ion-color-medium, #6b7280);
 	--fc-classic-border: var(--menu-right-border-color, var(--ion-border-color, #ddd));
@@ -35,7 +39,8 @@
 }
 
 @mixin fc-classic-dark-tokens {
-	--fc-classic-background: var(--ion-background-color, var(--main-background-top, #030712));
+	/* Keep surface transparent — avoid jet-black #030712 classic dark fill. */
+	--fc-classic-background: transparent;
 	--fc-classic-faint: color-mix(in srgb, #fff 4%, transparent);
 	--fc-classic-muted: color-mix(in srgb, #fff 8%, transparent);
 	--fc-classic-strong: color-mix(in srgb, #fff 14%, transparent);
@@ -62,8 +67,8 @@ html:not(.light):not(.dark) {
 	--fc-border-color: var(--menu-right-border-color);
 	--fc-page-bg-color: var(--main-background-top);
 	--fc-more-link-bg-color: var(--menu-right-border-color);
-	/* Classic theme surface follows app tokens (fixes white calendar on dark). */
-	background: var(--fc-classic-background, var(--main-background-top));
+	/* Match pre-FC7: no opaque page fill; text follows bridged classic foreground. */
+	background: transparent;
 	color: var(--fc-classic-foreground, var(--ion-text-color));
 
 	a {
