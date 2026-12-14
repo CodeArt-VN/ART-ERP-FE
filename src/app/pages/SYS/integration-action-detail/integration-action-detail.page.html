@@ -80,7 +80,7 @@
 								</header>
 								<app-page-message [itemsLength]="Runners.controls" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 								<ion-reorder-group (ionItemReorder)="doReorder($event, Runners.controls)" [disabled]="false">
-									@for (c of Runners.controls ; track c; let j = $index) {
+									@for (c of Runners.controls ; track $index; let j = $index) {
 									<ng-container [formGroup]="c">
 										<ng-container>
 											<div class="row" [ngClass]="{odd: j % 2 != 0}">

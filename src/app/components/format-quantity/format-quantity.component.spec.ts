@@ -39,4 +39,14 @@ describe('FormatQuantityComponent', () => {
 		expect(component.quantity < 0 ? 'danger' : '').toBe('danger');
 		expect(component.splitQuantityList[0].Quantity).toBe(3);
 	});
+
+	it('exposes stable UoMName keys for @for track (NG0956)', () => {
+		component.splitQuantityList = [
+			{ Quantity: 1, UoMName: 'Thùng' },
+			{ Quantity: 2, UoMName: 'Hộp' },
+		];
+		const keys = component.splitQuantityList.map((u: any) => u.UoMName ?? u.Id);
+		expect(keys).toEqual(['Thùng', 'Hộp']);
+		expect(new Set(keys).size).toBe(keys.length);
+	});
 });

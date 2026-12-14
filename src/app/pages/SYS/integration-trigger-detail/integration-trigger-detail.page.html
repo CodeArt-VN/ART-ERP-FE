@@ -74,7 +74,7 @@
 									</div>
 								</header>
 								<ion-reorder-group [disabled]="false" (ionItemReorder)="doReorder($event, formGroup.get('TriggerActions')['controls'])">
-									@for (g of formGroup.get('TriggerActions')['controls']; track g; let idx = $index) {
+									@for (g of formGroup.get('TriggerActions')['controls']; track g.Id ?? g.Code ?? $index; let idx = $index) {
 									<ng-container [formGroup]="g">
 										<div class="row">
 											<div class="col-id cell">

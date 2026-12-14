@@ -172,7 +172,7 @@
 						@if (paymentList?.length) {
 							<ion-list ion-list [inset]="true">
 								<!-- Loop HTTT -->
-								@for (p of paymentList; track p) {
+								@for (p of paymentList; track p.Id ?? p.Code ?? $index) {
 									<ion-item>
 										<ion-icon name="card-outline" slot="start"></ion-icon>
 										<ion-label class="ion-text-wrap">
@@ -393,7 +393,7 @@
 											<fieldset id="bank-transfer">
 												<ion-grid>
 													<ion-row>
-														@for (bank of bankList; track bank) {
+														@for (bank of bankList; track bank.Id ?? bank.Code ?? $index) {
 															<ion-col
 																class="bank-item"
 																[class.active]="formGroup.get('SubType')?.value === bank.Code"
@@ -431,7 +431,7 @@
 											}
 											@if (edccList?.length > 0) {
 												<ion-row>
-													@for (edcc of edccList; track edcc) {
+													@for (edcc of edccList; track edcc.Id ?? edcc.Code ?? $index) {
 														<ion-col size="auto" class="edcc-col" [class.active-edcc]="edcc.REF_ID == _defaultREFID">
 															<label [for]="edcc.REF_ID" (click)="$event.stopPropagation(); changeEDCC(edcc)" class="edcc-item">
 																<img src="./assets/logos/banks/EDCC.jpg" />
@@ -579,7 +579,7 @@
 						</div>
 					}
 
-					@for (p of this.promotionAppliedPrograms; track p; let i = $index) {
+					@for (p of this.promotionAppliedPrograms; track p.Id ?? p.Code ?? $index; let i = $index) {
 						<div class="coupon">
 							@if (canEditVoucher) {
 								<div class="coupon-left">

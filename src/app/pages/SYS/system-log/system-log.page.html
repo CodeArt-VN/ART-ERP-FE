@@ -21,12 +21,12 @@
 			></app-form-control>
 		</div>
 		<ion-list>
-			@if (query.Type=='User') { @for (i of typeGroupList; track i) {
+			@if (query.Type=='User') { @for (i of typeGroupList; track i.Id ?? i.Code ?? $index) {
 			<ion-item [color]="currentTab == i.Email? 'primary': '' " [button]="true" (click)="loadNode(i)">
 				<ion-label>{{i.Email | translate}}</ion-label>
 				<ion-note slot="end">{{i.Count}}</ion-note>
 			</ion-item>
-			} } @if (query.Type=='Function') { @for (i of typeGroupList; track i; let j = $index) { @if (i.show) {
+			} } @if (query.Type=='Function') { @for (i of typeGroupList; track i.Id ?? i.Code ?? $index; let j = $index) { @if (i.show) {
 			<ion-item [color]="currentTab == i.Name? 'primary': '' " [ngClass]="{'bold': i.HasChild, 'odd': j % 2 !== 0}" class="clickable">
 				@for (w of i.levels; track $index; let k = $index) { @if (k>0) {
 				<span class="spacing"></span>

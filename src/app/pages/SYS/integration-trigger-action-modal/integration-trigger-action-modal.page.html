@@ -50,7 +50,7 @@
 
 						@if (varibles) {
 						<div class="c-control">
-							@for (c of formGroup.controls.TriggerActionDataMappings['controls']; track c) {
+							@for (c of formGroup.controls.TriggerActionDataMappings['controls']; track $index) {
 							<form [formGroup]="c">
 								<app-form-control
 									(change)="changeERPProperty(c)"

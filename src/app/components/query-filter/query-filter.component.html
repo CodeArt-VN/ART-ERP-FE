@@ -1,7 +1,7 @@
 <div class="ion-padding">
 	<div>
 		<div class="title">{{ 'Group by' | translate }}</div>
-		@for (f of rpt.rptGlobal.frequency; track f) {
+		@for (f of rpt.rptGlobal.frequency; track f.code ?? f.name ?? f.Id ?? $index) {
 			<ion-button [fill]="rpt.rptGlobal.query.frequency == f.Id ? 'solid' : 'outline'" size="small" (click)="changeFrequency(f)">
 				{{ f.Name }}
 			</ion-button>
@@ -92,7 +92,7 @@
 
 	<div>
 		<div class="title">{{ 'Branch' | translate }}</div>
-		@for (b of reportBranchList; track b) {
+		@for (b of reportBranchList; track b.Id ?? b.Code ?? $index) {
 			@if (b.ShowBtn && b.Code && b.Id != 16) {
 				<ion-button [fill]="b.IsHidden ? 'outline' : 'solid'" size="small" (click)="toogleBranchDataset(b)">
 					{{ b.Name }}

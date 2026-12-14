@@ -1,6 +1,6 @@
 <ion-list>
 	<ion-reorder-group [disabled]="false" (ionItemReorder)="onReoder($any($event))">
-		@for (item of _items; track item) {
+		@for (item of _items; track item.Id ?? item.Code ?? item.Name ?? $index) {
 			<ion-item>
 				<ion-label>{{ item[labelField] }}</ion-label>
 				<ion-reorder slot="end"></ion-reorder>

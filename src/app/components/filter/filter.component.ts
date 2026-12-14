@@ -1,5 +1,5 @@
 import { CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { FilterConfig, Schema } from 'src/app/interfaces/options-interface';
 import { lib } from 'src/app/services/static/global-functions';
@@ -13,6 +13,8 @@ import { lib } from 'src/app/services/static/global-functions';
 })
 export class FilterComponent implements OnInit {
 	form: FormGroup;
+	/** Stable 1-item array for root @for — avoid `list: [form]` realloc each CD (NG0956). */
+	rootList: FormGroup[] = [];
 	connectionList = [];
 
 	transformOperators = [
@@ -84,16 +86,16 @@ export class FilterComponent implements OnInit {
 		}
 	}
 
-	constructor(
-		public formBuilder: FormBuilder,
-		public cdr: ChangeDetectorRef
-	) {}
+	constructor(public formBuilder: FormBuilder) {}
 
 	ngOnInit() {
 		this.buildForm();
 	}
 
 	buildForm() {
+		if (!this._item) {
+			return;
+		}
 		this.form = this.formBuilder.group({
 			Dimension: [{ value: this._item.Dimension, disabled: true }, Validators.required],
 			Operator: [this._item.Operator, Validators.required],
@@ -101,14 +103,11 @@ export class FilterComponent implements OnInit {
 			Logicals: this.formBuilder.array([]),
 			UniqueId: [{ value: lib.generateUID(), disabled: true }],
 		});
+		this.rootList = [this.form];
 
 		this._item.Logicals?.forEach((x) => this.addForm(this.form, x));
 		this.connectionList = [];
 		this.updateConnectionList(this.form.controls.UniqueId.value);
-	}
-
-	ngAfterViewChecked() {
-		this.cdr.detectChanges();
 	}
 
 	@Output() message = new EventEmitter();
