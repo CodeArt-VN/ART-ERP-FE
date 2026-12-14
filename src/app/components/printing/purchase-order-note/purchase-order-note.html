@@ -127,7 +127,7 @@
                     <td class="num">T.GTGT</td>
                     <td class="num">TT sau thuế</td> -->
 								</tr>
-								@for (i of item.OrderLines; track i; let idx = $index) { @for (uom of i._SplitUoMs; track uom; let gdx = $index) {
+								@for (i of item.OrderLines; track i.Id ?? $index; let idx = $index) { @for (uom of i._SplitUoMs; track uom.UoMName ?? uom.Id ?? $index; let gdx = $index) {
 								<tr class="order-line">
 									@if (gdx == 0) {
 									<td class="cen" [attr.rowspan]="i._SplitUoMs.length">{{idx+1}}</td>

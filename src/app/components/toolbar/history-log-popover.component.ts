@@ -90,7 +90,7 @@ export class HistoryLogJsonModalComponent implements OnInit {
 	selector: 'app-history-log-popover',
 	template: `
 		<ion-list [inset]="false">
-			@for (entry of displayItems; track entry; let i = $index) {
+			@for (entry of displayItems; track entry.Id ?? entry.Date ?? $index; let i = $index) {
 				<ion-item
 					button
 					[detail]="false"
@@ -140,8 +140,19 @@ export class HistoryLogJsonModalComponent implements OnInit {
 	standalone: false,
 })
 export class HistoryLogPopoverComponent {
+	private _items: any[] = [];
+	private _displayItems: any[] = [];
+
 	/** Newest-first (same order as page.historyItems). */
-	@Input() items: any[] = [];
+	@Input()
+	set items(value: any[]) {
+		this._items = value || [];
+		// Cache reverse — getter `[...].reverse()` each CD recreates collection (NG0956).
+		this._displayItems = [...this._items].reverse();
+	}
+	get items(): any[] {
+		return this._items;
+	}
 	/** Newest-first selected index. */
 	@Input() selectedIndex = 0;
 	/** Keep popover open — parent applies snapshot without dismiss. */
@@ -154,7 +165,7 @@ export class HistoryLogPopoverComponent {
 
 	/** Oldest-first for display: #1 at top. */
 	get displayItems(): any[] {
-		return [...(this.items || [])].reverse();
+		return this._displayItems;
 	}
 
 	displayIndexToNewestFirst(displayIndex: number): number {

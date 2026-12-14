@@ -54,7 +54,7 @@
 </ion-header>
 
 <ion-list lines="full">
-	@for (i of items; track i) {
+	@for (i of items; track i.Id ?? i.Code ?? $index) {
 		<ion-item (click)="readNoti(i)" detail="false" button class="ion-no-padding">
 			<input type="checkbox" class="c-checkbox" slot="start" [(ngModel)]="i.isChecked" (click)="selectNotification(i, $event)" />
 			<ion-avatar slot="start">

@@ -1,4 +1,4 @@
-@for (u of splitQuantityList; track u) {
+@for (u of splitQuantityList; track u.UoMName ?? u.Id ?? $index) {
 	<ion-text [color]="quantity < 0 ? 'danger' : ''" [title]="quantity"
 		><strong
 			>&nbsp;

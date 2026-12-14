@@ -101,7 +101,7 @@
 									<div class="c-control">
 										<label class="c-label">{{ 'Compare By' | translate }}</label>
 										<span class="c-input" style="flex-wrap: wrap; height: auto">
-											@for (c of form.controls.CompareBy['controls']; track c) {
+											@for (c of form.controls.CompareBy['controls']; track $index) {
 												<ion-chip color="blue" style="height: auto; margin: 0; margin-right: 2px">
 													<ion-label (click)="presentPopover($event, c, 'CompareBy')">{{ c.get('Title')?.value || c.get('Property')?.value }}</ion-label>
 													<ion-icon name="close" (click)="removeForm($event, c, form.controls.CompareBy)"></ion-icon>
@@ -119,7 +119,7 @@
 									<div class="c-control">
 										<label class="c-label">{{ 'Measure By' | translate }}</label>
 										<span class="c-input" style="flex-wrap: wrap; height: auto">
-											@for (c of form.controls.MeasureBy['controls']; track c) {
+											@for (c of form.controls.MeasureBy['controls']; track $index) {
 												<ion-chip color="warning" style="height: auto; margin: 0; margin-right: 2px">
 													<ion-label (click)="presentPopover($event, c, 'MeasureBy')">{{ c.get('Title')?.value || c.get('Property')?.value }}</ion-label>
 													<ion-icon name="close" (click)="removeForm($event, c, form.controls.MeasureBy)"></ion-icon>
@@ -144,7 +144,7 @@
 							<div class="c-control">
 								<label class="c-label">{{ 'Sort by' | translate }}</label>
 								<span class="c-input" style="flex-wrap: wrap; height: auto">
-									@for (c of form.controls.SortBy['controls']; track c) {
+									@for (c of form.controls.SortBy['controls']; track $index) {
 										<ion-chip color="blue" style="height: auto; margin: 0; margin-right: 2px">
 											<ion-label (click)="presentPopover($event, c, 'SortBy')">
 												<span class="bold">{{ c.get('Property')?.value }}</span>
@@ -357,7 +357,7 @@
 							<ion-list>
 								<div>
 									@if (pickerGroupName == 'CompareTo') {
-										@for (i of rpt.commonOptions.compareTo; track i) {
+										@for (i of rpt.commonOptions.compareTo; track i.name ?? $index) {
 											<ion-item button detail="false" (click)="pickDate(i.timeConfig)">
 												<ion-icon name="timer-outline" slot="start"></ion-icon>
 												<ion-label>{{ i.name }}</ion-label>
@@ -365,7 +365,7 @@
 										}
 									}
 									@if (pickerGroupName != 'CompareTo') {
-										@for (i of rpt.commonOptions.timeframe; track i) {
+										@for (i of rpt.commonOptions.timeframe; track i.name ?? $index) {
 											<ion-item button detail="false" (click)="pickDate(i.timeConfig)">
 												<ion-icon name="timer-outline" slot="start"></ion-icon>
 												<ion-label>{{ i.name }}</ion-label>
@@ -410,7 +410,7 @@
 							<ion-list>
 								<div>
 									@if (pickerGroupName == 'CompareTo') {
-										@for (i of rpt.commonOptions.compareTo; track i) {
+										@for (i of rpt.commonOptions.compareTo; track i.name ?? $index) {
 											<ion-item button detail="false" (click)="pickDate(i.timeConfig)">
 												<ion-icon name="timer-outline" slot="start"></ion-icon>
 												<ion-label>{{ i.name }}</ion-label>
@@ -418,7 +418,7 @@
 										}
 									}
 									@if (pickerGroupName != 'CompareTo') {
-										@for (i of rpt.commonOptions.timeframe; track i) {
+										@for (i of rpt.commonOptions.timeframe; track i.name ?? $index) {
 											<ion-item button detail="false" (click)="pickDate(i.timeConfig)">
 												<ion-icon name="timer-outline" slot="start"></ion-icon>
 												<ion-label>{{ i.name }}</ion-label>

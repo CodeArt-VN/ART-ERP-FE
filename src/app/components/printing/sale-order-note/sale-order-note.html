@@ -82,7 +82,7 @@
 									<!-- <td class="num">CK</td> -->
 									<td class="num">{{'Amount' | translate}}</td>
 								</tr>
-								@for (i of item.OrderLines; track i; let idx = $index) {
+								@for (i of item.OrderLines; track i.Id ?? $index; let idx = $index) {
 								<tr>
 									<!-- <td class="cen" [attr.rowspan]="i.UoMs.length" *ngIf="gdx == 0">{{idx+1}}</td> -->
 									<td>
@@ -121,7 +121,7 @@
 									<td class="cen">{{'Quantity' | translate}}</td>
 									<td class="num">{{'Discount' | translate}}</td>
 								</tr>
-								@for (l of item.OrderLines; track l) { @if (l.OriginalTotalDiscount || l.UoMPrice==0) {
+								@for (l of item.OrderLines; track l.Id ?? $index) { @if (l.OriginalTotalDiscount || l.UoMPrice==0) {
 								<tr>
 									<td>
 										<div class="ten-sp">
@@ -174,7 +174,7 @@
 									<td class="num">{{'Unit price' | translate}}</td>
 									<td class="num">{{'Amount' | translate}}</td>
 								</tr>
-								@for (l of item.BuGiaItems; track l) {
+								@for (l of item.BuGiaItems; track l.Id ?? $index) {
 								<tr>
 									<td>
 										<div class="ten-sp ck">

@@ -21,7 +21,7 @@
 	}
 
 	<div class="gp-person-grid">
-		@for (p of items; track p) {
+		@for (p of items; track p.Id ?? p.Code ?? $index) {
 		<div class="gp-person" [class.is-merge-target]="isTarget(p)" [class.is-mapped]="isMapped(p)">
 			<button type="button" class="gp-face" (click)="onFaceClick(p)" [attr.aria-label]="personLabel(p)">
 				@if (photoShow(p)) {
