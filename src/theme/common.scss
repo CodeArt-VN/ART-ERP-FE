@@ -1606,33 +1606,45 @@ ion-modal.so3-invoice-modal {
 }
 
 /*
- * Dark-only: page + modal both use --main-background (#121518), so Ionic's near-black
- * backdrop + missing shadow make sheets vanish. Match deal-list popover glass edge
- * (--glass-border + --glass-shadow on ::part(content)) and soften backdrop.
- * Do NOT change --background / header/footer fills, or .header-background /
+ * Dark-only: match deal-list popover glass (deal-stage-timeline-popover).
+ * Host --background transparent + @include mixins.glass on ::part(content) —
+ * same tokens --glass-bg / --glass-border / --glass-shadow / saturate+blur.
+ * Soften backdrop so blur samples the page. Do NOT clear toolbar fills
+ * (that made #305 headers unreadable). Do NOT touch .header-background /
  * .footer-background saturate(100%) (PR #304). Light theme unchanged.
  */
 html.dark {
 	ion-modal {
-		--backdrop-opacity: var(--modal-backdrop-opacity, 0.28);
-		--box-shadow: var(--glass-shadow);
+		--background: transparent;
+		--box-shadow: none;
+		--backdrop-opacity: var(--modal-backdrop-opacity, 0.16);
+	}
+
+	ion-modal.form-1column,
+	ion-modal.form-2columns,
+	ion-modal.form-full-width,
+	ion-modal.so3-product-category-modal,
+	ion-modal.so3-invoice-modal {
+		--background: transparent;
 	}
 
 	ion-modal::part(backdrop) {
-		background: var(--modal-backdrop-color, rgb(20, 28, 40));
+		background: #000;
 		opacity: var(--backdrop-opacity);
 	}
 
 	ion-modal::part(content) {
-		/* Same glass language as deal-list popover, but opaque modal needs a stronger
-		 * primary edge than --glass-border (0.12) which only reads on translucent glass. */
-		border: 1px solid rgba(var(--ion-color-primary-rgb), 0.45);
-		box-shadow: var(--glass-shadow), 0 0 24px rgba(var(--ion-color-primary-rgb), 0.18);
+		@include mixins.glass;
+	}
+
+	/* Let glass show through the sheet body; keep theme toolbar fills readable. */
+	ion-modal ion-content {
+		--background: transparent;
 	}
 
 	ion-modal.so3-invoice-modal {
-		--backdrop-opacity: var(--modal-backdrop-opacity, 0.28);
-		--box-shadow: var(--glass-shadow);
+		--backdrop-opacity: var(--modal-backdrop-opacity, 0.16);
+		--box-shadow: none;
 	}
 }
 

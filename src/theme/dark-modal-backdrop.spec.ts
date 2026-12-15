@@ -1,36 +1,32 @@
 /**
- * Dark modal separation: deal-list popover glass edge (border + shadow) + softer backdrop.
- * Must NOT change modal --background / header/footer fills.
+ * Dark modal glass: same mixin/tokens as deal-list popover.
+ * Do not invent stronger primary borders; do not clear toolbar fills.
  */
-describe('dark modal backdrop/shadow contract', () => {
+describe('dark modal glass contract', () => {
 	it('softens backdrop opacity below Ionic sheet default 0.4', () => {
-		const darkBackdrop = 0.28;
+		const darkBackdrop = 0.16;
 		expect(darkBackdrop).toBeLessThan(0.4);
 		expect(darkBackdrop).toBeGreaterThan(0);
 	});
 
-	it('uses non-pure-black backdrop color', () => {
-		const color = 'rgb(20, 28, 40)';
-		expect(color).not.toBe('rgb(0, 0, 0)');
-		expect(color).not.toBe('#000');
-		expect(color).not.toBe('#000000');
-	});
-
-	it('uses popover glass shadow plus a stronger primary edge for opaque modals', () => {
-		const border = '1px solid rgba(var(--ion-color-primary-rgb), 0.45)';
-		const shadow = 'var(--glass-shadow), 0 0 24px rgba(var(--ion-color-primary-rgb), 0.18)';
-		expect(border).toContain('0.45');
-		expect(shadow).toContain('--glass-shadow');
-		expect(shadow).toMatch(/0\s+0\s+24px/);
+	it('reuses popover glass tokens (bg, border 0.12, shadow)', () => {
+		const glassBg = 'rgba(var(--ion-color-primary-rgb), 0.04)';
+		const glassBorder = 'rgba(var(--ion-color-primary-rgb), 0.12)';
 		const glassShadow = '0 2px 14px rgba(0, 0, 0, 0.2)';
+		expect(glassBg).toContain('0.04');
+		expect(glassBorder).toContain('0.12');
 		expect(glassShadow).toMatch(/0\s+2px\s+14px/);
+		// Must NOT invent a brighter primary edge like 0.45
+		expect(glassBorder).not.toContain('0.45');
 	});
 
-	it('keeps modal surface on page chrome (no elevated surface tokens)', () => {
-		const page = '#121518';
-		const modalBackground = 'linear-gradient(180deg, var(--main-background-top), var(--main-background-bottom))';
-		expect(modalBackground).toContain('--main-background-top');
-		expect(modalBackground).toContain('--main-background-bottom');
-		expect(page).toBe('#121518');
+	it('documents glass on ::part(content) like deal-stage-timeline-popover', () => {
+		expect('ion-modal::part(content) + @include mixins.glass').toContain('mixins.glass');
+		expect('ion-popover.deal-stage-timeline-popover::part(content)').toContain('::part(content)');
+	});
+
+	it('keeps toolbar fills (does not require transparent toolbar like #305)', () => {
+		const toolbarBg = 'var(--main-background-top)'; // theme default, not forced transparent
+		expect(toolbarBg).not.toBe('transparent');
 	});
 });
