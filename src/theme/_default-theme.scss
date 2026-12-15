@@ -131,14 +131,13 @@
 	--main-background-top: #121518;
 	--main-background-bottom: #121518;
 	/*
-	 * Modal/sheet surface: one step above page chrome so popups separate from
-	 * --main-background-* under a dark translucent backdrop (see common.scss).
+	 * Modal glass (dark only): translucent surface one step above page chrome +
+	 * blur — no border/outline/ring (app glass language). See common.scss.
 	 */
-	--modal-surface-top: #252d38;
-	--modal-surface-bottom: #1e252e;
-	--modal-border: rgba(255, 255, 255, 0.14);
-	--modal-shadow: 0 16px 48px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.14);
-	--ion-backdrop-opacity: 0.16;
+	--modal-surface-top: rgba(72, 84, 102, 0.78);
+	--modal-surface-bottom: rgba(48, 58, 72, 0.74);
+	--modal-shadow: 0 10px 36px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+	--ion-backdrop-opacity: 0.08;
 	// Active: dark base + tiny primary (follows theme primary; not a bright white/primary wash)
 	--menu-background-item-active: color-mix(in srgb, rgb(var(--ion-color-primary-rgb)) 10%, var(--main-background-bottom));
 

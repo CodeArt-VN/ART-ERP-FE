@@ -1562,15 +1562,18 @@ ion-modal.form-1column {
 }
 
 /*
- * Dark-only: page + modal both used --main-background (#121518), so sheets vanished
- * into a black backdrop. Lift modal surface, soften backdrop, light edge (no light-theme change).
+ * Dark-only glass modal: translucent elevated surface + blur separates popup from
+ * page without border/outline/ring. Soft backdrop + soft shadow. Light theme unchanged.
  */
 html.dark {
 	ion-modal {
 		--background: linear-gradient(180deg, var(--modal-surface-top), var(--modal-surface-bottom));
 		--box-shadow: var(--modal-shadow);
-		--backdrop-opacity: var(--ion-backdrop-opacity, 0.18);
-		--ion-toolbar-background: var(--modal-surface-top);
+		--border-width: 0;
+		--border-color: transparent;
+		--backdrop-opacity: var(--ion-backdrop-opacity, 0.08);
+		--ion-toolbar-background: transparent;
+		--ion-item-background: transparent;
 	}
 
 	ion-modal.form-1column,
@@ -1582,12 +1585,20 @@ html.dark {
 	}
 
 	ion-modal::part(content) {
+		border: none;
+		outline: none;
 		box-shadow: var(--modal-shadow);
-		border: 1px solid var(--modal-border);
+		-webkit-backdrop-filter: saturate(var(--glass-saturate, 100%)) blur(20px);
+		backdrop-filter: saturate(var(--glass-saturate, 100%)) blur(20px);
+	}
+
+	/* Keep sheet body translucent so glass + blur read through; no opaque page fill. */
+	ion-modal ion-content {
+		--background: transparent;
 	}
 
 	ion-modal.so3-invoice-modal {
-		--backdrop-opacity: var(--ion-backdrop-opacity, 0.18);
+		--backdrop-opacity: var(--ion-backdrop-opacity, 0.08);
 		--box-shadow: var(--modal-shadow);
 	}
 }
