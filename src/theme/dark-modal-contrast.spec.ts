@@ -5,8 +5,8 @@
 describe('dark modal contrast contract', () => {
 	it('defines elevated modal surface tokens above main background', () => {
 		const page = '#121518';
-		const surfaceTop = '#1e252e';
-		const surfaceBottom = '#1a2028';
+		const surfaceTop = '#252d38';
+		const surfaceBottom = '#1e252e';
 		expect(surfaceTop).not.toBe(page);
 		expect(surfaceBottom).not.toBe(page);
 		// Rough channel lift: modal top R/G/B each > page
@@ -17,7 +17,7 @@ describe('dark modal contrast contract', () => {
 	});
 
 	it('softens dark backdrop opacity below Ionic default sheet 0.4', () => {
-		const darkBackdrop = 0.18;
+		const darkBackdrop = 0.16;
 		expect(darkBackdrop).toBeLessThan(0.4);
 		expect(darkBackdrop).toBeGreaterThan(0);
 	});
