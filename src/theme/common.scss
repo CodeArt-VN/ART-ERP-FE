@@ -216,6 +216,20 @@ ion-content ion-header.header-collapse-condense ion-toolbar {
 	--ion-background-color: transparent;
 }
 
+/*
+ * Ionic iOS translucent chrome (header.ios.css / footer.ios.css) uses
+ * `saturate(180%) blur(20px)` on `.header-background` / `.footer-background`.
+ * 180% saturation tints the frosted bar away from the page background.
+ * Keep blur + translucent; only normalize saturate to 100%.
+ */
+@supports (backdrop-filter: blur(0)) {
+	.header-background,
+	.footer-background {
+		-webkit-backdrop-filter: saturate(100%) blur(20px);
+		backdrop-filter: saturate(100%) blur(20px);
+	}
+}
+
 ion-footer {
 	div > ion-button {
 		min-height: 40px;
