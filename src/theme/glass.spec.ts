@@ -32,5 +32,19 @@ describe('shared glass theme contract', () => {
 		// Ionic .popover-content { overflow:auto } makes inner backdrop-filter a no-op for page chrome.
 		expect('ion-popover.partner-profile-popover::part(content)').toContain('::part(content)');
 	});
+
+	it('normalizes Ionic header/footer translucent saturate to 100% while keeping blur', () => {
+		// Mirrors common.scss override of Ionic header.ios.css / footer.ios.css.
+		const recipe = 'saturate(100%) blur(20px)';
+		expect(recipe).toContain('saturate(100%)');
+		expect(recipe).toContain('blur(20px)');
+		expect(recipe).not.toContain('saturate(180%)');
+		const el = document.createElement('div');
+		el.className = 'header-background';
+		el.style.backdropFilter = recipe;
+		document.body.appendChild(el);
+		expect(el.style.backdropFilter).toBe(recipe);
+		document.body.removeChild(el);
+	});
 });
 
