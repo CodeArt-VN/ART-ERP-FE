@@ -1605,6 +1605,34 @@ ion-modal.so3-invoice-modal {
 	}
 }
 
+/*
+ * Dark-only: page + modal both use --main-background (#121518), so Ionic's near-black
+ * backdrop + missing/black shadow make sheets vanish into the dimmed page.
+ * Soften backdrop (opacity + slate, not pure black) and soft light glow shadow only.
+ * Do NOT change --background, header/footer fills, borders, or .header-background /
+ * .footer-background saturate(100%) (PR #304). Light theme unchanged.
+ */
+html.dark {
+	ion-modal {
+		--backdrop-opacity: var(--modal-backdrop-opacity, 0.22);
+		--box-shadow: var(--modal-box-shadow);
+	}
+
+	ion-modal::part(backdrop) {
+		background: var(--modal-backdrop-color, rgb(48, 62, 82));
+		opacity: var(--backdrop-opacity);
+	}
+
+	ion-modal::part(content) {
+		box-shadow: var(--box-shadow);
+	}
+
+	ion-modal.so3-invoice-modal {
+		--backdrop-opacity: var(--modal-backdrop-opacity, 0.22);
+		--box-shadow: var(--modal-box-shadow);
+	}
+}
+
 .nfc-scanner-modal {
 	--width: 100%;
 	--height: 100%;
