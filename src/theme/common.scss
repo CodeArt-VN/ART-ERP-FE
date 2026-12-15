@@ -1575,6 +1575,48 @@ ion-modal.form-1column {
 	}
 }
 
+/*
+ * Dark-only glass modal: translucent elevated surface + blur separates popup from
+ * page without border/outline/ring. Soft backdrop + soft shadow. Light theme unchanged.
+ */
+html.dark {
+	ion-modal {
+		--background: linear-gradient(180deg, var(--modal-surface-top), var(--modal-surface-bottom));
+		--box-shadow: var(--modal-shadow);
+		--border-width: 0;
+		--border-color: transparent;
+		--backdrop-opacity: var(--ion-backdrop-opacity, 0.08);
+		--ion-toolbar-background: transparent;
+		--ion-item-background: transparent;
+	}
+
+	ion-modal.form-1column,
+	ion-modal.form-2columns,
+	ion-modal.form-full-width,
+	ion-modal.so3-product-category-modal,
+	ion-modal.so3-invoice-modal {
+		--background: linear-gradient(180deg, var(--modal-surface-top), var(--modal-surface-bottom));
+	}
+
+	ion-modal::part(content) {
+		border: none;
+		outline: none;
+		box-shadow: var(--modal-shadow);
+		-webkit-backdrop-filter: saturate(var(--glass-saturate, 100%)) blur(20px);
+		backdrop-filter: saturate(var(--glass-saturate, 100%)) blur(20px);
+	}
+
+	/* Keep sheet body translucent so glass + blur read through; no opaque page fill. */
+	ion-modal ion-content {
+		--background: transparent;
+	}
+
+	ion-modal.so3-invoice-modal {
+		--backdrop-opacity: var(--ion-backdrop-opacity, 0.08);
+		--box-shadow: var(--modal-shadow);
+	}
+}
+
 @media only screen and (min-width: 500px) {
 	ion-modal.form-1column {
 		--width: min(560px, calc(100vw - 32px));
