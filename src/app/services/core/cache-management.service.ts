@@ -84,9 +84,6 @@ export class CacheManagementService {
 				this.app.userProfile = userProfile;
 			}
 			this.app.selectedBranch = await this.get(`SelectedBranch(${this.app.userId})`, 'auto', null);
-			if (!this.app.selectedBranch && this.app.userProfile) {
-				this.app.selectedBranch = this.app.userProfile.IDBranch;
-			}
 
 			
 			this._tracking$.next(true);

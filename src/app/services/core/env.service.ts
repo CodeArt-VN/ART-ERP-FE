@@ -14,6 +14,7 @@ import { UserProfile, hasValidUserId } from '../../interfaces/auth.interfaces';
 import { UserContextService } from '../auth/user-context.service';
 import { CacheConfig } from '../static/search-config';
 import { NavigationEnd, Router } from '@angular/router';
+import { resolveWorkingBranch } from './working-branch';
 
 let ga: any;
 if ((window as any).ga) {
@@ -544,26 +545,13 @@ export class EnvService {
 				this.branchList = [...this.branchList];
 			}
 
-			let selected: any = null;
-
-			if (this.storage.app.selectedBranch) {
-				selected = this.branchList.find((d) => d.Id == this.storage.app.selectedBranch && d.disabled == false);
-			}
-			if (!selected) {
-				selected = this.branchList.find((d) => d.Id == this.user.IDBranch);
-			}
-
-			if (!selected) {
-				selected = this.branchList.find((d) => d.disabled == false);
-			}
-
-			if (selected) {
-				this.changeBranch(selected.Id);
-			} else {
+			const selectedId = resolveWorkingBranch(this.branchList, this.storage.app.selectedBranch, this.user?.IDBranch);
+			if (selectedId == null) {
 				dogF && console.error('🌲 [EnvService] Selected branch is not found');
-				debugger;
-				this.changeBranch(null);
+				this.storage.app.selectedBranch = null;
+				this.selectedBranchAndChildren = null;
 			}
+			this.changeBranch(selectedId);
 
 			resolve(true);
 		});
@@ -573,6 +561,12 @@ export class EnvService {
 	 * Change enviroment selected branch and publish changeBranch event to app
 	 */
 	changeBranch(branchId) {
+		if (branchId != null && branchId !== '') {
+			const node = this.branchList.find((d) => d.Id == branchId);
+			if (!node || node.disabled) {
+				branchId = resolveWorkingBranch(this.branchList, null, this.user?.IDBranch);
+			}
+		}
 		let selectedBranch = this.branchList.find((d) => d.Id == branchId);
 		if (this.selectedBranch != branchId || this.selectedBranchAndChildren != selectedBranch?.Query) {
 			dogF && console.log('🌲 [EnvService] Changing branch to:', branchId);
@@ -791,6 +785,8 @@ export class EnvService {
 					that.pv.rawBranchList = [];
 					that.branchList = [];
 					that.jobTitleList = [];
+					that.storage.app.selectedBranch = null;
+					that.selectedBranchAndChildren = null;
 					that.lastKnownUserId = null;
 					// Only treat as remote logout after a real user session ends (not startup placeholder)
 					if (hadSession && !hasToken) {

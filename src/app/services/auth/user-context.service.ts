@@ -36,6 +36,7 @@ export class UserContextService {
 
 	public async clearUserContext(): Promise<void> {
 		dogF && console.log('🧹 [UserContextService] Clearing user context...');
+		this.cache.app.selectedBranch = null;
 		this.currentUser$.next(null);
 		this.currentTenant$.next(null);
 		this.currentSession$.next(null);
@@ -110,10 +111,11 @@ export class UserContextService {
 				return;
 			}
 
+			const previousUserId = this.cache.app.userId;
 			this.cache.app.userProfile = user;
 			this.cache.app.userId = user.Id;
-			if (!this.cache.app.selectedBranch && user.IDBranch) {
-				this.cache.app.selectedBranch = user.IDBranch;
+			if (previousUserId != user.Id) {
+				this.cache.app.selectedBranch = await this.cache.get(`SelectedBranch(${user.Id})`, 'auto', null);
 			}
 			if (isSave) {
 				this.cache.set(`UserProfile(${user.Id})`, user, { timeToLive: 365 * 24 * 60, enable: true }, 'auto', null);
