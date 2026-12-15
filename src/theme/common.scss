@@ -1561,6 +1561,37 @@ ion-modal.form-1column {
 	}
 }
 
+/*
+ * Dark-only: page + modal both used --main-background (#121518), so sheets vanished
+ * into a black backdrop. Lift modal surface, soften backdrop, light edge (no light-theme change).
+ */
+html.dark {
+	ion-modal {
+		--background: linear-gradient(180deg, var(--modal-surface-top), var(--modal-surface-bottom));
+		--box-shadow: var(--modal-shadow);
+		--backdrop-opacity: var(--ion-backdrop-opacity, 0.18);
+		--ion-toolbar-background: var(--modal-surface-top);
+	}
+
+	ion-modal.form-1column,
+	ion-modal.form-2columns,
+	ion-modal.form-full-width,
+	ion-modal.so3-product-category-modal,
+	ion-modal.so3-invoice-modal {
+		--background: linear-gradient(180deg, var(--modal-surface-top), var(--modal-surface-bottom));
+	}
+
+	ion-modal::part(content) {
+		box-shadow: var(--modal-shadow);
+		border: 1px solid var(--modal-border);
+	}
+
+	ion-modal.so3-invoice-modal {
+		--backdrop-opacity: var(--ion-backdrop-opacity, 0.18);
+		--box-shadow: var(--modal-shadow);
+	}
+}
+
 @media only screen and (min-width: 500px) {
 	ion-modal.form-1column {
 		--width: min(560px, calc(100vw - 32px));
