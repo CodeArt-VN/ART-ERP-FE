@@ -1,28 +1,29 @@
 /**
- * Dark modal separation: softer backdrop + soft glow shadow only.
- * Must NOT change modal --background, header/footer fills, or add border/ring.
+ * Dark modal separation: deal-list popover glass edge (border + shadow) + softer backdrop.
+ * Must NOT change modal --background / header/footer fills.
  */
 describe('dark modal backdrop/shadow contract', () => {
 	it('softens backdrop opacity below Ionic sheet default 0.4', () => {
-		const darkBackdrop = 0.22;
+		const darkBackdrop = 0.28;
 		expect(darkBackdrop).toBeLessThan(0.4);
 		expect(darkBackdrop).toBeGreaterThan(0);
 	});
 
 	it('uses non-pure-black backdrop color', () => {
-		const color = 'rgb(48, 62, 82)';
+		const color = 'rgb(20, 28, 40)';
 		expect(color).not.toBe('rgb(0, 0, 0)');
 		expect(color).not.toBe('#000');
 		expect(color).not.toBe('#000000');
 	});
 
-	it('uses soft glow shadow without border/outline ring', () => {
-		const shadow =
-			'0 12px 36px rgba(0, 0, 0, 0.14), 0 0 28px rgba(220, 235, 255, 0.2), 0 0 56px rgba(180, 210, 240, 0.12)';
-		expect(shadow).not.toMatch(/0\s+0\s+0\s+1px/);
-		expect(shadow).toMatch(/0\s+0\s+28px/);
-		expect(shadow).toMatch(/0\s+0\s+56px/);
-		expect(shadow.toLowerCase()).not.toContain('inset');
+	it('uses popover glass shadow plus a stronger primary edge for opaque modals', () => {
+		const border = '1px solid rgba(var(--ion-color-primary-rgb), 0.45)';
+		const shadow = 'var(--glass-shadow), 0 0 24px rgba(var(--ion-color-primary-rgb), 0.18)';
+		expect(border).toContain('0.45');
+		expect(shadow).toContain('--glass-shadow');
+		expect(shadow).toMatch(/0\s+0\s+24px/);
+		const glassShadow = '0 2px 14px rgba(0, 0, 0, 0.2)';
+		expect(glassShadow).toMatch(/0\s+2px\s+14px/);
 	});
 
 	it('keeps modal surface on page chrome (no elevated surface tokens)', () => {

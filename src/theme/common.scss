@@ -1607,29 +1607,32 @@ ion-modal.so3-invoice-modal {
 
 /*
  * Dark-only: page + modal both use --main-background (#121518), so Ionic's near-black
- * backdrop + missing/black shadow make sheets vanish into the dimmed page.
- * Soften backdrop (opacity + slate, not pure black) and soft light glow shadow only.
- * Do NOT change --background, header/footer fills, borders, or .header-background /
+ * backdrop + missing shadow make sheets vanish. Match deal-list popover glass edge
+ * (--glass-border + --glass-shadow on ::part(content)) and soften backdrop.
+ * Do NOT change --background / header/footer fills, or .header-background /
  * .footer-background saturate(100%) (PR #304). Light theme unchanged.
  */
 html.dark {
 	ion-modal {
-		--backdrop-opacity: var(--modal-backdrop-opacity, 0.22);
-		--box-shadow: var(--modal-box-shadow);
+		--backdrop-opacity: var(--modal-backdrop-opacity, 0.28);
+		--box-shadow: var(--glass-shadow);
 	}
 
 	ion-modal::part(backdrop) {
-		background: var(--modal-backdrop-color, rgb(48, 62, 82));
+		background: var(--modal-backdrop-color, rgb(20, 28, 40));
 		opacity: var(--backdrop-opacity);
 	}
 
 	ion-modal::part(content) {
-		box-shadow: var(--box-shadow);
+		/* Same glass language as deal-list popover, but opaque modal needs a stronger
+		 * primary edge than --glass-border (0.12) which only reads on translucent glass. */
+		border: 1px solid rgba(var(--ion-color-primary-rgb), 0.45);
+		box-shadow: var(--glass-shadow), 0 0 24px rgba(var(--ion-color-primary-rgb), 0.18);
 	}
 
 	ion-modal.so3-invoice-modal {
-		--backdrop-opacity: var(--modal-backdrop-opacity, 0.22);
-		--box-shadow: var(--modal-box-shadow);
+		--backdrop-opacity: var(--modal-backdrop-opacity, 0.28);
+		--box-shadow: var(--glass-shadow);
 	}
 }
 
