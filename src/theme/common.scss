@@ -1606,26 +1606,15 @@ ion-modal.so3-invoice-modal {
 }
 
 /*
- * Dark-only: match deal-list popover glass (deal-stage-timeline-popover).
- * Host --background transparent + @include mixins.glass on ::part(content) —
- * same tokens --glass-bg / --glass-border / --glass-shadow / saturate+blur.
- * Soften backdrop so blur samples the page. Do NOT clear toolbar fills
- * (that made #305 headers unreadable). Do NOT touch .header-background /
- * .footer-background saturate(100%) (PR #304). Light theme unchanged.
+ * Dark-only: soft backdrop (opacity from --modal-backdrop-opacity).
+ * Keep solid modal --background from sheet classes — do NOT force transparent host /
+ * ion-content or @include mixins.glass (that made popup glass + broke translucent chrome).
+ * Do NOT touch .header-background / .footer-background saturate(100%) (PR #304).
+ * Light theme unchanged.
  */
 html.dark {
 	ion-modal {
-		--background: transparent;
-		--box-shadow: none;
 		--backdrop-opacity: var(--modal-backdrop-opacity, 0.16);
-	}
-
-	ion-modal.form-1column,
-	ion-modal.form-2columns,
-	ion-modal.form-full-width,
-	ion-modal.so3-product-category-modal,
-	ion-modal.so3-invoice-modal {
-		--background: transparent;
 	}
 
 	ion-modal::part(backdrop) {
@@ -1634,17 +1623,12 @@ html.dark {
 	}
 
 	ion-modal::part(content) {
-		@include mixins.glass;
-	}
-
-	/* Let glass show through the sheet body; keep theme toolbar fills readable. */
-	ion-modal ion-content {
-		--background: transparent;
+		/* Same edge weight as --glass-border; solid fill — no mixins.glass blur. */
+		border: 1px solid rgba(var(--ion-color-primary-rgb), 0.12);
 	}
 
 	ion-modal.so3-invoice-modal {
 		--backdrop-opacity: var(--modal-backdrop-opacity, 0.16);
-		--box-shadow: none;
 	}
 }
 
