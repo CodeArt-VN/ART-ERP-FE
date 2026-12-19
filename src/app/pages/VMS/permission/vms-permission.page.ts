@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Location } from '@angular/common';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
@@ -10,6 +10,7 @@ import { VMS_CameraProvider } from 'src/app/services/static/services.service';
 	selector: 'app-vms-permission',
 	templateUrl: 'vms-permission.page.html',
 	styleUrls: ['vms-permission.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class VmsPermissionPage extends PageBase {
