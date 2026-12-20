@@ -110,10 +110,10 @@ export class PurchaseOrderNoteComponent extends PageBase {
 			.then((loading) => {
 				loading.present();
 				//const o = this.PO;
-				this.item.OrderDateText = lib.dateFormat(this.item.OrderDate, 'dd/mm/yy hh:MM');
-				this.item.ExpectedReceiptDateText = lib.dateFormat(this.item.ExpectedReceiptDate, 'dd/mm/yy hh:MM');
+				this.item.OrderDateText = lib.formatDisplayDateTime(this.item.OrderDate);
+				this.item.ExpectedReceiptDateText = lib.formatDisplayDateTime(this.item.ExpectedReceiptDate);
 				if (this.item.ReceiptedDate) {
-					this.item.ReceiptedDateText = lib.dateFormat(this.item.ReceiptedDate, 'dd/mm/yy hh:MM');
+					this.item.ReceiptedDateText = lib.formatDisplayDateTime(this.item.ReceiptedDate);
 				}
 				this.item.StatusText = lib.getAttrib(this.item.Status, this.statusList, 'Name', 'NA', 'Code');
 				var self = this;

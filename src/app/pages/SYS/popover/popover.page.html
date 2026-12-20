@@ -15,7 +15,7 @@
 				<div class="c-control">
 					<label class="c-label"
 						>{{popConfig.dateRangeLabel}} @if (popData.fromDate) {
-						<small> {{popData.fromDate | date:'dd/MM/yy'}} - {{popData.toDate | date:'dd/MM/yy'}} </small>
+						<small> {{popData.fromDate | erpDate:'dd/MM/yy'}} - {{popData.toDate | erpDate:'dd/MM/yy'}} </small>
 						}
 					</label>
 					<ion-button

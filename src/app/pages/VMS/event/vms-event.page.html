@@ -39,8 +39,8 @@
 						<div class="bold">{{ personLabel(i) }}</div>
 						@if (i.OccurredAt) {
 						<div class="ev-when">
-							<span class="ev-val">{{ i.OccurredAt | date:'HH:mm:ss' }}</span>
-							<span class="ev-day">{{ i.OccurredAt | date:'dd/MM' }}</span>
+							<span class="ev-val">{{ i.OccurredAt | erpDate:'HH:mm:ss' }}</span>
+							<span class="ev-day">{{ i.OccurredAt | erpDate:'dd/MM' }}</span>
 						</div>
 						} @if (cameraLabel(i) || edgeLabel(i)) {
 						<div class="ev-tags">
@@ -66,9 +66,9 @@
 			<datatable-column class="col-date" name="Time" property="OccurredAt" filterControlType="date">
 				<ng-template let-i="row" datatable-cell-template>
 					@if (i.OccurredAt) {
-					<span class="ev-val">{{ i.OccurredAt | date:'HH:mm:ss' }}</span>
+					<span class="ev-val">{{ i.OccurredAt | erpDate:'HH:mm:ss' }}</span>
 					} @if (i.OccurredAt) {
-					<span class="ev-day">{{ i.OccurredAt | date:'dd/MM' }}</span>
+					<span class="ev-day">{{ i.OccurredAt | erpDate:'dd/MM' }}</span>
 					} @if (!i.OccurredAt) {
 					<span>—</span>
 					}

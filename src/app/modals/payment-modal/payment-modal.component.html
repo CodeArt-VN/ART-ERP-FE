@@ -192,7 +192,7 @@
 											</span>
 											@if (p?.IncomingPayment?.CreatedDate) {
 												<small>
-													| {{ p.IncomingPayment.CreatedDate | date: 'HH:mm dd/MM' }}
+													| {{ p.IncomingPayment.CreatedDate | erpDate: 'HH:mm dd/MM' }}
 													<ion-text
 														[color]="p?.IncomingPayment?.IsRefundTransaction ? 'danger' : $safeNavigationMigration(p?.IncomingPayment?._Status?.Color)"
 													>
@@ -518,7 +518,7 @@
 								<ion-label
 									><span>{{ 'Payment code' | translate }}</span></ion-label
 								>
-								<ion-note slot="end" color="primary">{{ payment.CreatedDate | date: 'yyMMdd' }}_{{ payment.Id }}</ion-note>
+								<ion-note slot="end" color="primary">{{ payment.CreatedDate | erpDate: 'yyMMdd' }}_{{ payment.Id }}</ion-note>
 							</ion-item>
 							<ion-item>
 								<ion-label
@@ -531,7 +531,7 @@
 								<ion-label
 									><span>{{ 'Created date' | translate }}</span></ion-label
 								>
-								<ion-note slot="end" color="primary">{{ payment.CreatedDate | date: 'HH:mm dd/MM/yyyy' }}</ion-note>
+								<ion-note slot="end" color="primary">{{ payment.CreatedDate | erpDate: 'HH:mm dd/MM/yyyy' }}</ion-note>
 							</ion-item>
 							<ion-item lines="none">
 								<ion-label>

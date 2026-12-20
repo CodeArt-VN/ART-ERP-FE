@@ -38,6 +38,9 @@ export class CommonService {
 
 		if (data && pmethod != 'UPLOAD') {
 			data = lib.cloneObject(data);
+			if (pmethod != 'Login') {
+				data = lib.normalizeApiDates(data);
+			}
 
 			//delete data.IsDisabled;
 			delete data.IsDeleted;

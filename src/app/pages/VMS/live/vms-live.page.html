@@ -21,7 +21,7 @@
 			<div class="edge-stats">
 				<span class="stat">
 					<span class="dot" [class.on]="isEdgeOnline(selectedEdge)" [class.off]="!isEdgeOnline(selectedEdge)"></span>
-					{{ selectedEdge.LastHeartbeat | date:'HH:mm:ss' }}
+					{{ selectedEdge.LastHeartbeat | erpDate:'HH:mm:ss' }}
 				</span>
 				@if (selectedEdge.CamerasWatching != null) {
 				<span class="stat">

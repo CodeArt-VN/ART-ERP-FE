@@ -11,6 +11,7 @@ import { getMessaging, getToken, onMessage } from 'firebase/messaging';
 import { initializeApp } from 'firebase/app';
 
 import { EnvService } from './services/core/env.service';
+import { UiDateFormatService } from './services/ui-date-format.service';
 import { dogF, environment } from 'src/environments/environment';
 import { lib } from './services/static/global-functions';
 import { OSM_NotificationService } from './services/custom/notifications.service';
@@ -304,8 +305,10 @@ export class AppComponent implements OnInit {
 		private modalController: ModalController,
 		public env: EnvService,
 		private formBuilder: FormBuilder,
-		private notificationService: OSM_NotificationService
+		private notificationService: OSM_NotificationService,
+		uiDateFormat: UiDateFormatService
 	) {
+		void uiDateFormat;
 		dogF && console.log('🌲 [AppComponent] Constructor');
 
 		let imgs = [

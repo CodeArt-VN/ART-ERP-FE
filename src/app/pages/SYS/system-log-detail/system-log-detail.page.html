@@ -1,7 +1,7 @@
 <ion-header [translucent]="true">
 	<ion-toolbar>
 		@if (item) {
-		<ion-title>{{item.LoggedBy}} - <small>{{item.Date | date: 'yyyy-MM-dd HH:mm'}}</small></ion-title>
+		<ion-title>{{item.LoggedBy}} - <small>{{item.Date | erpDate: 'yyyy-MM-dd HH:mm'}}</small></ion-title>
 		}
 
 		<ion-buttons slot="primary">

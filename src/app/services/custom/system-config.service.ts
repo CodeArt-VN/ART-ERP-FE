@@ -36,27 +36,47 @@ export class SYS_ConfigService extends SYS_ConfigProvider {
 
 	private parseConfigResponse(values: any): any {
 		const configResult: any = {};
+		const latestByCode: Record<string, any> = {};
 		if (values?.data?.length > 0) {
 			values['data'].forEach((e) => {
 				if ((e.Value == null || e.Value == 'null') && e._InheritedConfig) {
 					e.Value = e._InheritedConfig?.Value;
 				}
+				const prev = latestByCode[e.Code];
+				if (!prev || this.isNewerConfig(e, prev)) {
+					latestByCode[e.Code] = e;
+				}
+			});
+			Object.keys(latestByCode).forEach((code) => {
+				const e = latestByCode[code];
 				try {
-					configResult[e.Code] = JSON.parse(e.Value);
+					configResult[code] = JSON.parse(e.Value);
 				} catch {
-					configResult[e.Code] = e.Value;
+					configResult[code] = e.Value;
 				}
 			});
 		}
 		return configResult;
 	}
 
+	private isNewerConfig(candidate: any, current: any): boolean {
+		const candidateTime = Date.parse(candidate?.ModifiedDate || candidate?.CreatedDate || '') || 0;
+		const currentTime = Date.parse(current?.ModifiedDate || current?.CreatedDate || '') || 0;
+		if (candidateTime !== currentTime) {
+			return candidateTime > currentTime;
+		}
+		return (candidate?.Id || 0) > (current?.Id || 0);
+	}
+
 	private fetchConfig(IDBranch: any, keys: string[] | null, defaultValue: any, storageKey: string): Promise<any> {
 		return new Promise((resolve, reject) => {
-			this.read({
-				Code_in: keys,
-				IDBranch,
-			})
+			this.read(
+				{
+					Code_in: keys,
+					IDBranch,
+				},
+				true
+			)
 				.then((values: any) => {
 					const configResult = this.parseConfigResponse(values);
 					this.env.setStorage(storageKey, configResult, { enable: true }, null, 'SYS_ConfigService');

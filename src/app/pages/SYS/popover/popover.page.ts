@@ -40,7 +40,7 @@ export class PopoverPage {
 		singleDate: null,
 	};
 
-	today = lib.dateFormat(new Date(), 'hh:MM dd/mm/yyyy');
+	today = lib.formatDisplayDateTime(new Date());
 	isShowFromToDate = false;
 	saleOrderStatusList = [];
 	branchList = [];

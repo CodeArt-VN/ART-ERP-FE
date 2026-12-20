@@ -257,9 +257,9 @@
 			<datatable-column class="col-date" name="Time" property="OccurredAt" [canSort]="false" [canFilter]="false">
 				<ng-template let-i="row" datatable-cell-template>
 					@if (i.OccurredAt) {
-					<span class="pd-val">{{ i.OccurredAt | date: 'HH:mm:ss' }}</span>
+					<span class="pd-val">{{ i.OccurredAt | erpDate: 'HH:mm:ss' }}</span>
 					} @if (i.OccurredAt) {
-					<div class="pd-day">{{ i.OccurredAt | date: 'dd/MM/yyyy' }}</div>
+					<div class="pd-day">{{ i.OccurredAt | erpDate: 'dd/MM/yyyy' }}</div>
 					} @if (!i.OccurredAt) {
 					<span>—</span>
 					}
@@ -298,8 +298,8 @@
 						</ion-badge>
 						@if (i.OccurredAt) {
 						<div class="pd-when">
-							<span class="pd-val">{{ i.OccurredAt | date: 'HH:mm:ss' }}</span>
-							<span class="pd-day">{{ i.OccurredAt | date: 'dd/MM' }}</span>
+							<span class="pd-val">{{ i.OccurredAt | erpDate: 'HH:mm:ss' }}</span>
+							<span class="pd-day">{{ i.OccurredAt | erpDate: 'dd/MM' }}</span>
 						</div>
 						}
 						<div class="pd-tags">
@@ -317,9 +317,9 @@
 			<datatable-column class="col-date" name="Time" property="OccurredAt" [canSort]="false" [canFilter]="false">
 				<ng-template let-i="row" datatable-cell-template>
 					@if (i.OccurredAt) {
-					<span class="pd-val">{{ i.OccurredAt | date: 'HH:mm:ss' }}</span>
+					<span class="pd-val">{{ i.OccurredAt | erpDate: 'HH:mm:ss' }}</span>
 					} @if (i.OccurredAt) {
-					<div class="pd-day">{{ i.OccurredAt | date: 'dd/MM/yyyy' }}</div>
+					<div class="pd-day">{{ i.OccurredAt | erpDate: 'dd/MM/yyyy' }}</div>
 					} @if (!i.OccurredAt) {
 					<span>—</span>
 					}

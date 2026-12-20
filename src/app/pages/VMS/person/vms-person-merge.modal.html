@@ -43,7 +43,7 @@
 					} @if (o.camera) {
 					<span class="gp-chip-cam">{{ o.camera }}</span>
 					} @if (o.time) {
-					<span class="gp-chip-time">{{ o.time | date: 'HH:mm dd/MM' }}</span>
+					<span class="gp-chip-time">{{ o.time | erpDate: 'HH:mm dd/MM' }}</span>
 					}
 				</span>
 				}

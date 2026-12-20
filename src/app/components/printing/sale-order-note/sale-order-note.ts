@@ -56,7 +56,7 @@ export class SaleOrderNoteComponent extends PageBase {
 		// this.item.STT = this.item.NumberOfOrders;
 		this.item.TotalOrders += this.item.OriginalTotalAfterTax;
 
-		this.item.OrderDateText = lib.dateFormat(this.item.OrderDate, 'dd/mm/yyyy');
+		this.item.OrderDateText = lib.formatDisplayDate(this.item.OrderDate);
 		this.item.OriginalTotalBeforeDiscountText = lib.currencyFormat(this.item.OriginalTotalBeforeDiscount);
 		this.item.OriginalTotalDiscountText = lib.currencyFormat(this.item.OriginalTotalDiscount);
 		this.item.OriginalTaxText = lib.currencyFormat(this.item.OriginalTax);

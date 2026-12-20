@@ -22,6 +22,7 @@ import { SvgImageDirective } from 'src/app/directives/svg-image.directive';
 import { DataTableFilterCellComponent } from './components/1.header/datatable-filter-cell.component';
 import { ShareInputControlsModule } from '../controls/share-input-controls.modules';
 import { ShareVirtualScrollModule } from '../virtual-scroll/share-virtual-scroll.module';
+import { PipesModule } from 'src/app/pipes/pipes.module';
 
 @NgModule({
 	imports: [
@@ -33,6 +34,7 @@ import { ShareVirtualScrollModule } from '../virtual-scroll/share-virtual-scroll
 		TranslateModule,
 		ShareInputControlsModule,
 		ShareVirtualScrollModule,
+		PipesModule,
 	],
 	providers: [ColumnChangesService, EmptyMessageChangesService],
 	declarations: [

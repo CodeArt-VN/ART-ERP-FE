@@ -1,12 +1,13 @@
 import { TimeConfig } from 'src/app/interfaces/options-interface';
 import { resolveVietQrBankBin, resolveVietQrBankCodeFromBin } from './vietqr-bank.bin';
+import { formatDisplay, normalizeApiDates, toApiDate, toApiDateTime } from './date-format.util';
 
 export var lib = {
 	formatTimeConfig(time: TimeConfig, isPrevious = false) {
 		if (time.IsNull) return '';
 
 		if (time.Type == 'Absolute') {
-			return lib.dateFormat(time.Value, 'dd/mm/yy hh:MM');
+			return lib.formatDisplayDateTime(time.Value);
 		}
 
 		if (!time) return '';
@@ -270,6 +271,24 @@ export var lib = {
 		}
 
 		return result;
+	},
+	formatDisplayDate(date, failReturn = '') {
+		return formatDisplay(date, 'date', failReturn);
+	},
+	formatDisplayDateTime(date, failReturn = '') {
+		return formatDisplay(date, 'datetime', failReturn);
+	},
+	formatDisplayTime(date, failReturn = '') {
+		return formatDisplay(date, 'time', failReturn);
+	},
+	toApiDateTime(value) {
+		return toApiDateTime(value);
+	},
+	toApiDate(value) {
+		return toApiDate(value);
+	},
+	normalizeApiDates(data) {
+		return normalizeApiDates(data);
 	},
 	dateFormatFriendly(date) {
 		let now: any = new Date();

@@ -217,7 +217,7 @@
 									}
 								</div>
 								@if (doc.ContractDate) {
-									<small>{{ doc.ContractDate | date: 'mediumDate' }}</small>
+									<small>{{ doc.ContractDate | erpDate: 'mediumDate' }}</small>
 								}
 							</li>
 						}

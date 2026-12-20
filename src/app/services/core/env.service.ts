@@ -819,7 +819,7 @@ export class EnvService {
 						tenant: item.tenant,
 						branch: item.branch,
 						timeToLive: item.timeToLive,
-						expiresAt: lib.dateFormat(item.expiresAt, 'dd/mm/yy hh:MM'),
+						expiresAt: lib.formatDisplayDateTime(item.expiresAt),
 						version: item.version,
 						status: item.status,
 						accessCount: item.accessCount,

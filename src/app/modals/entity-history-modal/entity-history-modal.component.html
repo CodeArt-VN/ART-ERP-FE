@@ -25,7 +25,7 @@
 				<section class="eh-panel">
 					<header class="eh-panel-head">
 						<strong>{{ selected._label | translate }}</strong>
-						<span>{{ selected.LoggedBy }} · {{ selected._time | date: 'dd/MM/yyyy HH:mm:ss' }}</span>
+						<span>{{ selected.LoggedBy }} · {{ selected._time | erpDate: 'dd/MM/yyyy HH:mm:ss' }}</span>
 					</header>
 					@if (summaryLines?.length) {
 						<div class="eh-summary">
@@ -81,7 +81,7 @@
 							<span class="eh-meta">
 								<span class="eh-user">{{ it.LoggedBy }}</span>
 								@if (it._time) {
-									<span class="eh-time">{{ it._time | date: 'dd/MM/yyyy HH:mm' }}</span>
+									<span class="eh-time">{{ it._time | erpDate: 'dd/MM/yyyy HH:mm' }}</span>
 								}
 							</span>
 						</span>

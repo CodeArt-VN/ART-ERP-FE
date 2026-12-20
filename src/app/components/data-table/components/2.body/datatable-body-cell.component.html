@@ -31,7 +31,7 @@
 					<span class="show-small-inline">{{ value | numberFriendly }}</span>
 				}
 				@if (dataType == 'date') {
-					<span>{{ value | date: format }}</span>
+					<span>{{ value | erpDate: format }}</span>
 				}
 			}
 		}
