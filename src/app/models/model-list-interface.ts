@@ -2028,6 +2028,74 @@ export interface CRM_Contract
     NumberOfGuests?: number;
     EndDate?: Date;
     Amount?: number;
+    Status?: string;
+    IDParentContract?: number;
+    
+
+}
+
+
+export interface CRM_ContractClause
+{
+    IDContract?: number;
+    IDParent?: number;
+    IDTemplateClause?: number;
+    IDBranch?: number;
+    Id?: number;
+    Code?: string;
+    Name?: string;
+    Remark?: string;
+    ClauseNo?: string;
+    ContentHtml?: string;
+    IsTask?: boolean;
+    IsPaymentTerm?: boolean;
+    TriggerType?: string;
+    Percent?: number;
+    Amount?: number;
+    DueDate?: Date;
+    OffsetDays?: number;
+    IDPMTask?: number;
+    PaymentStatus?: string;
+    TriggeredDate?: Date;
+    NotifiedDate?: Date;
+    PaidAmount?: number;
+    IsIncluded?: boolean;
+    Sort?: number;
+    IsDisabled?: boolean;
+    IsDeleted?: boolean;
+    CreatedBy?: string;
+    ModifiedBy?: string;
+    CreatedDate?: Date;
+    ModifiedDate?: Date;
+    
+
+}
+
+
+export interface CRM_ContractTemplateClause
+{
+    IDContractTemplate?: number;
+    IDParent?: number;
+    IDBranch?: number;
+    Id?: number;
+    Code?: string;
+    Name?: string;
+    Remark?: string;
+    ClauseNo?: string;
+    ContentHtml?: string;
+    IsTask?: boolean;
+    IsPaymentTerm?: boolean;
+    TriggerType?: string;
+    Percent?: number;
+    Amount?: number;
+    OffsetDays?: number;
+    Sort?: number;
+    IsDisabled?: boolean;
+    IsDeleted?: boolean;
+    CreatedBy?: string;
+    ModifiedBy?: string;
+    CreatedDate?: Date;
+    ModifiedDate?: Date;
     
 
 }
@@ -2125,6 +2193,9 @@ export interface CRM_HallBooking
     ModifiedBy?: string;
     CreatedDate?: Date;
     ModifiedDate?: Date;
+    DateTimeFrom?: Date;
+    DateTimeTo?: Date;
+    CancelReason?: string;
     
 
 }
@@ -2296,6 +2367,29 @@ export interface CRM_Opportunity
     QualifiedDate?: Date;
     IDPipeline?: number;
     IDLostReason?: number;
+    
+
+}
+
+
+export interface CRM_OpportunityContact
+{
+    IDOpportunity?: number;
+    IDContact?: number;
+    IDBranch?: number;
+    Id?: number;
+    Code?: string;
+    Name?: string;
+    Remark?: string;
+    Role?: string;
+    IsPrimary?: boolean;
+    Sort?: number;
+    IsDisabled?: boolean;
+    IsDeleted?: boolean;
+    CreatedBy?: string;
+    ModifiedBy?: string;
+    CreatedDate?: Date;
+    ModifiedDate?: Date;
     
 
 }

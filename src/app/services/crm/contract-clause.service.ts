@@ -3,9 +3,7 @@ import { CommonService } from '../core/common.service';
 import { ApiSetting } from '../static/api-setting';
 
 /**
- * Interim FE client for CustomAPI CRM/ContractClause until tbl_CRM_ContractClause
- * is on EDMX + GenCode (then use CRM_ContractClauseProvider / pages/CRM/.services).
- * Do not invent a fake GenCode provider key.
+ * ContractClause: GenCode CRUD + CustomAPI workflows (ByContract / Upsert / CopyFromTemplate / …).
  */
 @Injectable({ providedIn: 'root' })
 export class ContractClauseService {
@@ -13,17 +11,17 @@ export class ContractClauseService {
 
 	listByContract(idContract: number): Promise<any[]> {
 		return this.commonService
-			.connect('GET', ApiSetting.apiDomain('CRM/ContractClause'), { IDContract: idContract })
+			.connect('GET', ApiSetting.apiDomain('CRM/ContractClause/ByContract'), { IDContract: idContract })
 			.toPromise()
 			.then((rows: any) => (Array.isArray(rows) ? rows : rows?.data || []));
 	}
 
 	upsert(body: any): Promise<any> {
-		return this.commonService.connect('POST', ApiSetting.apiDomain('CRM/ContractClause'), body).toPromise();
+		return this.commonService.connect('POST', ApiSetting.apiDomain('CRM/ContractClause/Upsert'), body).toPromise();
 	}
 
 	delete(id: number): Promise<any> {
-		return this.commonService.connect('DELETE', ApiSetting.apiDomain('CRM/ContractClause?Id=' + id), {}).toPromise();
+		return this.commonService.connect('DELETE', ApiSetting.apiDomain('CRM/ContractClause/SoftDelete?Id=' + id), {}).toPromise();
 	}
 
 	copyFromTemplate(idContract: number, idContractTemplate: number, replaceExisting = true): Promise<any> {

@@ -517,6 +517,24 @@ export class CRM_ContractProvider extends exService {
 }
 
 @Injectable({ providedIn: 'root' })
+export class CRM_ContractClauseProvider extends exService {
+	resourceKey = 'CRM_ContractClause';
+	constructor(public commonService: CommonService) {
+		super('CRM_ContractClause', SearchConfig.getSearchFields('CRM_ContractClause'), commonService);
+	}
+}
+
+
+@Injectable({ providedIn: 'root' })
+export class CRM_ContractTemplateClauseProvider extends exService {
+	resourceKey = 'CRM_ContractTemplateClause';
+	constructor(public commonService: CommonService) {
+		super('CRM_ContractTemplateClause', SearchConfig.getSearchFields('CRM_ContractTemplateClause'), commonService);
+	}
+}
+
+
+@Injectable({ providedIn: 'root' })
 export class CRM_CustomerProvider extends exService {
 	resourceKey = 'CRM_Customer';
 	constructor(public commonService: CommonService) {
@@ -579,6 +597,15 @@ export class CRM_OpportunityProvider extends exService {
 		super('CRM_Opportunity', SearchConfig.getSearchFields('CRM_Opportunity'), commonService);
 	}
 }
+
+@Injectable({ providedIn: 'root' })
+export class CRM_OpportunityContactProvider extends exService {
+	resourceKey = 'CRM_OpportunityContact';
+	constructor(public commonService: CommonService) {
+		super('CRM_OpportunityContact', SearchConfig.getSearchFields('CRM_OpportunityContact'), commonService);
+	}
+}
+
 
 @Injectable({ providedIn: 'root' })
 export class CRM_OpportunityStageHistoryProvider extends exService {
