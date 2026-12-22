@@ -1,0 +1,36 @@
+<button type="button" class="ai-card" [attr.aria-expanded]="open" (click)="toggle()">
+	<span class="ai-card-name">{{ 'AI review' | translate }}</span>
+	<span class="ai-gauge" [style.color]="'var(--ion-color-' + scoreColor + ')'">
+		<svg viewBox="0 0 88 52" aria-hidden="true">
+			<path class="ai-gauge-track" d="M 8 44 A 36 36 0 0 1 80 44"></path>
+			<path class="ai-gauge-value" d="M 8 44 A 36 36 0 0 1 80 44" [attr.stroke-dasharray]="gaugeDash"></path>
+		</svg>
+		<span class="ai-gauge-score">{{ summary?.score10 || '—' }}/10</span>
+	</span>
+</button>
+
+@if (open && summary) {
+<div class="ai-detail">
+	<div class="ai-types">
+		@for (row of summary.results; track row.scannerId) {
+		<button type="button" class="ai-type" [class.is-on]="scannerId === row.scannerId" (click)="selectScanner(row.scannerId)">
+			{{ scannerLabel(row.scannerId) | translate }}
+			<span>{{ row.score10 }}/10</span>
+		</button>
+		}
+	</div>
+	@if (active) {
+	<div class="ai-rows">
+		@for (item of active.items; track item.id) {
+		<button type="button" class="ai-row" (click)="selectItem(item)">
+			<span>{{ item.title | translate }}</span>
+			<span [style.color]="'var(--ion-color-' + statusColor(item) + ')'">{{ statusKey(item) | translate }}</span>
+		</button>
+		}
+	</div>
+	}
+	@if (selected) {
+	<p class="ai-note">{{ selected.detail | translate }}</p>
+	}
+</div>
+}

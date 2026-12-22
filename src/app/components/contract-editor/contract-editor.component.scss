@@ -1,0 +1,161 @@
+:host {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-width: 0;
+}
+
+.contract-editor-embed {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+	height: 100%;
+	flex: 1 1 auto;
+}
+
+.contract-editor-picker {
+	margin: 0;
+	padding: 8px 12px 12px;
+	border-bottom: 1px solid rgba(var(--ion-color-medium-rgb), 0.22);
+	background: var(--table-row-background, var(--ion-background-color));
+	max-height: 280px;
+	overflow: auto;
+}
+
+.contract-editor-group + .contract-editor-group {
+	margin-top: 8px;
+}
+
+.contract-editor-group-name {
+	margin: 4px 0;
+	font-size: 0.75rem;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--ion-color-medium-shade);
+	line-height: 1.4;
+}
+
+.contract-editor-option {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	width: 100%;
+	margin: 0;
+	padding: 8px 4px;
+	border: 0;
+	border-top: 1px solid rgba(var(--ion-color-medium-rgb), 0.16);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.contract-editor-option-main {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	min-width: 0;
+	flex: 1 1 auto;
+
+	strong {
+		font-size: 0.9rem;
+		font-weight: 600;
+		line-height: 1.4;
+	}
+
+	small {
+		font-size: 0.75rem;
+		line-height: 1.45;
+		color: var(--ion-color-medium-shade);
+	}
+}
+
+.contract-editor-swatch {
+	width: 8px;
+	height: 8px;
+	margin-top: 6px;
+	border-radius: 50%;
+	flex: 0 0 auto;
+}
+
+.contract-editor-empty {
+	margin: 8px 0 0;
+	font-size: 0.85rem;
+	color: var(--ion-color-medium-shade);
+}
+
+.contract-editor-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px 12px;
+}
+
+.contract-editor-actions:not(:has(ion-button)) {
+	display: none;
+}
+
+:host ::ng-deep .ql-toolbar .contract-editor-toolbar-actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+:host ::ng-deep .ql-toolbar .ql-contract-insert,
+:host ::ng-deep .ql-toolbar .ql-contract-import {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	width: auto;
+	padding: 0 6px;
+	font-size: 0.8rem;
+	line-height: 1.4;
+}
+
+:host ::ng-deep .ql-toolbar .ql-contract-insert ion-icon,
+:host ::ng-deep .ql-toolbar .ql-contract-import ion-icon {
+	font-size: 16px;
+}
+
+.contract-editor-body {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	height: 100%;
+	min-height: 0;
+	padding: 0;
+}
+
+:host ::ng-deep .contract-editor-body app-input-control,
+:host ::ng-deep .contract-editor-body app-quill-editor,
+:host ::ng-deep .contract-editor-body ion-content.scrollx,
+:host ::ng-deep .contract-editor-body .row-full,
+:host ::ng-deep .contract-editor-body .quill-editor-container {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	height: 100% !important;
+	min-height: 0 !important;
+	max-height: none !important;
+}
+
+:host ::ng-deep .contract-editor-body .ql-container {
+	flex: 1 1 auto;
+	height: auto !important;
+	min-height: 0 !important;
+	max-height: none !important;
+}
+
+:host ::ng-deep .contract-editor-body .ql-editor {
+	height: 100% !important;
+	min-height: 0 !important;
+	max-height: none !important;
+	padding: 20px 24px;
+}
+
+:host ::ng-deep ion-fab.feature {
+	display: none !important;
+}

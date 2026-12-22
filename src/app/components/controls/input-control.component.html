@@ -602,7 +602,7 @@
 		[quillEditorId]="quillEditorId"
 		[id]="id"
 		[dataSource]="dataSource"
-		[placeholder]="placeholder"
+		[placeholder]="placeholder | translate"
 		(change)="change.emit($event)"
 	>
 	</app-quill-editor>

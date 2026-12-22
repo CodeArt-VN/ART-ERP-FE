@@ -1,0 +1,68 @@
+<div class="ai-review-popover">
+	<div class="ai-review-popover-head">
+		<span class="ai-review-popover-title">{{ 'AI review' | translate }}</span>
+		<ion-button fill="clear" size="small" color="medium" [attr.title]="'Close' | translate" (click)="dismiss()">
+			<ion-icon slot="icon-only" name="close"></ion-icon>
+		</ion-button>
+	</div>
+
+	@if (summary) {
+	<div class="ai-types">
+		@for (row of summary.results; track row.scannerId) {
+		<button type="button" class="ai-type" [class.is-on]="scannerId === row.scannerId" (click)="selectScanner(row.scannerId)">
+			<span class="ai-type-label">
+				<ion-icon
+					[name]="
+						row.scannerId === 'deal'
+							? 'briefcase-outline'
+							: row.scannerId === 'diligence'
+								? 'search-outline'
+								: row.scannerId === 'term-sheet'
+									? 'document-text-outline'
+									: row.scannerId === 'legal'
+										? 'shield-outline'
+										: row.scannerId === 'negotiation'
+											? 'chatbubbles-outline'
+											: row.scannerId === 'approval'
+												? 'checkmark-done-outline'
+												: 'warning-outline'
+					"
+				></ion-icon>
+				<span class="ai-type-name">{{ scannerLabel(row.scannerId) | translate }}</span>
+			</span>
+			<span
+				class="ai-type-score"
+				[class.is-high]="row.score10 >= 8"
+				[class.is-mid]="row.score10 >= 6 && row.score10 < 8"
+				[class.is-low]="row.score10 < 6"
+				>{{ row.score10 }}/10</span
+			>
+		</button>
+		}
+	</div>
+	} @if (active) {
+	<div class="ai-detail">
+		<div class="ai-detail-head">
+			<span class="ai-type-name ai-detail-name">{{ scannerLabel(active.scannerId) | translate }}</span>
+			<span
+				class="ai-type-score ai-detail-score"
+				[class.is-high]="active.score10 >= 8"
+				[class.is-mid]="active.score10 >= 6 && active.score10 < 8"
+				[class.is-low]="active.score10 < 6"
+				>{{ active.score10 }}/10</span
+			>
+		</div>
+		<div class="ai-rows">
+			@for (item of active.items; track item.id) {
+			<button type="button" class="ai-row" [class.is-on]="selectedId === item.id" (click)="selectItem(item)">
+				<span>{{ item.title | translate }}</span>
+				<span [style.color]="'var(--ion-color-' + statusColor(item) + ')'">{{ statusKey(item) | translate }}</span>
+			</button>
+			}
+		</div>
+		@if (selected) {
+		<p class="ai-note">{{ selected.detail | translate }}</p>
+		}
+	</div>
+	}
+</div>

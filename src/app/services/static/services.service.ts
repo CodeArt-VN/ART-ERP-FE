@@ -543,6 +543,15 @@ export class CRM_CustomerProvider extends exService {
 }
 
 @Injectable({ providedIn: 'root' })
+export class CRM_ExecuteDeptMapProvider extends exService {
+	resourceKey = 'CRM_ExecuteDeptMap';
+	constructor(public commonService: CommonService) {
+		super('CRM_ExecuteDeptMap', SearchConfig.getSearchFields('CRM_ExecuteDeptMap'), commonService);
+	}
+}
+
+
+@Injectable({ providedIn: 'root' })
 export class CRM_HallProvider extends exService {
 	resourceKey = 'CRM_Hall';
 	constructor(public commonService: CommonService) {

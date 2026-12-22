@@ -115,7 +115,8 @@ ion-popover {
 		--max-height: min(88vh, 760px);
 	}
 
-	&.deal-stage-timeline-popover {
+	&.deal-stage-timeline-popover,
+	&.contract-ai-review-popover {
 		--width: 280px;
 		--max-width: min(320px, calc(100vw - 16px));
 		--max-height: min(70vh, 480px);

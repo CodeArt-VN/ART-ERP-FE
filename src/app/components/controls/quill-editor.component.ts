@@ -240,10 +240,9 @@ export class QuillEditorComponent implements OnInit {
 				});
 			});
 		});
-		lib.buildFlatTree(dataSourceFlat, [], false).then((resp: any) => {
+		lib.buildFlatTree(dataSourceFlat, [], true).then((resp: any) => {
 			this.dataSourceGrouped = resp;
-			// this.isAllRowOpened = false;
-			this.toggleRowAll(this.dataSourceGrouped);
+			this.isAllRowOpened = true;
 		});
 	}
 	isAllRowOpened = true;

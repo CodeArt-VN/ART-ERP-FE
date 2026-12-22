@@ -2054,7 +2054,10 @@ export interface CRM_ContractClause
     Amount?: number;
     DueDate?: Date;
     OffsetDays?: number;
+    TaskType?: string;
+    Duration?: number;
     IDPMTask?: number;
+    IDExecutionType?: number;
     PaymentStatus?: string;
     TriggeredDate?: Date;
     NotifiedDate?: Date;
@@ -2089,6 +2092,10 @@ export interface CRM_ContractTemplateClause
     Percent?: number;
     Amount?: number;
     OffsetDays?: number;
+    DueDate?: Date;
+    TaskType?: string;
+    Duration?: number;
+    IDExecutionType?: number;
     Sort?: number;
     IsDisabled?: boolean;
     IsDeleted?: boolean;
@@ -2116,6 +2123,27 @@ export interface CRM_Customer
     CreatedDate?: Date;
     ModifiedDate?: Date;
     IsWholeSale?: boolean;
+    
+
+}
+
+
+export interface CRM_ExecuteDeptMap
+{
+    IDBranch?: number;
+    IDExecutionType?: number;
+    IDDepartment?: number;
+    Id?: number;
+    Code?: string;
+    Name?: string;
+    Remark?: string;
+    Sort?: number;
+    IsDisabled?: boolean;
+    IsDeleted?: boolean;
+    CreatedBy?: string;
+    ModifiedBy?: string;
+    CreatedDate?: Date;
+    ModifiedDate?: Date;
     
 
 }
@@ -6201,6 +6229,7 @@ export interface LIST_ContractTemplate
     CreatedDate?: Date;
     ModifiedDate?: Date;
     ContentOfContract?: string;
+    IDServiceType?: number;
     
 
 }

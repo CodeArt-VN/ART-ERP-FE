@@ -30,6 +30,8 @@ import { NotificationsComponent } from './notifications/notifications.component'
 import { PageNotificationComponent } from './page-notification/page-notification.component';
 import { EntityHistoryModalComponent } from '../modals/entity-history-modal/entity-history-modal.component';
 import { PartnerProfileModule } from './partner-profile/partner-profile.module';
+import { ContractEditorModule } from './contract-editor/contract-editor.module';
+import { ContractAiReviewModule } from './contract-ai-review/contract-ai-review.module';
 
 @NgModule({
 	imports: [
@@ -49,6 +51,8 @@ import { PartnerProfileModule } from './partner-profile/partner-profile.module';
 		ShareVisualizationsModule,
 		SharePrintingModule,
 		PartnerProfileModule,
+		ContractEditorModule,
+		ContractAiReviewModule,
 		PipesModule,
 	],
 	// providers: [provideNgxMask()],
@@ -78,6 +82,8 @@ import { PartnerProfileModule } from './partner-profile/partner-profile.module';
 		ShareVisualizationsModule,
 		SharePrintingModule,
 		PartnerProfileModule,
+		ContractEditorModule,
+		ContractAiReviewModule,
 		CommonModule,
 		FormsModule,
 		ScrollingModule,
