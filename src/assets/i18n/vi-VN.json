@@ -4277,6 +4277,9 @@
 	"Executing unit": "Đơn vị thực hiện",
 	"Work type mapping": "Map loại công việc",
 	"Map work types to executing units by company.": "Map loại công việc vào đơn vị thực hiện theo công ty.",
+	"Responsible unit": "Đơn vị phụ trách",
+	"Units for work types": "Đơn vị phụ trách loại công việc",
+	"Choose which unit handles each work type for the selected company.": "Chọn đơn vị phụ trách từng loại công việc của công ty đang chọn.",
 	"Select an order type": "Chọn loại lệnh",
 	"Select a work classification": "Chọn phân loại công việc"
 }

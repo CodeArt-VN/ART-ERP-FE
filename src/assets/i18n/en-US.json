@@ -4276,6 +4276,9 @@
 	"Executing unit": "Executing unit",
 	"Work type mapping": "Work type mapping",
 	"Map work types to executing units by company.": "Map work types to executing units by company.",
+	"Responsible unit": "Responsible unit",
+	"Units for work types": "Units for work types",
+	"Choose which unit handles each work type for the selected company.": "Choose which unit handles each work type for the selected company.",
 	"Select an order type": "Select an order type",
 	"Select a work classification": "Select a work classification"
 }

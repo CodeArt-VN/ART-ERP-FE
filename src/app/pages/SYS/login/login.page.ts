@@ -195,8 +195,14 @@ export class LoginPage extends PageBase {
 	}
 
 	login() {
-		if (this.formGroup.controls.UserName.value.indexOf('@') == -1) {
-			this.formGroup.controls.UserName.setValue(this.formGroup.controls.UserName.value + '' + environment.loginEmail);
+		// Force sync form control value from DOM (handles browser autofill)
+		// Browser autofill writes directly to DOM, Angular doesn't detect it
+		this.formGroup.get('UserName').setValue(this.formGroup.get('UserName').value);
+		this.formGroup.get('Password').setValue(this.formGroup.get('Password').value);
+
+		const userName = this.formGroup.controls.UserName.value || '';
+		if (userName.indexOf('@') == -1) {
+			this.formGroup.controls.UserName.setValue(userName + '' + environment.loginEmail);
 		}
 		this.submitAttempt = true;
 		if (!this.formGroup.valid) {

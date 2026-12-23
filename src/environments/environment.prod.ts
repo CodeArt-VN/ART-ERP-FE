@@ -1,8 +1,8 @@
 export const environment = {
 	production: true,
-	appVersion: '0.22.28',
+	appVersion: '0.22.58',
 	appLocation: '/', // VirtualDirectory
-	versionLocation: '', // 'V{{REPLACE_VERSION}}/',
+	versionLocation: 'V{{REPLACE_VERSION}}/',
 	appServers: [
 		{ Code: 'https://demo1.appcenter.vn/', Name: 'Demo server 1', Color: 'success', Icon: 'airplane' },
 		{ Code: 'https://demo2.appcenter.vn/', Name: 'Demo server 2', Color: 'warning', Icon: 'airplane' },
