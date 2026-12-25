@@ -21,6 +21,7 @@ export const environment = {
 	staffAvatarsServer: 'https://erp.codeart.vn/Uploads/HRM/Staffs/Avatars/',
 	posImagesServer: 'https://erp.codeart.vn/',
 	apiVersion: 'api/v1/',
+	tenantManagementUrl: '',
 	showScrollbar: true, // (navigator.appVersion.indexOf("Win") > -1)
 	signalRServiceDomain: 'https://signalrservice.appcenter.vn/',
 	appStoreURL: 'http://itunes.apple.com/lb/app/ART-ERP/id1540404648?mt=8',

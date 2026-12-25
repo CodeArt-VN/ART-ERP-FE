@@ -17,13 +17,16 @@ export let environment = {
 
 		{ Code: 'http://10.211.55.6:54010/', Name: 'Local server', Color: 'primary', Icon: 'home' },
 		{ Code: 'http://192.168.1.99:54010/', Name: 'Local server (bridged)', Color: 'primary', Icon: 'home' },
+
+		{ Code: 'http://127.0.0.1:5100/', Name: 'Gateway server', Color: 'primary', Icon: 'home' },
 		
 		
 	],
-	appDomain: 'http://10.211.55.6:54010/',
+	appDomain: 'http://127.0.0.1:5100/',
 	staffAvatarsServer: 'https://in.appcenter.vn/Uploads/HRM/Staffs/Avatars/',
 	posImagesServer: 'https://in.appcenter.vn/',
 	apiVersion: 'api/v1/',
+	tenantManagementUrl: 'http://127.0.0.1:5081/',
 	showScrollbar: navigator.appVersion.indexOf('Win') > -1 || true,
 	// signalRServiceDomain: 'https://localhost:5001/'
 	signalRServiceDomain: 'https://signalrservice.appcenter.vn/',

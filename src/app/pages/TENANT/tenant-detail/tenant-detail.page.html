@@ -1,0 +1,258 @@
+<ion-header [translucent]="true">
+	<app-toolbar [page]="this"></app-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" appScrollbarTheme>
+	<div id="tenant-detail-page" style="position: absolute; z-index: 30005"></div>
+	<app-page-title
+		class="ion-padding safe-max-width"
+		[icon]="pageConfig.pageIcon"
+		[color]="pageConfig.pageColor"
+		[pageName]="pageConfig.pageName"
+		[title]="formGroup?.value?.Name || pageConfig.pageTitle"
+		[remark]="formGroup?.value?.Remark || pageConfig.pageRemark"
+	></app-page-title>
+	<app-page-message [itemsLength]="item ? 1 : 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
+
+	@if (item && pageConfig.showSpinner == false) {
+	<div class="safe-max-width main-view">
+		@if (!item.Id) {
+		<ion-note class="ion-padding">{{ 'Save the tenant first, then manage subscription, modules and client keys' | translate }}</ion-note>
+		}
+		<div class="row-full shadow full-screen">
+			<ion-toolbar color="primary">
+				<ion-segment scrollable="true" (ionChange)="segmentChanged($event)" [value]="segmentView">
+					<ion-segment-button value="s3">
+						<ion-label>{{ 'General information' | translate }}</ion-label>
+					</ion-segment-button>
+					<ion-segment-button value="s1" [disabled]="!item.Id">
+						<ion-label>{{ 'Subscription' | translate }}</ion-label>
+					</ion-segment-button>
+					<ion-segment-button value="s2" [disabled]="!item.Id">
+						<ion-label>
+							{{ 'Modules' | translate }}
+							<ion-badge color="warning" style="vertical-align: top">{{ item.Modules?.length || 0 }}</ion-badge>
+						</ion-label>
+					</ion-segment-button>
+					<ion-segment-button value="s4" [disabled]="!item.Id">
+						<ion-label>
+							{{ 'Hosts and database' | translate }}
+							<ion-badge color="warning" style="vertical-align: top">{{ item.Hosts?.length || 0 }}</ion-badge>
+						</ion-label>
+					</ion-segment-button>
+					<ion-segment-button value="s5" [disabled]="!item.Id">
+						<ion-label>
+							{{ 'Client keys' | translate }}
+							<ion-badge color="warning" style="vertical-align: top">{{ item.ClientKeys?.length || 0 }}</ion-badge>
+						</ion-label>
+					</ion-segment-button>
+					<ion-segment-button value="s6" [disabled]="!item.Id">
+						<ion-label>{{ 'Usage' | translate }}</ion-label>
+					</ion-segment-button>
+					<ion-segment-button value="s7" [disabled]="!item.Id">
+						<ion-label>{{ 'Audit' | translate }}</ion-label>
+					</ion-segment-button>
+				</ion-segment>
+			</ion-toolbar>
+
+			@if (segmentView == 's3') {
+			<div>
+				<ion-grid fixed>
+					<form [formGroup]="formGroup">
+						<ion-row class="hr-group">
+							<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
+								<ion-list-header class="ion-no-padding">
+									<ion-label color="primary">{{ 'General information' | translate }}</ion-label>
+								</ion-list-header>
+							</ion-col>
+							<ion-col size="12" size-sm size-xl="4">
+								<app-form-control [field]="{ id: 'Code', label: 'Code', type: 'text', form: formGroup }" (change)="saveChange()"></app-form-control>
+								<app-form-control [field]="{ id: 'Name', label: 'Name', type: 'text', form: formGroup }" (change)="saveChange()"></app-form-control>
+								<app-form-control [field]="{ id: 'Subdomain', label: 'Subdomain', type: 'text', form: formGroup }" (change)="saveChange()"></app-form-control>
+							</ion-col>
+							<ion-col size="12" size-sm size-xl="4">
+								<app-form-control [field]="{ id: 'TimeZone', label: 'Time zone', type: 'text', form: formGroup }" (change)="saveChange()"></app-form-control>
+								<app-form-control [field]="{ id: 'Remark', label: 'Remark', type: 'textarea', form: formGroup }" (change)="saveChange()"></app-form-control>
+								@if (item.Id && item.Status != 2) {
+								<ion-button fill="outline" color="warning" (click)="suspendTenant()">{{ 'Suspend' | translate }}</ion-button>
+								}
+							</ion-col>
+						</ion-row>
+						@if (item.Id) {
+						<ion-row class="hr-group">
+							<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
+								<ion-list-header class="ion-no-padding">
+									<ion-label color="primary">{{ 'Other information' | translate }}</ion-label>
+								</ion-list-header>
+							</ion-col>
+							<ion-col size="12" size-sm size-xl="4">
+								<app-form-control [field]="{ id: 'CreatedBy', type: 'text', label: 'Created by', form: formGroup }"></app-form-control>
+								<app-form-control [field]="{ id: 'CreatedDate', type: 'span-datetime', label: 'Created date', form: formGroup }"></app-form-control>
+							</ion-col>
+							<ion-col size="12" size-sm size-xl="4">
+								<app-form-control [field]="{ id: 'ModifiedBy', type: 'text', label: 'Last modified by', form: formGroup }"></app-form-control>
+								<app-form-control [field]="{ id: 'ModifiedDate', type: 'span-datetime', label: 'Last modified date', form: formGroup }"></app-form-control>
+							</ion-col>
+						</ion-row>
+						}
+					</form>
+				</ion-grid>
+			</div>
+			}
+
+			@if (segmentView == 's1' && item.Id) {
+			<div>
+				<ion-grid fixed>
+					<form [formGroup]="formGroup">
+						<ion-row class="hr-group">
+							<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
+								<ion-list-header class="ion-no-padding">
+									<ion-label color="primary">{{ 'Subscription' | translate }}</ion-label>
+								</ion-list-header>
+							</ion-col>
+							<ion-col size="12" size-sm size-xl="4">
+								<app-form-control
+									[field]="{ id: 'PlanId', label: 'Service plan', type: 'ng-select', dataSource: planList, bindValue: 'Id', bindLabel: 'Name', form: formGroup, appendTo: '#tenant-detail-page' }"
+									(change)="saveChange()"
+								></app-form-control>
+							</ion-col>
+							<ion-col size="12" size-sm size-xl="4">
+								<app-form-control [field]="{ id: 'SeatCount', label: 'Seat', type: 'number', form: formGroup }" (change)="saveChange()"></app-form-control>
+							</ion-col>
+						</ion-row>
+					</form>
+				</ion-grid>
+			</div>
+			}
+
+			@if (segmentView == 's2' && item.Id) {
+			<div class="ion-padding">
+				<app-data-table class="responsive" [rows]="item.Modules || []" [trackBy]="'Id'" [showSpinner]="false" [showFilter]="false">
+					<datatable-column class="col-code" name="Code" property="Code"></datatable-column>
+					<datatable-column class="col-name" name="Name" property="Name"></datatable-column>
+					<datatable-column class="col-status" name="Enabled" property="IsEnabled">
+						<ng-template let-i="row" datatable-cell-template>
+							<ion-chip outline [color]="i.IsEnabled ? 'success' : 'medium'" class="clickable" (click)="toggleModule(i)">
+								<ion-label>{{ (i.IsEnabled ? 'Enabled' : 'Disabled') | translate }}</ion-label>
+							</ion-chip>
+						</ng-template>
+					</datatable-column>
+				</app-data-table>
+			</div>
+			}
+
+			@if (segmentView == 's4' && item.Id) {
+			<div>
+				<app-data-table class="responsive tenant-hosts" [rows]="item.Hosts || []" [trackBy]="'Id'" [showSpinner]="false" [showFilter]="false">
+					<datatable-column class="col-name" name="Domain" property="HostName">
+						<ng-template let-i="header" datatable-header-template>
+							<ion-button size="small" fill="clear" [title]="'Add domain' | translate" (click)="addHost()">
+								<ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+							</ion-button>
+						</ng-template>
+						<ng-template let-i="row" datatable-cell-template>
+							<div class="cell">
+								<p>
+									<span class="clickable bold" (click)="openHost(i)">{{ i.HostName }}</span>
+									@if (i.IsPrimary) {
+									<ion-chip outline color="primary" class="ion-margin-start">
+										<ion-label>{{ 'Primary' | translate }}</ion-label>
+									</ion-chip>
+									}
+									<ion-chip outline [color]="hostVerified(i) ? 'success' : 'warning'" class="ion-margin-start">
+										<ion-label>{{ (hostVerified(i) ? 'Verified' : 'Pending') | translate }}</ion-label>
+									</ion-chip>
+								</p>
+							</div>
+						</ng-template>
+					</datatable-column>
+					<datatable-column class="col-icon" name="" property="Id">
+						<ng-template let-i="row" datatable-cell-template>
+							<div class="row-actions">
+								@if (!hostVerified(i)) {
+								<ion-button size="small" fill="clear" [title]="'Verify' | translate" (click)="verifyHost(i)">
+									<ion-icon slot="icon-only" name="checkmark-circle-outline"></ion-icon>
+								</ion-button>
+								}
+								@if (hostVerified(i) && !i.IsPrimary) {
+								<ion-button size="small" fill="clear" [title]="'Set as primary' | translate" (click)="setPrimaryHost(i)">
+									<ion-icon slot="icon-only" name="star-outline"></ion-icon>
+								</ion-button>
+								}
+								@if (!i.IsPrimary) {
+								<ion-button size="small" fill="clear" color="danger" [title]="'Remove' | translate" (click)="removeHost(i)">
+									<ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+								</ion-button>
+								}
+							</div>
+						</ng-template>
+					</datatable-column>
+				</app-data-table>
+				<app-data-table class="responsive" [rows]="item.Databases || []" [trackBy]="'Id'" [showSpinner]="false" [showFilter]="false">
+					<datatable-column class="col-name" name="Database" property="DatabaseName"></datatable-column>
+					<datatable-column class="col-name" name="Server" property="ServerName"></datatable-column>
+				</app-data-table>
+			</div>
+			}
+
+			@if (segmentView == 's5' && item.Id) {
+			<div class="ion-padding">
+				@if (issuedKey) {
+				<ion-note>{{ 'Copy this client key now. It is shown only once.' | translate }}</ion-note>
+				<p>
+					<span>{{ issuedKey }}</span>
+					<ion-button fill="outline" (click)="copyIssuedKey()">{{ 'Copy' | translate }}</ion-button>
+				</p>
+				}
+				<app-data-table class="responsive" [rows]="item.ClientKeys || []" [trackBy]="'Id'" [showSpinner]="false" [showFilter]="false">
+					<datatable-column class="col-code" name="Prefix" property="KeyPrefix">
+						<ng-template let-i="header" datatable-header-template>
+							<ion-button size="small" fill="clear" (click)="issueKey()">
+								<ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+							</ion-button>
+						</ng-template>
+					</datatable-column>
+					<datatable-column class="col-name" name="Name" property="Name"></datatable-column>
+					<datatable-column class="col-status" name="Status" property="Status">
+						<ng-template let-i="row" datatable-cell-template>
+							<ion-badge [color]="i.Status == 1 ? 'success' : 'medium'">{{ (i.Status == 1 ? 'Active' : 'Revoked') | translate }}</ion-badge>
+						</ng-template>
+					</datatable-column>
+					<datatable-column class="col-name" name="" property="Id">
+						<ng-template let-i="row" datatable-cell-template>
+							<div class="row-actions">
+								@if (i.Status == 1) {
+								<ion-button size="small" fill="clear" (click)="rotateKey(i)">
+									<ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+								</ion-button>
+								<ion-button size="small" fill="clear" color="danger" (click)="revokeKey(i)">
+									<ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+								</ion-button>
+								}
+							</div>
+						</ng-template>
+					</datatable-column>
+				</app-data-table>
+			</div>
+			}
+
+			@if (segmentView == 's6' && item.Id) {
+			<div class="ion-padding">
+				<p>{{ 'Active users' | translate }}: {{ item.Usage?.ActiveUserCount || 0 }}</p>
+				<p>{{ 'Storage used (MB)' | translate }}: {{ item.Usage?.StorageUsedMb || 0 }}</p>
+			</div>
+			}
+
+			@if (segmentView == 's7' && item.Id) {
+			<div class="ion-padding">
+				<app-data-table class="responsive" [rows]="item.Audit || []" [trackBy]="'Id'" [showSpinner]="false" [showFilter]="false">
+					<datatable-column class="col-name" name="Action" property="Action"></datatable-column>
+					<datatable-column class="col-name" name="Remark" property="Remark"></datatable-column>
+					<datatable-column class="col-date" name="Changed date" property="ChangedAt"></datatable-column>
+				</app-data-table>
+			</div>
+			}
+		</div>
+	</div>
+	}
+</ion-content>
