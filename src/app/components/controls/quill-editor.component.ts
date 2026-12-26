@@ -1,5 +1,5 @@
 import { Component, ElementRef, EventEmitter, Input, OnInit, Output, QueryList, SecurityContext, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
-import { ModalController } from '@ionic/angular/lazy';
+import { ModalController } from '@ionic/angular';
 import { DynamicScriptLoaderService } from 'src/app/services/custom/custom.service';
 import { lib } from 'src/app/services/static/global-functions';
 import { FormGroup } from '@angular/forms';
@@ -136,9 +136,8 @@ export class QuillEditorComponent implements OnInit {
 							[{ align: [] }],
 							['image', 'code-block'],
 
-							['clean'], // remove formatting button
-							['fullscreen'],
-							['showhtml'],
+						['clean'], // remove formatting button
+						['showhtml'],
 						],
 						handlers: {
 							image: this.imageHandler.bind(this),
@@ -203,7 +202,13 @@ export class QuillEditorComponent implements OnInit {
 		if (!value) {
 			return '';
 		}
-		return this.sanitizer.sanitize(SecurityContext.HTML, String(value)) || '';
+		const html = String(value);
+		// Strip script tags, event handlers, and javascript: URIs
+		const sanitized = html
+			.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+			.replace(/on\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s'>]+)/gi, '')
+			.replace(/javascript:/gi, '');
+		return sanitized;
 	}
 
 	async renderGroups(keyword = '', codeList = null) {
