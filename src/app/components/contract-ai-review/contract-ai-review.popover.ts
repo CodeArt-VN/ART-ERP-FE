@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, Input, OnChanges, OnInit } from '@angular/core';
-import { PopoverController } from '@ionic/angular/lazy';
+import { PopoverController } from '@ionic/angular';
 import {
 	CONTRACT_SCANNERS,
 	ContractScanClause,

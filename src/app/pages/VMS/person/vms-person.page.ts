@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
-import { NavController, AlertController, LoadingController, ModalController, PopoverController } from '@ionic/angular/lazy';
+import { NavController, AlertController, LoadingController, ModalController, PopoverController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { SortConfig } from 'src/app/interfaces/options-interface';
 import { PageBase } from 'src/app/page-base';

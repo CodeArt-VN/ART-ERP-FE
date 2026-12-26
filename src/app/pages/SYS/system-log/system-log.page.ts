@@ -1,7 +1,7 @@
 import { SYS_LogService } from '../.services/sys-log.service';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
-import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular/lazy';
+import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
 
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';

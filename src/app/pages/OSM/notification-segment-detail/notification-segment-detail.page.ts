@@ -1,7 +1,7 @@
 import { Component, ChangeDetectorRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { NavController, LoadingController, AlertController } from '@ionic/angular/lazy';
+import { NavController, LoadingController, AlertController } from '@ionic/angular';
 
 import { ReportDataConfig } from 'src/app/interfaces/options-interface';
 import { PageBase } from 'src/app/page-base';

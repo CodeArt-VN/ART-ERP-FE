@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { MapMarker } from '@angular/google-maps';
-import { AlertController, LoadingController } from '@ionic/angular/lazy';
+import { AlertController, LoadingController } from '@ionic/angular';
 
 @Component({
 	selector: 'app-coordinate-picker',

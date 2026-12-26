@@ -4,7 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 
 //3th party
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { TranslateModule } from '@ngx-translate/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NgOptionHighlightDirective } from '@ng-select/ng-option-highlight';
@@ -39,7 +39,7 @@ import { ContractAiReviewModule } from './contract-ai-review/contract-ai-review.
 		FormsModule,
 		ReactiveFormsModule,
 		ScrollingModule,
-		IonicModule,
+		IonicStandaloneModule,
 		//NgxMaskDirective,  NgxMaskPipe,
 		TranslateModule,
 		NgSelectModule,
@@ -87,7 +87,7 @@ import { ContractAiReviewModule } from './contract-ai-review/contract-ai-review.
 		CommonModule,
 		FormsModule,
 		ScrollingModule,
-		IonicModule,
+		IonicStandaloneModule,
 		ReactiveFormsModule,
 		JsonViewerComponent,
 		FormatQuantityComponent,

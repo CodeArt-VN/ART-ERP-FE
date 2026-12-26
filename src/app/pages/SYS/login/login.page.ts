@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { PageBase } from 'src/app/page-base';
-import { LoadingController, NavController } from '@ionic/angular/lazy';
+import { LoadingController, NavController } from '@ionic/angular';
 import { AuthenticationService } from '../../../services/auth/authentication.service';
 import { UserProfileService } from '../../../services/auth/user-profile.service';
 import { ExternalAuthService } from '../../../services/auth/external-auth.service';

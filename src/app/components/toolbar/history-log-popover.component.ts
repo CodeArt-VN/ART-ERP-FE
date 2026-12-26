@@ -1,6 +1,6 @@
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { ModalController, PopoverController } from '@ionic/angular/lazy';
+import { ModalController, PopoverController } from '@ionic/angular';
 
 @Component({
 	selector: 'app-history-log-json-modal',

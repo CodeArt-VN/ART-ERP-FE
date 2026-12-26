@@ -1,7 +1,7 @@
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { LoadingController, ModalController } from '@ionic/angular/lazy';
+import { LoadingController, ModalController } from '@ionic/angular';
 import { MonacoEditorLoaderService } from 'src/app/services/custom/custom.service';
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { CommonModule } from '@angular/common';
 import { PipesModule } from 'src/app/pipes/pipes.module';
 import { TranslateModule } from '@ngx-translate/core';
@@ -15,7 +15,7 @@ import { NgOptionHighlightDirective } from '@ng-select/ng-option-highlight';
 	styleUrls: ['formula-expand-modal.scss'],
 	standalone: true,
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [IonicModule, CommonModule, PipesModule, TranslateModule, FormsModule, NgOptionHighlightDirective],
+	imports: [IonicStandaloneModule, CommonModule, PipesModule, TranslateModule, FormsModule, NgOptionHighlightDirective],
 })
 export class FormulaExpandModalComponent implements OnInit {
 	@Input() value: string;

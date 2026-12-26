@@ -1,8 +1,12 @@
 import { provideZoneChangeDetection } from '@angular/core';
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
+import { setAssetPath } from '@ionic/core/components';
 import { AppModule } from './app/app.module';
 import { environment } from './environments/environment';
 import { Capacitor } from '@capacitor/core';
+
+// Ionic standalone không tự resolve svg/{name}.svg; catalog nằm ở /svg (ionicons + icon picker).
+setAssetPath(new URL('.', document.baseURI).href);
 
 const isDev = !environment.production;
 let versionUrl = window.location.origin + environment.appLocation + 'version.json?t=' + new Date().getTime();

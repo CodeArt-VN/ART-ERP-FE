@@ -1,6 +1,6 @@
 export const environment = {
 	production: true,
-	appVersion: '0.22.58',
+	appVersion: '0.22.59',
 	appLocation: '/', // VirtualDirectory
 	versionLocation: 'V{{REPLACE_VERSION}}/',
 	appServers: [

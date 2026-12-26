@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { ModalController } from '@ionic/angular/lazy';
+import { ModalController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { HistoryService } from 'src/app/services/custom/history.service';
 

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
-import { IonicModule, ActionSheetController, NavController } from '@ionic/angular/lazy';
+import { IonicStandaloneModule, ActionSheetController, NavController } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
 import { PartnerProfileComponent } from './partner-profile.component';
 import {
@@ -25,7 +25,7 @@ describe('PartnerProfileComponent', () => {
 
 		TestBed.configureTestingModule({
 			declarations: [PartnerProfileComponent],
-			imports: [IonicModule.forRoot(), TranslateModule.forRoot()],
+			imports: [IonicStandaloneModule, TranslateModule.forRoot()],
 			providers: [
 				{ provide: CRM_ContactProvider, useValue: contactProvider },
 				{ provide: CRM_ActivityProvider, useValue: activityProvider },

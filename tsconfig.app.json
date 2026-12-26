@@ -3,7 +3,10 @@
 	"extends": "./tsconfig.json",
 	"compilerOptions": {
 		"outDir": "./out-tsc/app",
-		"types": []
+		"types": [],
+		"paths": {
+			"@app/ionic-standalone": ["src/app/ionic-standalone.module"]
+		}
 	},
 	"files": ["src/main.ts", "src/polyfills.ts"],
 	"include": ["src/**/*.d.ts"],

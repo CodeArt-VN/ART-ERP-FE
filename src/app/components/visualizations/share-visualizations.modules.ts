@@ -4,7 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 
 //3th party
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { TranslateModule } from '@ngx-translate/core';
 
 //Custom component
@@ -18,7 +18,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { ShareDataTableModule } from '../data-table/share-data-table.module';
 
 @NgModule({
-	imports: [CommonModule, FormsModule, ReactiveFormsModule, ScrollingModule, IonicModule, TranslateModule, ShareInputControlsModule, DragDropModule, ShareDataTableModule],
+	imports: [CommonModule, FormsModule, ReactiveFormsModule, ScrollingModule, IonicStandaloneModule, TranslateModule, ShareInputControlsModule, DragDropModule, ShareDataTableModule],
 	declarations: [FilterComponent, ReportConfigComponent, ReportChartComponent, CardMultiRowComponent, EChartComponent],
 	exports: [FilterComponent, ReportConfigComponent, ReportChartComponent, CardMultiRowComponent, EChartComponent],
 })

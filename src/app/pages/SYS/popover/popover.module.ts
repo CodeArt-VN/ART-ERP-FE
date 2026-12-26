@@ -3,7 +3,7 @@
 // import { FormsModule } from '@angular/forms';
 // import { Routes, RouterModule } from '@angular/router';
 
-// import { IonicModule } from '@ionic/angular';
+// import { IonicStandaloneModule } from '@app/ionic-standalone';
 
 // import { PopoverPage } from './popover.page';
 
@@ -18,7 +18,7 @@
 //   imports: [
 //     CommonModule,
 //     FormsModule,
-//     IonicModule,
+//     IonicStandaloneModule,
 //     RouterModule.forChild(routes)
 //   ],
 //   declarations: [PopoverPage]

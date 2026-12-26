@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 
 import { FilterComponent } from './filter.component';
 
@@ -11,7 +11,7 @@ describe('FilterComponent', () => {
 	beforeEach(waitForAsync(() => {
 		TestBed.configureTestingModule({
 			declarations: [FilterComponent],
-			imports: [IonicModule.forRoot(), ReactiveFormsModule],
+			imports: [IonicStandaloneModule, ReactiveFormsModule],
 		}).compileComponents();
 
 		fixture = TestBed.createComponent(FilterComponent);

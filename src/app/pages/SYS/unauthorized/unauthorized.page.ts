@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { NavController } from '@ionic/angular/lazy';
+import { NavController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { AuthenticationService } from 'src/app/services/auth/authentication.service';
 import { UserProfileService } from 'src/app/services/auth/user-profile.service';

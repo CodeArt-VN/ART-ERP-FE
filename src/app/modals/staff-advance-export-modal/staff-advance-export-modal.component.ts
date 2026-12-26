@@ -1,7 +1,7 @@
 import { HRM_StaffService } from 'src/app/pages/HRM/.services/hrm-staff.service';
 import { BI_SchemaService } from 'src/app/pages/BI/.services/bi-schema.service';
 import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { ModalController } from '@ionic/angular/lazy';
+import { ModalController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { HRM_UDFProvider } from 'src/app/services/static/services.service';
 import { environment } from 'src/environments/environment';

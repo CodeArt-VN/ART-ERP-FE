@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { PopoverController } from '@ionic/angular/lazy';
+import { PopoverController } from '@ionic/angular';
 import { PartnerProfilePopoverComponent } from './partner-profile-popover.component';
 import { PartnerProfileExtraAction } from './partner-profile.util';
 

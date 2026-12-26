@@ -48,7 +48,7 @@
 					<ion-card-content>
 						<ion-item lines="none">
 							<ion-avatar slot="start">
-								<ion-img #img [src]="card.imageUrl || 'assets/avartar-empty.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+								<img #img [src]="card.imageUrl || './assets/avartar-empty.jpg'" (error)="$any($event.target).src = './assets/avartar-empty.jpg'" />
 							</ion-avatar>
 							<ion-label>
 								<h2>{{ card.title | translate }}</h2>
@@ -65,7 +65,7 @@
 								<ion-col size="6" class="qr-col">
 									@if (card.qrUrl) {
 									<ion-thumbnail class="qr-thumb">
-										<ion-img [src]="card.qrUrl"></ion-img>
+										<img [src]="card.qrUrl" />
 									</ion-thumbnail>
 									}
 								</ion-col>
@@ -89,7 +89,7 @@
 							<ion-icon [name]="card.icon" slot="start"></ion-icon>
 							} @if (card.imageUrl) {
 							<ion-avatar slot="start">
-								<ion-img #img [src]="card.imageUrl" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+								<img #img [src]="card.imageUrl" (error)="$any($event.target).src = './assets/avartar-empty.jpg'" />
 							</ion-avatar>
 							}
 							<ion-label>

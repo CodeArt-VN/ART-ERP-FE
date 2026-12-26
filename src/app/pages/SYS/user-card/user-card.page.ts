@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonicModule, ModalController, NavController } from '@ionic/angular/lazy';
+import { ModalController, NavController, IonTabs, IonTab, IonTabBar, IonTabButton, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent, IonImg, IonAvatar, IonLabel, IonCard, IonCardContent, IonItem, IonGrid, IonRow, IonCol, IonThumbnail } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
 import QRCode from 'qrcode';
 import { PageBase } from 'src/app/page-base';
@@ -18,7 +18,16 @@ type CardFilterMode = 'all' | 'profile' | 'other';
 	styleUrls: ['user-card.page.scss'],
 	standalone: true,
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [FormsModule, IonicModule, TranslateModule, ShareModule],
+	imports: [
+		FormsModule,
+		TranslateModule,
+		ShareModule,
+		IonTabs, IonTab, IonTabBar, IonTabButton,
+		IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon,
+		IonContent, IonImg, IonAvatar, IonLabel,
+		IonCard, IonCardContent, IonItem,
+		IonGrid, IonRow, IonCol, IonThumbnail,
+	],
 })
 export class UserCardPage extends PageBase {
 	filterMode: CardFilterMode = 'all';

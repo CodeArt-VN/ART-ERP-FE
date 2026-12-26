@@ -1,8 +1,8 @@
 import { Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router, NavigationEnd } from '@angular/router';
-import { ToastController } from '@ionic/angular/lazy';
-import { MenuController, ModalController, NavController, PopoverController, IonRouterOutlet } from '@ionic/angular/lazy';
+import { ToastController } from '@ionic/angular';
+import { MenuController, ModalController, NavController, PopoverController, IonRouterOutlet } from '@ionic/angular';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar } from '@capacitor/status-bar';
 import { ActionPerformed, PushNotifications, Token } from '@capacitor/push-notifications';
@@ -23,6 +23,20 @@ import { UserCardPage } from './pages/SYS/user-card/user-card.page';
 import { recalculateIonContentDimensions, setOverlayMenuEnabled } from './services/core/menu-overlay.util';
 
 register();
+
+import { addIcons } from 'ionicons';
+import { home, wifi, logIn } from 'ionicons/icons';
+
+const flagVnUrl = '/assets/icon/flag-vn.svg';
+const flagUsUrl = '/assets/icon/flag-us.svg';
+
+addIcons({
+	'flag-vn': flagVnUrl,
+	'flag-us': flagUsUrl,
+	home,
+	wifi,
+	'log-in': logIn,
+});
 
 export interface ComponentUI {
 	// App state
