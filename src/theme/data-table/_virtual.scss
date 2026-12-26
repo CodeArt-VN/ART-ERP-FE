@@ -1,0 +1,61 @@
+// Data-table-specific virtual scroll layout (generic viewport CSS: theme/virtual-scroll.scss)
+app-data-table.virtual-scroll {
+	// Header outside viewport must share the same 100% track as virtual body rows
+	> .row.header,
+	> form > .row.header {
+		width: 100%;
+		min-width: 100%;
+		max-width: 100%;
+		box-sizing: border-box;
+	}
+
+	datatable-body {
+		display: block;
+		width: 100%;
+	}
+
+	// Keep header + body on the same horizontal flex track
+	.vs-content {
+		left: 0;
+		right: 0;
+		width: 100% !important;
+		max-width: 100%;
+		min-width: 0;
+		box-sizing: border-box;
+	}
+
+	.datatable-virtual-item {
+		display: block;
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 100%;
+		min-width: 0;
+		height: auto;
+		overflow: visible;
+
+		datatable-body-row.row,
+		> .row {
+			display: flex;
+			width: 100%;
+			max-width: 100%;
+			min-width: 0;
+			height: auto;
+			box-sizing: border-box;
+			margin: 0;
+		}
+	}
+}
+
+app-data-table.virtual-scroll-container {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+
+	datatable-body {
+		flex: 1 1 auto;
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+	}
+}

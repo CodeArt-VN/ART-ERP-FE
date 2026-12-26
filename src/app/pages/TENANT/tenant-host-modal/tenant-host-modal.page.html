@@ -1,0 +1,54 @@
+<ion-header [translucent]="true" collapse="fade">
+	<ion-toolbar>
+		<ion-title>{{ item?.Id ? item.HostName : ('Add domain' | translate) }}</ion-title>
+		<ion-buttons slot="primary">
+			<ion-button title="{{ 'Close' | translate }}" color="secondary" (click)="closeModal()">
+				<ion-icon slot="icon-only" name="close"></ion-icon>
+			</ion-button>
+		</ion-buttons>
+	</ion-toolbar>
+</ion-header>
+<ion-content [fullscreen]="true" appScrollbarTheme>
+	<form [formGroup]="formGroup">
+		<div class="edit-box">
+			<ion-grid fixed>
+				<ion-row>
+					<ion-col size="12">
+						<app-form-control [field]="{ id: 'HostName', label: 'Domain', type: 'text', form: formGroup }"></app-form-control>
+						@if (!item?.Id) {
+						<app-form-control [field]="{ id: 'IsPrimary', label: 'Primary domain', type: 'checkbox', form: formGroup }"></app-form-control>
+						}
+					</ion-col>
+				</ion-row>
+			</ion-grid>
+		</div>
+	</form>
+	@if (pending) {
+	<div class="edit-box">
+		<ion-grid fixed>
+			<ion-row>
+				<ion-col size="12">
+					<ion-note>{{ 'Add this TXT record, then verify the domain' | translate }}</ion-note>
+					<p>{{ 'TXT name' | translate }}: {{ item.HostName }}</p>
+					<p>
+						{{ 'TXT value' | translate }}: {{ verifyValue }}
+						<ion-button fill="outline" size="small" (click)="copyVerifyValue()">{{ 'Copy' | translate }}</ion-button>
+					</p>
+				</ion-col>
+			</ion-row>
+		</ion-grid>
+	</div>
+	}
+</ion-content>
+<ion-footer [translucent]="true" collapse="fade">
+	<ion-toolbar>
+		<div slot="end">
+			<ion-button fill="outline" color="warning" (click)="closeModal()">{{ 'Cancel' | translate }}</ion-button>
+			@if (!item?.Id) {
+			<ion-button [strong]="true" (click)="saveHost()" [disabled]="!formGroup.dirty">{{ 'Save' | translate }}</ion-button>
+			} @else if (pending) {
+			<ion-button [strong]="true" (click)="verifyHost()">{{ 'Verify' | translate }}</ion-button>
+			}
+		</div>
+	</ion-toolbar>
+</ion-footer>

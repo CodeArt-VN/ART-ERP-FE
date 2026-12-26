@@ -8,7 +8,7 @@
 		<div class="one-col profile-hero">
 			<div class="ion-text-center">
 				<ion-avatar class="avatar" slot="start">
-					<ion-img #img [src]="env.user.Avatar || 'assets/avartar-empty.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+					<img #img [src]="env.user.Avatar || './assets/avartar-empty.jpg'" (error)="$any($event.target).src = './assets/avartar-empty.jpg'" />
 				</ion-avatar>
 				<div class="full-name">{{ env.user.FullName }}</div>
 				<div class="user-name">{{ env.user.UserName || env.user.Email }}</div>
@@ -59,6 +59,7 @@
 
 					<!-- Change password -->
 					<form [formGroup]="ui.changePasswordForm">
+						<input type="text" id="username" autocomplete="username" style="display:none" />
 						<ion-row class="hr-group">
 							<ion-col size="12" size-sm="12" size-md="4" size-xl="4">
 								<ion-list lines="none">
@@ -92,7 +93,7 @@
 										<span ion-text color="danger">(*)</span>
 										}
 									</label>
-									<input class="c-input" id="oldPassword" formControlName="oldPassword" [type]="ui.passwordViewType" />
+									<input class="c-input" id="oldPassword" formControlName="oldPassword" [type]="ui.passwordViewType" autocomplete="current-password" />
 								</div>
 								<div class="c-control">
 									<label class="c-label" for="newPassword"
@@ -101,7 +102,7 @@
 										<span ion-text color="danger">(*)</span>
 										}
 									</label>
-									<input class="c-input" id="newPassword" formControlName="newPassword" [type]="ui.passwordViewType" />
+									<input class="c-input" id="newPassword" formControlName="newPassword" [type]="ui.passwordViewType" autocomplete="new-password" />
 								</div>
 								<div class="c-control">
 									<label class="c-label" for="confirmPassword"
@@ -110,7 +111,7 @@
 										<span ion-text color="danger">(*)</span>
 										}
 									</label>
-									<input class="c-input" id="confirmPassword" formControlName="confirmPassword" [type]="ui.passwordViewType" />
+									<input class="c-input" id="confirmPassword" formControlName="confirmPassword" [type]="ui.passwordViewType" autocomplete="new-password" />
 								</div>
 
 								<div class="c-control">

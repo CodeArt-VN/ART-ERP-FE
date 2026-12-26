@@ -1,5 +1,5 @@
 import { Component, HostBinding, Input, ChangeDetectionStrategy } from '@angular/core';
-import { PopoverController } from '@ionic/angular/lazy';
+import { PopoverController } from '@ionic/angular';
 import { PartnerProfileExtraAction } from './partner-profile.util';
 
 @Component({

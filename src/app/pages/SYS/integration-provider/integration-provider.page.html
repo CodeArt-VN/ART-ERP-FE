@@ -27,7 +27,7 @@
 			<datatable-column class="col-id" name="#" property="Id"></datatable-column>
 			<datatable-column class="col-icon large" name="" property="Icon">
 				<ng-template let-i="row" datatable-cell-template>
-					<ion-img slot="start" #img [src]="i.Icon" [routerLink]="['/'+pageConfig.pageName+'/'+i.Id]"></ion-img>
+					<img slot="start" #img [src]="i.Icon" [routerLink]="['/'+pageConfig.pageName+'/'+i.Id]" />
 				</ng-template>
 			</datatable-column>
 			<datatable-column class="col-name" name="Name" property="Name">

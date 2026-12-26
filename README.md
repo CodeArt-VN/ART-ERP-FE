@@ -6,12 +6,12 @@ Keep NgModules (`standalone: false`). Do not convert pages to standalone, signal
 
 | Agent config | What it covers |
 | --- | --- |
-| [`.cursor/rules/fe-ngmodule.mdc`](../.cursor/rules/fe-ngmodule.mdc) | Constraints while editing FE files |
-| [`.cursor/rules/run-local.mdc`](../.cursor/rules/run-local.mdc) | How to start the app (port 8100, `ionic serve`) |
-| [`.cursor/skills/new-fe-crud-page/`](../.cursor/skills/new-fe-crud-page/) | New list/detail page |
-| [`.cursor/skills/i18n-keys/`](../.cursor/skills/i18n-keys/) | Translate keys |
+| [`.cursor/rules/fe.mdc`](../.cursor/rules/fe.mdc) | Constraints while editing FE files |
+| [`.cursor/skills/ide/ide-local/`](../.cursor/skills/ide/ide-local/) | How to start the app (`ionic serve`) |
+| [`.cursor/skills/codebase/fe/new-fe-crud-page/`](../.cursor/skills/codebase/fe/new-fe-crud-page/) | New list/detail page |
+| [`.cursor/skills/codebase/fe/i18n-keys/`](../.cursor/skills/codebase/fe/i18n-keys/) | Translate keys |
 
-Start the app from the workspace [README](../README.md). Do not use `npm start` or `ng serve`.
+Start the app with skill `ide-local`. Do not use `npm start` or `ng serve`.
 
 ## Stack
 

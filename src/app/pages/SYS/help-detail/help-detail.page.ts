@@ -1,5 +1,5 @@
 import { Component, ChangeDetectorRef, Input, Output, EventEmitter, ViewChildren, ElementRef, QueryList, ChangeDetectionStrategy } from '@angular/core';
-import { NavController, LoadingController, AlertController } from '@ionic/angular/lazy';
+import { NavController, LoadingController, AlertController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -166,9 +166,8 @@ export class HelpDetailComponent extends PageBase {
 							[{ align: [] }],
 							['image', 'code-block'],
 
-							['clean'], // remove formatting button
-							['fullscreen'],
-							['showhtml'],
+						['clean'], // remove formatting button
+						['showhtml'],
 						],
 						handlers: {
 							image: this.imageHandler.bind(this),

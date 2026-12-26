@@ -1,0 +1,114 @@
+<ion-header [translucent]="true">
+	<app-toolbar [page]="this"></app-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" appScrollbarTheme>
+	<app-page-title
+		class="ion-padding safe-max-width"
+		[icon]="pageConfig.pageIcon"
+		[color]="pageConfig.pageColor"
+		[pageName]="pageConfig.pageName"
+		[title]="formGroup?.value?.Name || pageConfig.pageTitle"
+		[remark]="formGroup?.value?.Remark || pageConfig.pageRemark"
+	></app-page-title>
+	<app-page-message [itemsLength]="item ? 1 : 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
+
+	@if (item && pageConfig.showSpinner == false) {
+	<div class="safe-max-width main-view">
+		@if (!item.Id) {
+		<ion-note class="ion-padding">{{ 'Save the service plan first, then set modules and limits' | translate }}</ion-note>
+		}
+		<div class="row-full shadow full-screen">
+			<ion-toolbar color="primary">
+				<ion-segment scrollable="true" (ionChange)="segmentChanged($event)" [value]="segmentView">
+					<ion-segment-button value="s3">
+						<ion-label>{{ 'General information' | translate }}</ion-label>
+					</ion-segment-button>
+					<ion-segment-button value="s1" [disabled]="!item.Id">
+						<ion-label>
+							{{ 'Modules' | translate }}
+							<ion-badge color="warning" style="vertical-align: top">{{ item.Modules?.length || 0 }}</ion-badge>
+						</ion-label>
+					</ion-segment-button>
+					<ion-segment-button value="s2" [disabled]="!item.Id">
+						<ion-label>{{ 'Limits' | translate }}</ion-label>
+					</ion-segment-button>
+				</ion-segment>
+			</ion-toolbar>
+
+			@if (segmentView == 's3') {
+			<div>
+				<ion-grid fixed>
+					<form [formGroup]="formGroup">
+						<ion-row class="hr-group">
+							<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
+								<ion-list-header class="ion-no-padding">
+									<ion-label color="primary">{{ 'General information' | translate }}</ion-label>
+								</ion-list-header>
+							</ion-col>
+							<ion-col size="12" size-sm size-xl="4">
+								<app-form-control [field]="{ id: 'Code', label: 'Code', type: 'text', form: formGroup }" (change)="saveChange()"></app-form-control>
+								<app-form-control [field]="{ id: 'Name', label: 'Name', type: 'text', form: formGroup }" (change)="saveChange()"></app-form-control>
+								<app-form-control [field]="{ id: 'Price', label: 'Price', type: 'number', form: formGroup }" (change)="saveChange()"></app-form-control>
+								<app-form-control [field]="{ id: 'Currency', label: 'Currency', type: 'text', form: formGroup }" (change)="saveChange()"></app-form-control>
+							</ion-col>
+							<ion-col size="12" size-sm size-xl="4">
+								<app-form-control [field]="{ id: 'MaxUsers', label: 'Max users', type: 'number', form: formGroup }" (change)="saveChange()"></app-form-control>
+								<app-form-control [field]="{ id: 'TrialDays', label: 'Trial days', type: 'number', form: formGroup }" (change)="saveChange()"></app-form-control>
+								<app-form-control [field]="{ id: 'IsActive', label: 'Active', type: 'checkbox', form: formGroup }" (change)="saveChange()"></app-form-control>
+								<app-form-control [field]="{ id: 'Remark', label: 'Remark', type: 'textarea', form: formGroup }" (change)="saveChange()"></app-form-control>
+							</ion-col>
+						</ion-row>
+						@if (item.Id) {
+						<ion-row class="hr-group">
+							<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
+								<ion-list-header class="ion-no-padding">
+									<ion-label color="primary">{{ 'Other information' | translate }}</ion-label>
+								</ion-list-header>
+							</ion-col>
+							<ion-col size="12" size-sm size-xl="4">
+								<app-form-control [field]="{ id: 'CreatedDate', type: 'span-datetime', label: 'Created date', form: formGroup }"></app-form-control>
+							</ion-col>
+							<ion-col size="12" size-sm size-xl="4">
+								<app-form-control [field]="{ id: 'ModifiedDate', type: 'span-datetime', label: 'Last modified date', form: formGroup }"></app-form-control>
+							</ion-col>
+						</ion-row>
+						}
+					</form>
+				</ion-grid>
+			</div>
+			}
+
+			@if (segmentView == 's1' && item.Id) {
+			<div class="ion-padding">
+				<app-data-table class="responsive" [rows]="item.Modules || []" [trackBy]="'Id'" [showSpinner]="false" [showFilter]="false">
+					<datatable-column class="col-code" name="Code" property="Code"></datatable-column>
+					<datatable-column class="col-name" name="Name" property="Name"></datatable-column>
+					<datatable-column class="col-status" name="Enabled" property="IsEnabled">
+						<ng-template let-i="row" datatable-cell-template>
+							<ion-chip outline [color]="i.IsEnabled ? 'success' : 'medium'" class="clickable" (click)="toggleModule(i)">
+								<ion-label>{{ (i.IsEnabled ? 'Enabled' : 'Disabled') | translate }}</ion-label>
+							</ion-chip>
+						</ng-template>
+					</datatable-column>
+				</app-data-table>
+			</div>
+			}
+
+			@if (segmentView == 's2' && item.Id) {
+			<div class="ion-padding">
+				<form [formGroup]="limitForm">
+					@for (row of limitRows; track row.LimitKey) {
+					<app-form-control [field]="{ id: row.LimitKey, label: row.LimitKey, type: 'number', form: limitForm }"></app-form-control>
+					}
+				</form>
+				<ion-note>{{ 'Leave a limit empty for unlimited' | translate }}</ion-note>
+				<div class="ion-padding-top">
+					<ion-button (click)="saveLimits()">{{ 'Save' | translate }}</ion-button>
+				</div>
+			</div>
+			}
+		</div>
+	</div>
+	}
+</ion-content>

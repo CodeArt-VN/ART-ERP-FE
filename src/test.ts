@@ -13,7 +13,7 @@ import {
 	NavParams,
 	PopoverController,
 	ToastController,
-} from '@ionic/angular/lazy';
+} from '@ionic/angular';
 import { Storage } from '@ionic/storage-angular';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { of, Subject } from 'rxjs';

@@ -17,7 +17,7 @@
 			<ion-card-content>
 				<ion-item class="card-header">
 					<ion-avatar slot="start">
-						<ion-img #img [src]="card.avatarUrl || 'assets/avartar-empty.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+						<img #img [src]="card.avatarUrl || './assets/avartar-empty.jpg'" (error)="$any($event.target).src = './assets/avartar-empty.jpg'" />
 					</ion-avatar>
 					<ion-label>
 						<h2>{{ card.title | translate }}</h2>
@@ -25,7 +25,7 @@
 				</ion-item>
 				<div class="qr-center">
 					@if (displayQrUrl) {
-					<ion-img [src]="displayQrUrl" [alt]="card.title" class="qr-img"></ion-img>
+					<img [src]="displayQrUrl" [alt]="card.title" class="qr-img" />
 					} @if (isMemberCardType(card.type) && countdownSeconds > 0) {
 					<div class="countdown-badge">{{ countdownSeconds }}s</div>
 					}
@@ -46,14 +46,14 @@
 					<ion-icon [name]="card.icon" slot="start"></ion-icon>
 					} @if (card.imageUrl && !card.icon) {
 					<ion-thumbnail slot="start">
-						<ion-img #img [src]="card.imageUrl" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+						<img #img [src]="card.imageUrl" (error)="$any($event.target).src = './assets/avartar-empty.jpg'" />
 					</ion-thumbnail>
 					}
 					<ion-label>{{ card.type | translate }}</ion-label>
 				</ion-item>
 				<div class="qr-center">
 					@if (displayQrUrl) {
-					<ion-img [src]="displayQrUrl" [alt]="card.title" class="qr-img"></ion-img>
+					<img [src]="displayQrUrl" [alt]="card.title" class="qr-img" />
 					}
 				</div>
 				<div class="card-footer">

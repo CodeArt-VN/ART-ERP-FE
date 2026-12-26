@@ -43,7 +43,7 @@ import { lib } from 'src/app/services/static/global-functions';
 							<ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
 								@for (i of items; track i.Id ?? i.Code ?? $index) {
 									<ion-chip>
-										<ion-avatar><ion-img #img [src]="field.imgPath + i.Code + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img></ion-avatar>
+										<ion-avatar><img #img [src]="field.imgPath + i.Code + '.jpg'" (error)="$any($event.target).src = 'assets/avartar-empty.jpg'" loading="lazy" /></ion-avatar>
 										<ion-label>{{ i.FullName }}</ion-label>
 										<ion-icon (click)="clear(i)" name="close-circle"></ion-icon>
 									</ion-chip>
@@ -52,7 +52,7 @@ import { lib } from 'src/app/services/static/global-functions';
 							<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
 								@if (i) {
 									<div>
-										<ion-avatar><ion-img #img [src]="field.imgPath + i.Code + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img></ion-avatar>
+										<ion-avatar><img #img [src]="field.imgPath + i.Code + '.jpg'" (error)="$any($event.target).src = 'assets/avartar-empty.jpg'" loading="lazy" /></ion-avatar>
 										<span [ngOptionHighlight]="search">{{ i.FullName }}</span><br />
 										<small
 											>#<b

@@ -34,6 +34,7 @@ export class DataTableColumnDirective implements OnChanges {
 		| 'ng-select-status'
 		| 'ng-select-bp'
 		| 'ng-select-item'
+		| 'ng-select-branch'
 		| 'textarea'
 		| 'branch-breadcrumbs'
 		| 'span-number'

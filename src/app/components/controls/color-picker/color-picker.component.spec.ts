@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 
 import { ColorPickerComponent } from './color-picker.component';
 
@@ -10,7 +10,7 @@ describe('ColorPickerComponent', () => {
 	beforeEach(waitForAsync(() => {
 		TestBed.configureTestingModule({
 			declarations: [ColorPickerComponent],
-			imports: [IonicModule.forRoot()],
+			imports: [IonicStandaloneModule],
 		}).compileComponents();
 
 		fixture = TestBed.createComponent(ColorPickerComponent);

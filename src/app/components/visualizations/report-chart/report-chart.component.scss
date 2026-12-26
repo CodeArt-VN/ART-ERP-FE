@@ -44,7 +44,7 @@
 	border-radius: 6px;
 
 	&.box-shadow {
-		/* Prefer class .glass from theme/common.scss; kept for legacy class name. */
+		/* Prefer class .glass from theme/common/_utilities.scss; kept for legacy class name. */
 		background: var(--glass-bg);
 		border: 1px solid var(--glass-border);
 		box-shadow: var(--glass-shadow);
@@ -348,7 +348,7 @@
 		vertical-align: middle;
 	}
 
-	/* Dashboard widget chrome — glass from theme/common.scss (.glass); accent below. */
+	/* Dashboard widget chrome — glass from theme/common/_utilities.scss (.glass); accent below. */
 	&.dashboard {
 		border-radius: 8px;
 		overflow: hidden;
@@ -741,7 +741,7 @@
 }
 
 @mixin dashboard-light-widget-bg {
-	/* Wallet: light → full accent (glass tokens live in theme/common.scss) */
+	/* Wallet: light → full accent (glass tokens live in theme/common/_utilities.scss) */
 	--widget-accent-bg: linear-gradient(
 		90deg,
 		rgba(var(--ion-color-light-rgb, 244, 245, 248), 1) -100%,

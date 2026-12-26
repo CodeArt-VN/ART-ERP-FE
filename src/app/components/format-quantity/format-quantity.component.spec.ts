@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 
 import { FormatQuantityComponent } from './format-quantity.component';
 
@@ -10,7 +10,7 @@ describe('FormatQuantityComponent', () => {
 	beforeEach(waitForAsync(() => {
 		TestBed.configureTestingModule({
 			declarations: [FormatQuantityComponent],
-			imports: [IonicModule.forRoot()],
+			imports: [IonicStandaloneModule],
 		}).compileComponents();
 
 		fixture = TestBed.createComponent(FormatQuantityComponent);

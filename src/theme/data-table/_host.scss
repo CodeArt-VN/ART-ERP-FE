@@ -1,0 +1,233 @@
+.table-contain {
+	overflow: hidden;
+	overflow-x: auto !important;
+	margin: auto;
+
+	.table {
+		.row {
+			min-width: 100%;
+
+			.cell {
+				padding: calc(10 / 16 * 0.2rem);
+			}
+		}
+		
+	}
+}
+
+.header-table {
+	.feature {
+		top: -35px;
+		z-index: 20;
+	}
+}
+
+.showScrollbar {
+	.table {
+		header,
+		.filter {
+			padding-right: 6px;
+		}
+	}
+}
+
+app-data-table,
+.table {
+	display: block;
+	background: var(--table-row-background);
+	width: 100%;
+	min-width: min-content;
+	margin: 0 auto;
+
+	> header.bold,
+	> form,
+	.sticky-header {
+		position: sticky !important;
+		top: 0;
+		padding: 0;
+		z-index: 10;
+		background: transparent;
+	}
+
+	header,
+	.row.header {
+		display: flex;
+		//font-size: calc(10/16 * 1.2rem);
+		width: max-content;
+		min-width: 100%;
+		min-height: 35px;
+		//border-bottom: solid 2px rgba(var(--ion-color-primary-rgb, 0, 0, 0), .9);
+		border-bottom: solid 1px var(--menu-right-border-color);
+		background: transparent;
+
+		&.filter {
+			margin-top: -1px;
+			border-top: solid 1px var(--menu-right-border-color);
+
+			.c-input {
+				// appearance: none;
+				// -moz-appearance: none;
+				// -webkit-appearance: none;
+
+				//max-width: 250px;
+				padding-right: calc(10 / 16 * 1.6rem);
+				background-position-x: calc(100% - 8px);
+				font-size: calc(10 / 16 * 1.2rem);
+
+				&.active,
+				&:focus,
+				&:hover {
+					border: 1px solid var(--ion-color-primary) !important;
+				}
+
+				/* Chrome, Safari, Edge, Opera */
+				&::-webkit-outer-spin-button,
+				&::-webkit-inner-spin-button {
+					appearance: none;
+					-webkit-appearance: none;
+					margin: 0;
+				}
+
+				/* Firefox */
+				&[type='number'] {
+					appearance: textfield;
+					-moz-appearance: textfield;
+				}
+
+				&.c-dropdown {
+					appearance: none;
+					-webkit-appearance: none;
+					-moz-appearance: none;
+					text-indent: 1px;
+					text-overflow: '';
+				}
+				&.btns {
+					display: flex;
+					padding-top: 0;
+					padding-bottom: 0;
+
+					ion-button {
+						white-space: nowrap;
+						min-height: 1rem;
+						--padding-top: 0;
+						--padding-bottom: 0;
+					}
+				}
+
+				// width: calc(100% - 20px);
+				// margin-right: 20px;
+			}
+
+			.min-btn {
+				margin-left: -16px;
+			}
+
+			.cell-btn {
+				.min-btn {
+					margin-left: 0px;
+				}
+			}
+
+			.ng-arrow-wrapper {
+				display: none;
+			}
+		}
+
+		// Glass via ::before. Do NOT set position:relative on .col-sticky — it would override position:sticky.
+		datatable-header-cell,
+		.cell {
+			isolation: isolate;
+			color: var(--ion-color-dark);
+			white-space: normal;
+			background: transparent !important;
+			background-image: none !important;
+
+			&::before {
+				content: '';
+				position: absolute;
+				inset: 0;
+				z-index: -1;
+				pointer-events: none;
+				background: rgba(var(--table-header-background-rgb, 248, 249, 251), 0.55);
+				-webkit-backdrop-filter: saturate(180%) blur(20px);
+				backdrop-filter: saturate(180%) blur(20px);
+			}
+
+			&.selected::before {
+				background: rgba(var(--ion-color-primary-rgb, 0, 0, 0), 0.3);
+			}
+		}
+
+		datatable-header-cell:not(.col-sticky),
+		.cell:not(.col-sticky) {
+			position: relative; // containing block for ::before only on non-sticky header cells
+		}
+
+		datatable-header-cell.col-sticky,
+		.cell.col-sticky {
+			// keep position:sticky from .col-sticky
+			z-index: 3;
+
+			&::before {
+				background: rgba(var(--table-row-background-rgb, 255, 255, 255), 0.55);
+			}
+		}
+	}
+
+	.table-body {
+		background: var(--table-row-background);
+	}
+
+	.row {
+		display: flex;
+		padding: 0;
+		margin: 0;
+		line-height: calc(10 / 16 * 1.8rem);
+		border-bottom: solid 1px var(--menu-right-border-color);
+		position: relative;
+
+		&:not(.header):hover {
+			background-color: var(--table-row-hover-background);
+			.col-sticky::before {
+				background: rgba(var(--table-row-background-rgb, 255, 255, 255), 0.72);
+			}
+		}
+
+		&:not(.header).selected {
+			background-color: var(--table-row-selected-background);
+
+			.col-sticky::before {
+				background: rgba(var(--table-row-background-rgb, 255, 255, 255), 0.65);
+				box-shadow: inset 0 0 0 999px var(--table-row-selected-background);
+			}
+		}
+		&.divider{
+			font-weight: bold;
+		}
+
+		// &.odd {
+		//     background-color: #fff;
+		// }
+
+		hr {
+			display: none;
+		}
+
+		.break {
+			flex-basis: 100%;
+			height: 0;
+		}
+	}
+
+	footer,
+	.footer {
+		//border-top: solid 2px rgba(var(--ion-color-primary-rgb, 0, 0, 0), .9);
+		border-bottom: solid 1px var(--menu-right-border-color);
+		background: var(--table-header-background);
+		min-height: 20px;
+	}
+
+	.cell p {
+		margin: 8px 0;
+	}
+}

@@ -1,0 +1,106 @@
+@if (showChrome) {
+<ion-header [translucent]="true" collapse="fade">
+	<ion-toolbar>
+		<ion-title>{{ title | translate }}</ion-title>
+		<ion-buttons slot="primary">
+			<ion-button title="{{ 'Close' | translate }}" color="secondary" (click)="close()">
+				<ion-icon slot="icon-only" name="close"></ion-icon>
+			</ion-button>
+		</ion-buttons>
+	</ion-toolbar>
+</ion-header>
+<ion-content [fullscreen]="true" appScrollbarTheme>
+	<ng-container *ngTemplateOutlet="editorBody"></ng-container>
+	<ng-container *ngTemplateOutlet="editorActions"></ng-container>
+</ion-content>
+<ion-footer [translucent]="true" collapse="fade">
+	<ion-toolbar>
+		<div slot="end">
+			<ion-button fill="outline" color="warning" (click)="close()">{{ 'Close' | translate }}</ion-button>
+			<ion-button [strong]="true" (click)="save()">{{ 'Save' | translate }}</ion-button>
+		</div>
+	</ion-toolbar>
+</ion-footer>
+} @else {
+<div class="contract-editor-embed">
+	<ng-container *ngTemplateOutlet="editorBody"></ng-container>
+	<ng-container *ngTemplateOutlet="editorActions"></ng-container>
+</div>
+}
+
+<ng-template #editorBody>
+	<div [id]="hostId" style="position: absolute; z-index: 30005"></div>
+	<div class="contract-editor-toolbar-source" hidden>
+		<button type="button" class="ql-contract-insert" (click)="togglePicker()">
+			<ion-icon name="add-circle-outline"></ion-icon>
+			<span>{{ 'Insert' | translate }}</span>
+		</button>
+		@if (showImport) {
+		<button type="button" class="ql-contract-import" (click)="openWordFile()">
+			<ion-icon name="document-text"></ion-icon>
+			<span>{{ 'Import' | translate }}</span>
+		</button>
+		}
+	</div>
+
+	@if (pickerOpen) {
+	<div class="contract-editor-picker">
+		<form [formGroup]="insertForm">
+			<app-form-control
+				[field]="{
+					id: 'VariableSearch',
+					label: 'Search variables',
+					type: 'text',
+					form: insertForm,
+					placeholder: 'Search variables'
+				}"
+			></app-form-control>
+		</form>
+		@for (group of pickerGroups; track group.name) {
+		<div class="contract-editor-group">
+			<div class="contract-editor-group-name">{{ group.name }}</div>
+			@for (item of group.items; track item.code) {
+			<button type="button" class="contract-editor-option" (click)="pickVariable(item)">
+				@if (item.icon) {
+				<ion-icon [name]="item.icon" [color]="item.color || 'medium'"></ion-icon>
+				}
+				<span class="contract-editor-option-main">
+					<strong>{{ item.name }}@if (item.required) { * }</strong>
+					<small>[{{ item.code }}] · {{ 'Sort' | translate }} {{ item.order }}@if (item.group) { · {{ item.group }} }</small>
+					@if (item.description) {
+					<small>{{ item.description }}</small>
+					}
+				</span>
+				<span class="contract-editor-swatch" [style.background]="'var(--ion-color-' + (item.color || 'medium') + ')'"></span>
+			</button>
+			}
+		</div>
+		}
+		@if (!pickerGroups.length) {
+		<p class="contract-editor-empty">{{ 'No content' | translate }}</p>
+		}
+	</div>
+	}
+
+	<form [formGroup]="formGroup" class="contract-editor-body">
+		<app-input-control
+			[field]="{
+				form: formGroup,
+				type: 'editor',
+				id: 'Content',
+				label: '',
+				placeholder: editorPlaceholder
+			}"
+			(change)="onEditorChange($event)"
+		></app-input-control>
+	</form>
+</ng-template>
+
+<ng-template #editorActions>
+	<div class="contract-editor-actions">
+		<ng-content></ng-content>
+		@if (showImport) {
+		<input #wordFile type="file" hidden accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" (change)="onWordFile($event)" />
+		}
+	</div>
+</ng-template>

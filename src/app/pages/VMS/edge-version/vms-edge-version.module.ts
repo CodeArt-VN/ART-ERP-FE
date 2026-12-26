@@ -1,14 +1,14 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { RouterModule } from '@angular/router';
 import { ShareModule } from 'src/app/share.module';
 import { VmsEdgeVersionPage } from './vms-edge-version.page';
 
 @NgModule({
 	imports: [
-		IonicModule,
+		IonicStandaloneModule,
 		CommonModule,
 		FormsModule,
 		ReactiveFormsModule,

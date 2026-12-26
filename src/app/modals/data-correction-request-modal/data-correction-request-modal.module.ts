@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Routes, RouterModule } from '@angular/router';
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { ShareModule } from 'src/app/share.module';
@@ -20,7 +20,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [CommonModule, FormsModule, IonicModule, ReactiveFormsModule, PipesModule,TranslateModule,MapCompsModule,
+  imports: [CommonModule, FormsModule, IonicStandaloneModule, ReactiveFormsModule, PipesModule,TranslateModule,MapCompsModule,
     BusinessPartnerComponentsModule, ShareInputControlsModule ,RouterModule.forChild(routes)],
   declarations: [DataCorrectionRequestModalPage],
 })

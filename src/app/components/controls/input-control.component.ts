@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { FormGroup } from '@angular/forms';
-import { ModalController } from '@ionic/angular/lazy';
+import { ModalController } from '@ionic/angular';
 
 import { InputControlField } from './controls.interface';
 import { environment } from 'src/environments/environment';

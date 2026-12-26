@@ -2,7 +2,8 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { IonicModule, ModalController, NavController, NavParams } from '@ionic/angular/lazy';
+import { ModalController, NavController, NavParams } from '@ionic/angular';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { TranslateModule } from '@ngx-translate/core';
 import { PageBase } from 'src/app/page-base';
 import { ShareModule } from 'src/app/share.module';
@@ -35,7 +36,7 @@ const CARD_COLORS = [
 	styleUrls: ['user-card-detail.page.scss'],
 	standalone: true,
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [FormsModule, ReactiveFormsModule, IonicModule, TranslateModule, ShareModule],
+	imports: [FormsModule, ReactiveFormsModule, IonicStandaloneModule, TranslateModule, ShareModule],
 })
 export class UserCardDetailPage extends PageBase {
 	formGroup: FormGroup;

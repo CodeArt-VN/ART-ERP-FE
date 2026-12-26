@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { FormBuilder } from '@angular/forms';
 
 import { DataTableComponent } from './data-table.component';
@@ -35,7 +35,7 @@ describe('DataTableComponent', () => {
 		spyOn(window, 'matchMedia').and.returnValue(mediaQuery(false));
 		TestBed.configureTestingModule({
 			declarations: [DataTableComponent, TranslatePipeStub],
-			imports: [IonicModule.forRoot()],
+			imports: [IonicStandaloneModule],
 			providers: [FormBuilder, ColumnChangesService],
 			schemas: [NO_ERRORS_SCHEMA],
 		}).compileComponents();

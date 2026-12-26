@@ -1,7 +1,7 @@
 import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Location } from '@angular/common';
-import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular/lazy';
+import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
 
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';

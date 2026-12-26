@@ -20,7 +20,7 @@ export function toCssWidth(value: ColumnWidth | null | undefined): string | null
 /**
  * Cells are `flex: 1` items, so a bare `width` never wins over the flex basis — pinning
  * min-width and max-width to the same value is what actually fixes a column, which is also
- * how the `.col-*` classes in data-table.scss do it. `width` is therefore a shorthand for
+ * how the `.col-*` classes in data-table/_columns.scss do it. `width` is therefore a shorthand for
  * both, and an explicit `minWidth` / `maxWidth` overrides it.
  *
  * Returns null when unset so the style binding is removed and the CSS class keeps its default.

@@ -1,5 +1,6 @@
 import { Component, ElementRef, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { IonicModule, ModalController, NavController, NavParams } from '@ionic/angular/lazy';
+import { ModalController, NavController, NavParams } from '@ionic/angular';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { TranslateModule } from '@ngx-translate/core';
 import QRCode from 'qrcode';
 import { PageBase } from 'src/app/page-base';
@@ -13,7 +14,7 @@ import { CardItem, getCardBgUrl, isProfileType, isMemberCardType } from '../user
 	styleUrls: ['user-card-viewer.page.scss'],
 	standalone: true,
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [IonicModule, TranslateModule, ShareModule],
+	imports: [IonicStandaloneModule, TranslateModule, ShareModule],
 })
 export class UserCardViewerPage extends PageBase implements OnDestroy {
 	@ViewChild('cardContainer') cardContainer?: ElementRef<HTMLElement>;

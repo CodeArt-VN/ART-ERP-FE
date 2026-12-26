@@ -1,4 +1,3 @@
-import '@ionic/angular/lazy';
 import { ChangeDetectorRef, ElementRef } from '@angular/core';
 import { BranchBreadcrumbsComponent, crumbCollapseLayout } from './branch-breadcrumbs.component';
 

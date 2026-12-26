@@ -1240,7 +1240,13 @@ export abstract class PageBase implements OnInit {
 	}
 
 	ionViewWillLeave() {
-		// //console.log('ionViewWillLeave');
+		// Blur whatever element currently has focus to prevent
+		// "Blocked aria-hidden on an element because its descendant retained focus"
+		// when Ionic hides the leaving page with aria-hidden="true".
+		const active = document.activeElement as HTMLElement | undefined;
+		if (active) {
+			active.blur();
+		}
 	}
 
 	ionViewDidLeave() {}

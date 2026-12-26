@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { NgOptionHighlightDirective } from '@ng-select/ng-option-highlight';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslateModule } from '@ngx-translate/core';
@@ -27,7 +27,7 @@ import { ShareVirtualScrollModule } from '../virtual-scroll/share-virtual-scroll
 		RouterModule,
 		FormsModule,
 		ReactiveFormsModule,
-		IonicModule,
+		IonicStandaloneModule,
 		ShareVirtualScrollModule,
 		NgxMaskDirective,
 		NgxMaskPipe,

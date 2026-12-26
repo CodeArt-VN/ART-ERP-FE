@@ -132,7 +132,7 @@
 	--main-background-bottom: #121518;
 	/*
 	 * Modal/sheet glass (dark only): same --glass-* tokens as deal-list popover.
-	 * Soft backdrop so blur can sample the page. See common.scss.
+	 * Soft backdrop so blur can sample the page. See common/_modal.scss.
 	 */
 	--modal-backdrop-opacity: 0.16;
 	// Active: dark base + tiny primary (follows theme primary; not a bright white/primary wash)

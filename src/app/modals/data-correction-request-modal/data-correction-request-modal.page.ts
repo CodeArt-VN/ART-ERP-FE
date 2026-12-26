@@ -1,7 +1,7 @@
 import { Component, Input, NgModule, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormArray, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ModalController, NavController } from '@ionic/angular/lazy';
+import { ModalController, NavController } from '@ionic/angular';
 import { MapCompsModule } from 'src/app/components/map-comps/map-comps.module';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';

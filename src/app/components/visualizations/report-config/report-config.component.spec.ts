@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { FormArray, ReactiveFormsModule } from '@angular/forms';
-import { IonicModule, ItemReorderEventDetail } from '@ionic/angular/lazy';
+import { IonicStandaloneModule, ItemReorderEventDetail } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject, of } from 'rxjs';
 import { BIReport } from 'src/app/interfaces/options-interface';
@@ -56,7 +56,7 @@ describe('ReportConfigComponent', () => {
 
 		TestBed.configureTestingModule({
 			declarations: [ReportConfigComponent],
-			imports: [IonicModule.forRoot(), ReactiveFormsModule, TranslateModule.forRoot()],
+			imports: [IonicStandaloneModule, ReactiveFormsModule, TranslateModule.forRoot()],
 			providers: [
 				{ provide: ReportService, useValue: rpt },
 				{ provide: EnvService, useValue: { language: { current: 'en-US' }, getEvents: () => events$.asObservable() } },

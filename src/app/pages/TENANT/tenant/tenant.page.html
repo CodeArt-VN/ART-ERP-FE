@@ -1,0 +1,56 @@
+<ion-header [translucent]="true">
+	<app-toolbar [page]="this"></app-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" appScrollbarTheme>
+	<ion-refresher [disabled]="!pageConfig.refresher" slot="fixed" (ionRefresh)="refresh($event)">
+		<ion-refresher-content></ion-refresher-content>
+	</ion-refresher>
+
+	<app-page-title class="ion-padding safe-max-width" [pageConfig]="pageConfig"></app-page-title>
+
+	@if (needsClientKey) {
+	<div class="ion-padding safe-max-width">
+		<ion-note>{{ 'Configure the client key to load tenants' | translate }}</ion-note>
+		<div class="ion-padding-top">
+			<ion-button (click)="openClientKeyConfig()">{{ 'Configure client key' | translate }}</ion-button>
+		</div>
+	</div>
+	} @else {
+	<div class="safe-max-width">
+		<app-data-table
+			class="box-shadow responsive"
+			[rows]="items"
+			[trackBy]="'Id'"
+			[(selectedRows)]="selectedItems"
+			[showSpinner]="pageConfig.showSpinner"
+			[showFilter]="pageConfig.isShowSearch"
+			[(query)]="query"
+			(dataInfinite)="loadData($event)"
+			(filter)="onDatatableFilter($event)"
+			(sort)="onSort($event)"
+			(selectedRowsChange)="showCommandBySelectedRows($event)"
+		>
+			<datatable-column [checkbox]="true" name=""></datatable-column>
+			<datatable-column class="col-id" name="#" property="Id" [navLink]="pageConfig.pageName"></datatable-column>
+			<datatable-column class="col-code" name="Code" property="Code" [navLink]="pageConfig.pageName"></datatable-column>
+			<datatable-column class="col-name" name="Name" property="Name" [navLink]="pageConfig.pageName"></datatable-column>
+			<datatable-column class="col-status" name="Status" property="Status" filterControlType="ng-select" [filterDataSource]="statusList" filterBindValue="Id" filterBindLabel="Name">
+				<ng-template let-i="row" datatable-cell-template>
+					<ion-badge [color]="statusColor(i.Status)">{{ i.StatusName | translate }}</ion-badge>
+				</ng-template>
+			</datatable-column>
+			<datatable-column class="col-name" name="Plan" property="PlanCode" filterControlType="ng-select" [filterDataSource]="planList" filterBindValue="Code" filterBindLabel="Name">
+				<ng-template let-i="row" datatable-cell-template>
+					{{ i.PlanName || i.PlanCode }}
+				</ng-template>
+			</datatable-column>
+			<datatable-column class="col-number" name="Seat" property="SeatCount"></datatable-column>
+			<datatable-column class="col-number" name="Active users" property="ActiveUserCount"></datatable-column>
+			<datatable-column class="col-name" name="Database" property="DatabaseName"></datatable-column>
+		</app-data-table>
+	</div>
+	}
+
+	<div class="ion-padding"></div>
+</ion-content>

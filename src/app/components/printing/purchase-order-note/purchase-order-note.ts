@@ -1,7 +1,7 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular/lazy';
+import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
 import QRCode from 'qrcode';
 
 import { PageBase } from 'src/app/page-base';

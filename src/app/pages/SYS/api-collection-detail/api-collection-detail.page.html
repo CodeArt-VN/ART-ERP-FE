@@ -46,7 +46,7 @@
 								<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
 									@if (i) {
 									<div>
-										<ion-avatar><ion-img #img [src]="i.Icon" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img></ion-avatar>
+										<ion-avatar><img #img [src]="i.Icon" (error)="$any($event.target).src = './assets/avartar-empty.jpg'" /></ion-avatar>
 										<span [ngOptionHighlight]="search">{{ i.Name }}</span><br />
 										<small
 											>#<b><span class="important" [ngOptionHighlight]="search">{{ i.Id }} - {{ i.Code }}</span></b>

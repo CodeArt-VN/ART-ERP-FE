@@ -21,6 +21,7 @@ import { SYSRoutes } from './pages/SYS/routing.module';
 import { WMSRoutes } from './pages/WMS/routing.module';
 import { OSMRoutes } from './pages/OSM/routing.module';
 import { VMSRoutes } from './pages/VMS/routing.module';
+import { TENANTRoutes } from './pages/TENANT/routing.module';
 
 const routes: Routes = [
   // {
@@ -72,6 +73,7 @@ const allRoutes = [
   ...WMSRoutes,
   ...OSMRoutes,
   ...VMSRoutes,
+  ...TENANTRoutes,
   ...routes
 ];
 

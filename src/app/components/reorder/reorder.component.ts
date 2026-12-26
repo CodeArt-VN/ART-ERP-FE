@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
-import { ItemReorderEventDetail } from '@ionic/angular/lazy';
+import { ItemReorderEventDetail } from '@ionic/angular';
 
 @Component({
 	selector: 'app-reorder',

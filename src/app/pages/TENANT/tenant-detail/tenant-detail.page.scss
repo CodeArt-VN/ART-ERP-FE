@@ -1,0 +1,46 @@
+.full-screen {
+	min-height: calc(100vh - 100px);
+}
+
+.row-actions {
+	display: flex;
+	justify-content: flex-end;
+	width: 100%;
+}
+
+@media screen and (max-width: 1164px) {
+	:host ::ng-deep app-data-table.tenant-hosts {
+		padding-inline: 0;
+		gap: 0;
+
+		datatable-header.row.header {
+			display: flex !important;
+			flex-wrap: nowrap;
+			align-items: center;
+			width: 100%;
+			box-sizing: border-box;
+			padding: 0 0 0 8px !important;
+		}
+
+		datatable-body {
+			gap: 0;
+			padding-bottom: 0;
+		}
+
+		.row:not(.header) {
+			position: relative;
+			padding: 6px 64px 6px 8px !important;
+		}
+
+		.row:not(.header) .col-name {
+			min-height: 28px;
+			box-sizing: content-box;
+		}
+	}
+}
+
+@media screen and (max-width: 425px) {
+	:host ::ng-deep app-data-table.tenant-hosts .row:not(.header) ion-chip {
+		display: none;
+	}
+}

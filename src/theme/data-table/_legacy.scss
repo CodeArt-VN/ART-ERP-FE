@@ -1,0 +1,149 @@
+.data-table {
+	width: 100%;
+	margin: 20px 0;
+
+	.feature & {
+		margin: 0 0 20px 0;
+	}
+
+	tr:hover {
+		background-color: rgba(var(--ion-color-light-rgb, 0, 0, 0), 0.5);
+	}
+
+	&.fix-height td {
+		height: 40px;
+	}
+
+	td {
+		padding: 0;
+		margin: 0;
+		border-bottom: solid 1px rgba(var(--ion-color-secondary-rgb, 0, 0, 0), 0.5);
+	}
+
+	.data-code {
+		width: 70px;
+		text-align: center;
+		//font-size: calc(10/16 * 1.3rem);
+		color: var(--ion-color-medium);
+
+		.bold {
+			color: var(--ion-color-dark);
+		}
+	}
+
+	.data-title,
+	.data-sub-title,
+	.data-sub-sub-title {
+		padding: 5px 16px;
+		width: 100%;
+		font-size: calc(10 / 16 * 1.3rem);
+		color: var(--ion-color-dark);
+		white-space: nowrap;
+
+		.feature & {
+			padding: 5px 0px;
+		}
+	}
+
+	.data-title {
+		&.l2 {
+			padding: 2px 0 2px 32px;
+
+			.feature & {
+				padding: 2px 0 2px 16px;
+			}
+		}
+
+		&.l3 {
+			padding: 2px 48px;
+
+			.feature & {
+				padding: 2px 32px;
+			}
+		}
+
+		&.l4 {
+			padding: 2px 64px;
+
+			.feature & {
+				padding: 2px 48px;
+			}
+		}
+
+		&.l5 {
+			padding: 2px 80px;
+
+			.feature & {
+				padding: 2px 64px;
+			}
+		}
+
+		& ion-icon {
+			font-size: calc(10 / 16 * 1.4rem);
+			vertical-align: bottom;
+		}
+	}
+
+	.data-header {
+		cursor: pointer;
+		font-weight: bold;
+
+		.min-btn {
+			margin-right: -5px;
+			font-size: calc(10 / 16 * 1.4rem);
+			vertical-align: bottom;
+		}
+	}
+
+	.data-sub-title {
+		padding: 2px 0 2px 32px;
+
+		.feature & {
+			padding: 2px 0 2px 16px;
+		}
+	}
+
+	.data-sub-sub-title {
+		padding: 2px 48px;
+
+		.feature & {
+			padding: 2px 32px;
+		}
+	}
+
+	.value,
+	.sub-value,
+	.sub-sub-value {
+		text-align: right;
+		padding-right: 16px;
+		padding-left: 16px;
+		color: var(--ion-color-dark);
+		white-space: nowrap;
+		//font-size: calc(10/16 * 1.3rem);
+	}
+
+	.bold {
+		font-weight: bold;
+		cursor: pointer;
+
+		.value,
+		.sub-value,
+		.sub-sub-value {
+			color: var(--ion-color-dark);
+		}
+	}
+
+	.ratio-bar {
+		height: 0px;
+
+		td {
+			border: none;
+		}
+
+		div {
+			height: 3px;
+			background-color: var(--ion-color-primary);
+			margin-top: -4px;
+		}
+	}
+}

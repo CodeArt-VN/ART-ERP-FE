@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
-import { ActionSheetController, NavController } from '@ionic/angular/lazy';
+import { ActionSheetController, NavController } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
 import { CRM_ActivityProvider, CRM_ContactProvider, CRM_ContractProvider, CRM_OpportunityProvider } from 'src/app/services/static/services.service';
 import {

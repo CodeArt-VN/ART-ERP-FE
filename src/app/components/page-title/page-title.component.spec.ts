@@ -1,6 +1,6 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { PageTitleComponent } from './page-title.component';
@@ -33,7 +33,7 @@ describe('PageTitleComponent', () => {
 	beforeEach(waitForAsync(() => {
 		TestBed.configureTestingModule({
 			declarations: [PageTitleComponent, ReportChartStubComponent, PageNotificationStubComponent],
-			imports: [IonicModule.forRoot(), TranslateModule.forRoot()],
+			imports: [IonicStandaloneModule, TranslateModule.forRoot()],
 		}).compileComponents();
 
 		fixture = TestBed.createComponent(PageTitleComponent);

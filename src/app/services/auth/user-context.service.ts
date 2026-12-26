@@ -9,6 +9,7 @@ import { lib } from '../static/global-functions';
 import { dogF, environment } from 'src/environments/environment';
 import { CacheManagementService } from '../core/cache-management.service';
 import { Role, Tenant, UserProfile, UserSession, hasValidUserId } from '../../interfaces/auth.interfaces';
+import { filterFormsByLicensedModules } from './licensed-module.util';
 
 @Injectable({
 	providedIn: 'root',
@@ -59,6 +60,7 @@ export class UserContextService {
 
 		// Filter desktop forms
 		userData.Forms = (formsTree as any[]).filter((d: any) => !d.isMobile);
+		userData.Forms = filterFormsByLicensedModules(userData.Forms, userData.LicensedModules);
 		dogF && console.log('📱 [UserContextService] Desktop forms filtered:', userData.Forms?.length);
 
 		// Build branch tree

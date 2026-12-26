@@ -4,7 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 
 //3th party
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { TranslateModule } from '@ngx-translate/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NgOptionHighlightDirective } from '@ng-select/ng-option-highlight';
@@ -30,6 +30,8 @@ import { NotificationsComponent } from './notifications/notifications.component'
 import { PageNotificationComponent } from './page-notification/page-notification.component';
 import { EntityHistoryModalComponent } from '../modals/entity-history-modal/entity-history-modal.component';
 import { PartnerProfileModule } from './partner-profile/partner-profile.module';
+import { ContractEditorModule } from './contract-editor/contract-editor.module';
+import { ContractAiReviewModule } from './contract-ai-review/contract-ai-review.module';
 
 @NgModule({
 	imports: [
@@ -37,7 +39,7 @@ import { PartnerProfileModule } from './partner-profile/partner-profile.module';
 		FormsModule,
 		ReactiveFormsModule,
 		ScrollingModule,
-		IonicModule,
+		IonicStandaloneModule,
 		//NgxMaskDirective,  NgxMaskPipe,
 		TranslateModule,
 		NgSelectModule,
@@ -49,6 +51,8 @@ import { PartnerProfileModule } from './partner-profile/partner-profile.module';
 		ShareVisualizationsModule,
 		SharePrintingModule,
 		PartnerProfileModule,
+		ContractEditorModule,
+		ContractAiReviewModule,
 		PipesModule,
 	],
 	// providers: [provideNgxMask()],
@@ -78,10 +82,12 @@ import { PartnerProfileModule } from './partner-profile/partner-profile.module';
 		ShareVisualizationsModule,
 		SharePrintingModule,
 		PartnerProfileModule,
+		ContractEditorModule,
+		ContractAiReviewModule,
 		CommonModule,
 		FormsModule,
 		ScrollingModule,
-		IonicModule,
+		IonicStandaloneModule,
 		ReactiveFormsModule,
 		JsonViewerComponent,
 		FormatQuantityComponent,

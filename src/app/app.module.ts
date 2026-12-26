@@ -3,8 +3,9 @@ import { HttpClient, provideHttpClient, withInterceptorsFromDi, withJsonpSupport
 import { APP_INITIALIZER, CUSTOM_ELEMENTS_SCHEMA, NgModule, isDevMode } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
-import { IonicModule } from '@ionic/angular/lazy';
 import { IonicStorageModule } from '@ionic/storage-angular';
+import { provideIonicAngular } from '@ionic/angular';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { NgOptionHighlightDirective } from '@ng-select/ng-option-highlight';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslateCompiler, TranslateLoader, TranslateModule } from '@ngx-translate/core';
@@ -95,12 +96,7 @@ export function createTranslateLoader(http: HttpClient, storage: CacheManagement
 				useClass: TranslateMessageFormatCompiler,
 			},
 		}),
-		IonicModule.forRoot({
-			mode: 'ios',
-			innerHTMLTemplatesEnabled: true,
-			// backButtonText: 'Trở lại',
-			//locationStrategy: 'local',//'local'; Set to 'path' to remove hashbangs when using Deeplinking.
-		}),
+		IonicStandaloneModule,
 		AppRoutingModule,
 		IonicStorageModule.forRoot(),
 		FormsModule,
@@ -125,6 +121,10 @@ export function createTranslateLoader(http: HttpClient, storage: CacheManagement
 		//{ provide: LocationStrategy, useClass: HashLocationStrategy },
 		{ provide: APP_BASE_HREF, useValue: `/` },
 		provideHttpClient(withXhr(), withInterceptorsFromDi(), withJsonpSupport()),
+		provideIonicAngular({
+			mode: 'ios',
+			innerHTMLTemplatesEnabled: true,
+		}),
 
 		// // APP_INITIALIZER - Initialize storage first
 		// {

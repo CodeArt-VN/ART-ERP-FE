@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { IonicModule, ModalController, PopoverController } from '@ionic/angular/lazy';
+import { IonicStandaloneModule, ModalController, PopoverController } from '@ionic/angular';
 
 import { HistoryLogPopoverComponent } from './history-log-popover.component';
 
@@ -10,7 +10,7 @@ describe('HistoryLogPopoverComponent', () => {
 	beforeEach(waitForAsync(() => {
 		TestBed.configureTestingModule({
 			declarations: [HistoryLogPopoverComponent],
-			imports: [IonicModule.forRoot()],
+			imports: [IonicStandaloneModule],
 			providers: [
 				{ provide: PopoverController, useValue: { dismiss: () => Promise.resolve() } },
 				{ provide: ModalController, useValue: { create: () => Promise.resolve({ present: () => Promise.resolve() }) } },

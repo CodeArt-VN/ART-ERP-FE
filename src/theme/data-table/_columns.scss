@@ -1,0 +1,215 @@
+app-data-table,
+.table {
+	.col {
+		width: 50%;
+	}
+
+	.col-checkbox {
+		max-width: 34px;
+		min-width: 35px;
+		justify-content: center;
+		text-align: center;
+
+		ion-checkbox {
+			height: 17px;
+			width: 17px;
+		}
+	}
+
+	.col-icon {
+		max-width: 34px;
+		min-width: 35px;
+		justify-content: center;
+
+		ion-icon {
+			height: 17px;
+			width: 17px;
+		}
+
+		&.large {
+			max-width: 50px;
+			min-width: 50px;
+
+			ion-icon {
+				height: calc(10 / 16 * 3rem);
+				width: calc(10 / 16 * 3rem);
+			}
+		}
+	}
+
+	.col-reorder {
+		max-width: 34px;
+		min-width: 34px;
+	}
+
+	.col-id {
+		max-width: calc(10 / 16 * 9rem);
+		min-width: calc(10 / 16 * 9rem);
+		justify-content: center;
+		//font-weight: bold;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		color: var(--ion-color-primary) !important;
+		font-size: calc(10 / 16 * 1.2rem);
+
+		> a {
+			padding: 1px 7px;
+		}
+		.c-input {
+			text-align: center;
+		}
+		&.tree{
+			justify-content: start;
+			text-align: left;
+		}
+	}
+
+	.col-name {
+		min-width: 150px;
+
+		&.item-name {
+			min-width: 400px;
+		}
+	}
+
+	.col-sticky {
+		position: sticky;
+		z-index: 2;
+		left: 0;
+		isolation: isolate;
+		background: transparent !important;
+		background-image: none !important;
+		border-right: 1px solid var(--menu-right-border-color);
+		border-left: 0px solid var(--menu-right-border-color);
+
+		// Glass layer behind cell content (works when filter on the sticky box itself does not).
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			z-index: -1;
+			pointer-events: none;
+			background: rgba(var(--table-row-background-rgb, 255, 255, 255), 0.55);
+			-webkit-backdrop-filter: saturate(180%) blur(20px);
+			backdrop-filter: saturate(180%) blur(20px);
+		}
+	}
+
+	.col-code {
+		max-width: 150px;
+		min-width: 150px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	ion-badge {
+		font-weight: normal;
+	}
+
+	ion-chip {
+		height: 24px;
+		min-height: 24px;
+		margin: 0 4px 0 0;
+		padding: 0 8px;
+		border-radius: 3px;
+		font-size: 12px;
+
+		ion-icon {
+			margin-inline-end: 4px;
+		}
+	}
+
+	.col-status {
+		max-width: 125px;
+		min-width: 125px;
+		justify-content: center;
+		align-items: start;
+
+		ion-badge {
+			border-radius: 3px;
+			font-weight: normal;
+		}
+
+		.bar-holder {
+			display: flex;
+			height: 22px;
+			align-items: flex-end;
+			justify-content: center;
+			flex-wrap: wrap;
+			align-content: space-between;
+
+			.bar-title {
+				font-size: 75%;
+				font-weight: bold;
+				width: 100%;
+				text-align: center;
+			}
+
+			.bar {
+				width: 8px;
+				height: 20%;
+				margin-right: 1px;
+				opacity: 0.2;
+
+				&:hover {
+					height: 30%;
+				}
+
+				&.active {
+					height: 30%;
+					opacity: 0.5;
+				}
+			}
+		}
+	}
+
+	.col-remark {
+		white-space: pre-line;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		min-width: 100px;
+		max-width: 200px;
+	}
+
+	.col-date {
+		max-width: 125px;
+		min-width: 125px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.col-money {
+		max-width: 150px;
+		min-width: 150px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		justify-content: flex-end;
+
+		.c-input {
+			text-align: right;
+		}
+	}
+
+	.col-number {
+		max-width: 120px;
+		min-width: 120px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		justify-content: flex-end;
+		text-align: right;
+
+		.c-input {
+			text-align: right;
+		}
+	}
+
+	.sub-text {
+		font-size: 85%;
+		opacity: 0.8;
+	}
+}

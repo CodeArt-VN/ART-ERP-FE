@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { TranslateModule } from '@ngx-translate/core';
 import { of, Subject } from 'rxjs';
 import { BIReport } from 'src/app/interfaces/options-interface';
@@ -47,7 +47,7 @@ describe('ReportChartComponent', () => {
 
 		TestBed.configureTestingModule({
 			declarations: [ReportChartComponent],
-			imports: [IonicModule.forRoot(), ReactiveFormsModule, TranslateModule.forRoot()],
+			imports: [IonicStandaloneModule, ReactiveFormsModule, TranslateModule.forRoot()],
 			providers: [
 				{ provide: ReportService, useValue: rpt },
 				{

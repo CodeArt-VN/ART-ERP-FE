@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { ActionSheetController, NavController, Platform } from '@ionic/angular/lazy';
+import { ActionSheetController, NavController, Platform } from '@ionic/angular';
 
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';

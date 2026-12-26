@@ -1,0 +1,423 @@
+@use '../mixins' as mixins;
+
+// Modal Style
+.modal-wrapper {
+	$modal-width: 750px;
+	width: 100vw;
+
+	@media (min-width: 500px) {
+		// left: calc(50% - #{$modal-width / 2 } );
+		// top: calc(50% - #{$modal-width / 2 } );
+
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		margin: auto;
+
+		position: absolute;
+		width: $modal-width;
+		height: $modal-width;
+		max-height: 100vh;
+		max-width: 100vw;
+
+		border-radius: 0;
+		box-shadow: 0 0px 30px var(--ion-color-primary);
+	}
+
+	ion-header {
+		.close-btn {
+			position: absolute;
+			right: 15px;
+			top: 0px;
+			font-size: calc(10 / 16 * 3rem);
+		}
+	}
+}
+
+/* sale-order3 product catalog: always full screen height */
+ion-modal.so3-product-category-modal {
+	--height: 100%;
+	--width: 100%;
+	--max-height: 100%;
+	--border-radius: 0;
+	--background: var(--main-background-top);
+}
+
+/* Sheet popup (open with breakpoints [0, .25, .5, .75, 1]): one-column form popups, sale-order3 cart and customer picker */
+ion-modal.form-1column {
+	--width: 100%;
+	--max-width: 100%;
+	--border-radius: 16px 16px 0 0;
+	--background: linear-gradient(180deg, var(--main-background-top), var(--main-background-bottom));
+	align-items: flex-end;
+	justify-content: center;
+
+	&::part(content) {
+		border-radius: 16px 16px 0 0;
+	}
+}
+
+@media only screen and (min-width: 500px) {
+	ion-modal.form-1column {
+		--width: min(560px, calc(100vw - 32px));
+		--max-width: 560px;
+		--border-radius: 16px;
+		align-items: center;
+
+		&::part(content) {
+			border-radius: 16px;
+		}
+	}
+}
+
+/* sale-order3 invoice: compact sheet, not full screen — keep backdrop over cart modal */
+ion-modal.so3-invoice-modal {
+	--width: min(480px, calc(100vw - 24px));
+	--max-width: 480px;
+	--height: min(62vh, 520px);
+	--max-height: min(62vh, 520px);
+	--border-radius: 16px;
+	--box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+	--backdrop-opacity: 0.4;
+	align-items: center;
+
+	&::part(backdrop) {
+		background: #000;
+		opacity: var(--backdrop-opacity);
+	}
+}
+
+/*
+ * Dark-only: soft backdrop (opacity from --modal-backdrop-opacity).
+ * Keep solid modal --background from sheet classes — do NOT force transparent host /
+ * ion-content or @include mixins.glass (that made popup glass + broke translucent chrome).
+ * Do NOT touch .header-background / .footer-background saturate(100%) (PR #304).
+ * Light theme unchanged.
+ */
+/* Dark modal styles mixin */
+@mixin dark-modal-styles {
+	--backdrop-opacity: var(--modal-backdrop-opacity, 0.16);
+
+	ion-modal {
+		--backdrop-opacity: var(--modal-backdrop-opacity, 0.16);
+	}
+
+	ion-modal::part(backdrop) {
+		background: #000;
+		opacity: var(--backdrop-opacity);
+	}
+
+	ion-modal::part(content) {
+		border: 1px solid rgba(var(--ion-color-primary-rgb), 0.12);
+		box-shadow:
+			inset 0 0.5px 0 rgba(255, 255, 255, 0.07),
+			0 0 0 0.5px rgba(0, 0, 0, 0.55),
+			0 12px 28px -6px rgba(0, 0, 0, 0.45),
+			0 28px 64px -12px rgba(0, 0, 0, 0.65);
+	}
+
+	ion-modal.so3-invoice-modal {
+		--backdrop-opacity: var(--modal-backdrop-opacity, 0.16);
+	}
+}
+
+/* Dark theme (html.dark + system prefers-color-scheme: dark): modal border + shadow */
+@include mixins.when-dark {
+	@include dark-modal-styles;
+}
+
+.nfc-scanner-modal {
+	--width: 100%;
+	--height: 100%;
+	--max-height: 100%;
+	--border-radius: 0;
+}
+
+.nfc-scanner-modal::part(content) {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+.nfc-scanner-modal .ion-page {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	overflow: hidden;
+}
+
+/* form-2columns: wider sheet chrome (open with same breakpoints as form-1column: [0, .25, .5, .75, 1]).
+   From 768px up, floating card is 760px wide; height follows the active breakpoint (do not lock --height when using sheet snaps). */
+@media only screen and (min-width: 768px) and (min-height: 600px) {
+	ion-modal.form-2columns {
+		--width: 760px;
+		--max-width: 760px;
+		--border-radius: 16px;
+		align-items: center;
+
+		&::part(content) {
+			border-radius: 16px;
+		}
+	}
+
+}
+
+/* White box around form controls inside popups (same look as detail page cards) */
+.edit-box {
+	margin: 12px;
+	padding: 4px 12px 12px;
+	background: var(--table-row-background);
+	border-radius: 6px;
+	border: 1px solid var(--ion-color-light-shade);
+	overflow: hidden;
+}
+
+/* iOS settings section head above inset ion-list (fe-popup child list).
+   Padding lives here — never on inline style — so ≤425px can clear it with the list. */
+.ios-settings-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 36px;
+	padding-inline: 16px;
+	box-sizing: border-box;
+
+	ion-text,
+	.ios-settings-label {
+		font-size: 13px;
+		text-transform: uppercase;
+		letter-spacing: 0.02em;
+	}
+
+	ion-icon {
+		flex: 0 0 auto;
+		font-size: 1.1rem;
+	}
+}
+
+/* Same idea as data-table @425px: on a narrow phone, popup content goes edge-to-edge (no side padding). */
+@media screen and (max-width: calc(425px)) {
+	ion-modal {
+		--ion-grid-padding: 0;
+		--ion-grid-padding-xs: 0;
+		--ion-grid-padding-sm: 0;
+		--ion-grid-column-padding: 0;
+		--ion-grid-column-padding-xs: 0;
+		--ion-grid-column-padding-sm: 0;
+
+		ion-content.ion-padding,
+		ion-content.ion-padding-horizontal {
+			--padding-start: 0;
+			--padding-end: 0;
+			padding-inline-start: 0 !important;
+			padding-inline-end: 0 !important;
+		}
+
+		/* Utility class on nested divs (advance-filter, POS cancel, …) */
+		.ion-padding,
+		.ion-padding-horizontal {
+			--padding-start: 0;
+			--padding-end: 0;
+			padding-inline-start: 0 !important;
+			padding-inline-end: 0 !important;
+		}
+
+		ion-grid,
+		ion-grid[fixed] {
+			padding-inline: 0 !important;
+			width: 100% !important;
+			max-width: 100% !important;
+		}
+
+		ion-list[inset],
+		ion-list.list-inset {
+			margin-inline: 0;
+		}
+
+		.ios-settings-head {
+			padding-inline: 12px;
+		}
+
+		/* Flush white form boxes to the sheet edges (same as detail cards @425) */
+		.edit-box,
+		.row-full.shadow {
+			margin: 8px 0;
+			border-radius: 0;
+			border-left-width: 0;
+			border-right-width: 0;
+		}
+
+		/* Legacy modal form indent (form-control.scss .modal-wrapper form) */
+		.modal-wrapper form,
+		form {
+			margin-left: 0 !important;
+			margin-right: 0 !important;
+		}
+
+		ion-card,
+		ion-item {
+			--inner-padding-start: 12px;
+			--inner-padding-end: 12px;
+			--padding-start: 0;
+			--padding-end: 0;
+			margin-inline: 0;
+		}
+	}
+
+	/* Force sheet popups full-bleed (override the ≥500px floating card inset) */
+	ion-modal.form-1column,
+	ion-modal.form-2columns,
+	ion-modal.form-full-width {
+		--width: 100% !important;
+		--max-width: 100% !important;
+		--border-radius: 16px 16px 0 0;
+		align-items: flex-end;
+
+		&::part(content) {
+			border-radius: 16px 16px 0 0;
+		}
+	}
+}
+
+@media only screen and (min-width: 500px) and (min-height: 600px) {
+	.modal90 {
+		--height: 90vh;
+		--width: 90vw;
+	}
+
+	.merge-modal-shell {
+		--width: 96vw;
+		--height: 92vh;
+	}
+
+	.modal90vh {
+		--height: 90vh;
+	}
+
+	/* Wider form popups: same look as form-1column (theme colours only), only the size differs. */
+	ion-modal.form-full-width {
+		--border-radius: 16px;
+		align-items: center;
+
+		&::part(content) {
+			border-radius: 16px;
+		}
+	}
+
+	ion-modal.form-full-width {
+		--width: 960px;
+		--height: 80vh;
+	}
+
+	.nfc-scanner-modal {
+		--width: 480px;
+		--height: auto;
+		--max-height: calc(100% - 64px);
+		--border-radius: 12px;
+	}
+
+	.nfc-scanner-modal::part(content) {
+		margin-top: 32px;
+		margin-bottom: 32px;
+	}
+
+	.nfc-scanner-modal .ion-page {
+		height: auto;
+		contain: content;
+	}
+
+	.bill-preview-modal {
+		--width: 600px;
+		--height: 100%;
+		--border-radius: 12px;
+	}
+
+	.modal-welcome-page {
+		--height: 100%;
+		--width: 100%;
+	}
+
+	.modal-quick-memo {
+		--height: 70vh;
+		--max-height: 700px;
+		--width: 90vw;
+		--max-width: 1200px;
+	}
+
+	.modal-auto-height {
+		--height: auto;
+		--max-height: min(720px, calc(100vh - 48px));
+
+		.ion-page {
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			height: auto;
+			max-height: min(720px, calc(100vh - 48px));
+			overflow: hidden;
+		}
+
+		ion-header {
+			flex: none;
+		}
+
+		ion-content {
+			--offset-top: 0px !important;
+			--offset-bottom: 0px !important;
+			display: block;
+			flex: none;
+			contain: none;
+			height: auto;
+			max-height: min(560px, calc(100vh - 220px));
+
+			&::part(scroll) {
+				position: relative;
+				top: auto;
+				right: auto;
+				bottom: auto;
+				left: auto;
+				height: auto;
+				max-height: min(560px, calc(100vh - 220px));
+				overflow-y: auto;
+			}
+		}
+	}
+
+	.modal-w540 {
+		--width: min(540px, calc(100vw - 32px));
+		--max-width: 540px;
+		--border-radius: 14px;
+
+		&::part(content) {
+			border-radius: 14px;
+		}
+	}
+
+	.modal-change-table {
+		--height: 570px;
+		--width: 535px;
+	}
+
+	.modal-merge-orders {
+		--height: 370px;
+		--width: 535px;
+	}
+
+	.modal-merge-arinvoice {
+		--height: 460px;
+		--width: 535px;
+	}
+
+	.modal-saleman-debt {
+		--height: 450px;
+		--width: 535px;
+	}
+
+	.modal-combo {
+		--height: 90vh;
+		--width: 45vw;
+	}
+}

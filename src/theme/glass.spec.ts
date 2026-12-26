@@ -1,5 +1,5 @@
 /**
- * Contract for shared .glass (variables.scss :root + common.scss + _mixins.scss).
+ * Contract for shared .glass (variables.scss :root + common/_utilities.scss + _mixins.scss).
  * Filter functions are NOT stored in custom props — only lengths / colors.
  */
 describe('shared glass theme contract', () => {
@@ -34,7 +34,7 @@ describe('shared glass theme contract', () => {
 	});
 
 	it('normalizes Ionic header/footer translucent saturate to 100% while keeping blur', () => {
-		// Mirrors common.scss override of Ionic header.ios.css / footer.ios.css.
+		// Mirrors common/_ionic.scss override of Ionic header.ios.css / footer.ios.css.
 		const recipe = 'saturate(100%) blur(20px)';
 		expect(recipe).toContain('saturate(100%)');
 		expect(recipe).toContain('blur(20px)');

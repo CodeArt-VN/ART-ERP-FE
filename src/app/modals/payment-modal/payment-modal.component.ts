@@ -1,6 +1,6 @@
 import { Component, ElementRef, Input, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { ModalController } from '@ionic/angular/lazy';
+import { ModalController } from '@ionic/angular';
 import { CRM_ContactService } from 'src/app/pages/CRM/.services/contact.service';
 import { APPROVAL_RequestService } from 'src/app/pages/APPROVAL/.services/approval-request.service';
 import { PR_ProgramService } from 'src/app/pages/PR/.services/pr-program.service';
