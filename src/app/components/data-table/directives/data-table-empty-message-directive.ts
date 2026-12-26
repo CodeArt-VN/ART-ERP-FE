@@ -12,7 +12,7 @@ export class DataTableEmptyMessageDirective {
 	@Input() imgSrc: string;
 	@Input() showImg: boolean = true;
 	/**
-	 * No default here on purpose: leaving it unset lets data-table.scss's `.is-empty` flex-fill
+	 * No default here on purpose: leaving it unset lets data-table/_empty.scss's `.is-empty` flex-fill
 	 * (governed by the table's own `[minHeight]`) size the empty message. Set an explicit value
 	 * (e.g. '125px') only when you want to override that.
 	 */

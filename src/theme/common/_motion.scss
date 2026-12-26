@@ -1,0 +1,190 @@
+@use '../mixins' as mixins;
+
+.blink {
+	animation: blinker 1s linear infinite;
+}
+
+@keyframes blinker {
+	50% {
+		opacity: 0;
+	}
+}
+
+/* Cross-brand shine tokens (not brand theme files) — uses Ionic primary / dark / light. */
+html {
+	--shine-rgb: 255, 255, 255;
+	--shine-alpha: 0.5;
+	--border-shine-track: rgba(var(--ion-color-dark-rgb, 27, 26, 22), 0.22);
+	--border-shine-mid: rgba(var(--ion-color-primary-rgb, 0, 0, 0), 0.75);
+	--border-shine-hot: var(--ion-color-primary);
+	--border-shine-ring: 2px;
+	--border-shine-filter: none;
+	--border-shine-shadow: 0 0 0 1px rgba(var(--ion-color-dark-rgb, 27, 26, 22), 0.18);
+}
+
+@include mixins.when-dark {
+	--shine-alpha: 0.28;
+	--border-shine-track: rgba(var(--ion-color-primary-rgb, 0, 0, 0), 0.35);
+	--border-shine-mid: var(--ion-color-primary);
+	--border-shine-hot: #fff;
+	--border-shine-filter: brightness(1.06) saturate(1.12);
+	--border-shine-shadow:
+		0 0 0 1px rgba(var(--ion-color-primary-rgb, 0, 0, 0), 0.55),
+		0 0 12px rgba(var(--ion-color-primary-rgb, 0, 0, 0), 0.45);
+}
+
+.shine {
+	position: relative;
+	overflow: hidden;
+
+	&::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: -40%;
+		width: 30%;
+		transform: skewX(-20deg);
+		background: linear-gradient(100deg, transparent, rgba(var(--shine-rgb), var(--shine-alpha)), transparent);
+		animation: shine 3.4s ease-in-out infinite;
+		pointer-events: none;
+	}
+}
+
+@keyframes shine {
+	0%,
+	55% {
+		left: -40%;
+	}
+
+	100% {
+		left: 130%;
+	}
+}
+
+/* Chasing light on a fixed border ring. */
+@property --border-shine-angle {
+	syntax: '<angle>';
+	inherits: false;
+	initial-value: 0deg;
+}
+
+.border-shine {
+	position: relative;
+	overflow: visible !important;
+	isolation: isolate;
+	filter: var(--border-shine-filter);
+	--border-shine-angle: 0deg;
+	box-shadow: var(--border-shine-shadow);
+
+	&::before {
+		content: '';
+		position: absolute;
+		/* Slightly outside host; radius inherits from element. */
+		inset: -2px;
+		border-radius: inherit;
+		padding: var(--border-shine-ring);
+		box-sizing: border-box;
+		background: conic-gradient(
+			from var(--border-shine-angle),
+			var(--border-shine-track) 0deg,
+			var(--border-shine-track) 300deg,
+			var(--border-shine-mid) 328deg,
+			var(--border-shine-hot) 342deg,
+			var(--border-shine-mid) 355deg,
+			var(--border-shine-track) 360deg
+		);
+		-webkit-mask:
+			linear-gradient(#fff 0 0) content-box,
+			linear-gradient(#fff 0 0);
+		-webkit-mask-composite: xor;
+		mask-composite: exclude;
+		animation: border-shine 1.8s linear infinite;
+		pointer-events: none;
+		z-index: -1;
+	}
+
+	&::after {
+		content: none;
+		animation: none;
+	}
+}
+
+@keyframes border-shine {
+	to {
+		--border-shine-angle: 360deg;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.shine::after,
+	.border-shine::before {
+		animation: none;
+	}
+}
+
+.shake {
+	animation: shake 0.4s ease-in-out forwards;
+}
+
+@keyframes shake {
+	25% {
+		transform: translateX(6px);
+	}
+
+	50% {
+		transform: translateX(-4px);
+	}
+
+	75% {
+		transform: translateX(2px);
+	}
+
+	100% {
+		transform: translateX(0);
+	}
+}
+
+.bellshake {
+	animation: bellshake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+	backface-visibility: hidden;
+	transform-origin: top right;
+}
+
+@keyframes bellshake {
+	0% {
+		transform: rotate(0);
+	}
+
+	15% {
+		transform: rotate(5deg);
+	}
+
+	30% {
+		transform: rotate(-5deg);
+	}
+
+	45% {
+		transform: rotate(4deg);
+	}
+
+	60% {
+		transform: rotate(-4deg);
+	}
+
+	75% {
+		transform: rotate(2deg);
+	}
+
+	85% {
+		transform: rotate(-2deg);
+	}
+
+	92% {
+		transform: rotate(1deg);
+	}
+
+	100% {
+		transform: rotate(0);
+	}
+}

@@ -4,7 +4,32 @@
 	backdrop-filter: saturate(180%) blur(20px);
 }
 
-/* Shared frosted glass — tokens --glass-* defined on :root in variables.scss / common.scss.
+/* Appearance routing: html.light / html.dark, or system preference when neither class is set. */
+@mixin when-light {
+	html.light {
+		@content;
+	}
+
+	html:not(.light):not(.dark) {
+		@media (prefers-color-scheme: light) {
+			@content;
+		}
+	}
+}
+
+@mixin when-dark {
+	html.dark {
+		@content;
+	}
+
+	html:not(.light):not(.dark) {
+		@media (prefers-color-scheme: dark) {
+			@content;
+		}
+	}
+}
+
+/* Shared frosted glass — tokens --glass-* defined on :root in variables.scss / common/_utilities.scss.
  * Do NOT store filter functions in a custom property (IDE + some engines treat that as undefined/invalid).
  * Blur = saturate(var(--glass-saturate)) blur(var(--glass-blur-radius)). */
 @mixin glass {

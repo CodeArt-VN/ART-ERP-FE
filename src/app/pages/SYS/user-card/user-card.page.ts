@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ModalController, NavController, IonTabs, IonTab, IonTabBar, IonTabButton, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent, IonImg, IonAvatar, IonLabel, IonCard, IonCardContent, IonItem, IonGrid, IonRow, IonCol, IonThumbnail } from '@ionic/angular';
+import { ModalController, NavController, IonTabs, IonTab, IonTabBar, IonTabButton, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent, IonAvatar, IonLabel, IonCard, IonCardContent, IonItem, IonGrid, IonRow, IonCol, IonThumbnail } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
 import QRCode from 'qrcode';
 import { PageBase } from 'src/app/page-base';
@@ -24,7 +24,7 @@ type CardFilterMode = 'all' | 'profile' | 'other';
 		ShareModule,
 		IonTabs, IonTab, IonTabBar, IonTabButton,
 		IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon,
-		IonContent, IonImg, IonAvatar, IonLabel,
+		IonContent, IonAvatar, IonLabel,
 		IonCard, IonCardContent, IonItem,
 		IonGrid, IonRow, IonCol, IonThumbnail,
 	],

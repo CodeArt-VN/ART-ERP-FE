@@ -539,7 +539,7 @@ export class DataTableComponent implements OnInit, OnDestroy, AfterViewChecked {
 	@Input() minHeight = '100%';
 
 	/**
-	 * Drives the `.is-empty` host class (see data-table.scss) so the built-in empty message
+	 * Drives the `.is-empty` host class (see data-table/_empty.scss) so the built-in empty message
 	 * (page-message) stretches to fill `minHeight` instead of floating with dead space below it.
 	 */
 	get isEmpty(): boolean {

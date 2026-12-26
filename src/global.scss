@@ -43,7 +43,12 @@
 @use './theme/_default-theme.scss';
 
 @use './theme/dpr-query.scss';
-@use './theme/common.scss';
+@use './theme/common/ionic';
+@use './theme/common/layout';
+@use './theme/common/utilities';
+@use './theme/common/status';
+@use './theme/common/motion';
+@use './theme/common/modal';
 @use './theme/virtual-scroll.scss';
 @use './theme/data-table.scss';
 @use './theme/form-control.scss';
